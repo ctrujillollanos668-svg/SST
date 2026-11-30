@@ -9,6 +9,7 @@ use App\Models\User;
 use Modules\SST\Entities\TipoEvento;
 use Modules\SST\Entities\LugarFormacion;
 use Modules\SST\Entities\RespuestaEvento;
+use Modules\SST\Services\FiltroReportesEventos;
 use Illuminate\Validation\Rule;
 
 class AccidentesController extends Controller
@@ -35,10 +36,6 @@ class AccidentesController extends Controller
                 ->orderBy('id_respuesta', 'desc')
                 ->get();
 
-            if ($accidentes->isEmpty()) {
-                $accidentes = RespuestaEvento::orderBy('id_respuesta', 'desc')->get();
-            }
-
             $lugares = LugarFormacion::where('estado', 'activo')
                 ->orderBy('nombre', 'asc')
                 ->get();
@@ -48,7 +45,10 @@ class AccidentesController extends Controller
                 ->orderBy('nombre', 'asc')
                 ->get();
 
-            return view('sst::aprendiz.tipos_eventos.Accidentes', compact('accidentes', 'lugares', 'catalogoAccidentes'));
+            $hoyFiltro = now('America/Bogota')->format('Y-m-d');
+            $accidentes = FiltroReportesEventos::preparar($accidentes, $hoyFiltro);
+
+            return view('sst::aprendiz.tipos_eventos.Accidentes', compact('accidentes', 'lugares', 'catalogoAccidentes', 'hoyFiltro'));
         }
 
         abort(403, 'Acceso denegado: No tienes permisos para consultar este recurso en el módulo SST.');

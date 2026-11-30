@@ -9,6 +9,7 @@ use App\Models\User;
 use Modules\SST\Entities\TipoEvento;
 use Modules\SST\Entities\LugarFormacion;
 use Modules\SST\Entities\RespuestaEvento;
+use Modules\SST\Services\FiltroReportesEventos;
 
 class CondicionesEmergenciasController extends Controller
 {
@@ -43,7 +44,10 @@ class CondicionesEmergenciasController extends Controller
                 ->orderBy('nombre', 'asc')
                 ->get();
 
-            return view('sst::aprendiz.tipos_eventos.Condiciones_emergencias', compact('emergencias', 'lugares', 'catalogoEmergencias'));
+            $hoyFiltro = now('America/Bogota')->format('Y-m-d');
+            $emergencias = FiltroReportesEventos::preparar($emergencias, $hoyFiltro);
+
+            return view('sst::aprendiz.tipos_eventos.Condiciones_emergencias', compact('emergencias', 'lugares', 'catalogoEmergencias', 'hoyFiltro'));
         }
 
         abort(403, 'Acceso denegado: No tienes permisos para consultar este recurso en el módulo SST.');
