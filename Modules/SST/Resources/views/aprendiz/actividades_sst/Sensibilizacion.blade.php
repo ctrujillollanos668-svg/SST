@@ -5,7 +5,9 @@
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto">
 
-    <!-- 1. Encabezado de la Sección (Estilo Dirección Ejecutivo) -->
+    
+    @include('sst::components.validation-alerts')
+<!-- 1. Encabezado de la Sección (Estilo Dirección Ejecutivo) -->
     <div class="bg-gradient-to-r from-[#00131E] via-[#001A29] to-[#002D44] p-6 sm:p-7 rounded-2xl border-l-4 border-l-[#39A900] text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-center gap-4">
             <div class="w-14 h-14 rounded-2xl bg-white/10 text-[#62E31D] flex items-center justify-center border border-white/20 shadow-inner shrink-0 text-2xl">
@@ -275,7 +277,7 @@
                                pattern="^[0-9]+$"
                                title="Solo números sin espacios ni caracteres especiales"
                                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
-                               class="w-full pl-3.5 pr-10 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition">
+                               class="w-full pl-3.5 pr-10 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition" value="{{ old('ficha_programa') }}">
                         
                         <button type="button" 
                                 id="btnToggleFichas" 
@@ -320,7 +322,7 @@
                             <i class="fa-solid fa-chalkboard-user text-purple-500 text-xs"></i>
                             Instructora a Cargo <span class="text-rose-500">*</span>
                         </label>
-                        <input type="text" name="instructor" id="asistencia_instructor" required maxlength="150" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Nombre de la instructora" class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition">
+                        <input type="text" name="instructor" id="asistencia_instructor" required maxlength="150" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Nombre de la instructora" class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition" value="{{ old('instructor') }}">
                     </div>
 
                     <div class="space-y-1">
@@ -328,7 +330,7 @@
                             <i class="fa-solid fa-shield-heart text-purple-500 text-xs"></i>
                             Encargada de SST <span class="text-rose-500">*</span>
                         </label>
-                        <input type="text" name="responsable" id="asistencia_responsable" required maxlength="150" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Responsable / Aprendiz SST" class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition">
+                        <input type="text" name="responsable" id="asistencia_responsable" required maxlength="150" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Responsable / Aprendiz SST" class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition" value="{{ old('responsable') }}">
                     </div>
                 </div>
 
@@ -418,7 +420,7 @@
                         <i class="fa-regular fa-comment-dots text-purple-500 text-xs"></i>
                         Observaciones de la Jornada
                     </label>
-                    <textarea name="observaciones" id="asistencia_observaciones" rows="2" placeholder="Novedades, observaciones o acuerdos durante la asistencia..." class="w-full p-3 text-xs font-medium text-slate-700 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition"></textarea>
+                    <textarea name="observaciones" id="asistencia_observaciones" rows="2" placeholder="Novedades, observaciones o acuerdos durante la asistencia..." class="w-full p-3 text-xs font-medium text-slate-700 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition">{{ old('observaciones') }}</textarea>
                 </div>
 
             </div>
@@ -620,7 +622,6 @@
 
             toggleModal('modalAsistenciaOverlay', true);
         } catch(e) {
-            console.error('Error abriendo asistencia modal:', e);
         }
     }
 
@@ -695,7 +696,6 @@
                 if (textareaCont) textareaCont.classList.remove('hidden');
             }
         } catch (e) {
-            console.error('Error cargando aprendices:', e);
             if (loading) loading.classList.add('hidden');
             if (emptyMsg) {
                 emptyMsg.innerHTML = '<span class="text-rose-500 font-bold">Error consultando aprendices. Puedes usar el modo manual.</span>';
@@ -1020,7 +1020,6 @@
 
             toggleModal('modalDetalleOverlay', true);
         } catch (e) {
-            console.error('Error parseando datos:', e);
         }
     }
 

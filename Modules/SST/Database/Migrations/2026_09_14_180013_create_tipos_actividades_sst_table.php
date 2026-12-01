@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('tipos_actividades_sst')) {
+        if (! Schema::hasTable('tipos_actividades_sst')) {
             Schema::create('tipos_actividades_sst', function (Blueprint $table) {
                 $table->id('id_tipo_actividad');
                 $table->string('nombre', 100)->unique();

@@ -4,10 +4,13 @@ namespace Modules\SST\Http\Controllers\Aprendiz\ActividadesSST;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\SICA\Entities\Course;
 use Modules\SST\Entities\ActividadSST;
 use Modules\SST\Entities\LugarFormacion;
 use Modules\SST\Entities\TipoActividad;
-use Modules\SICA\Entities\Course;
+use Modules\SST\Http\Requests\StoreAsistenciaActividadRequest;
+use Modules\SST\Services\SicaFichaService;
+use Modules\SST\Services\SSTNotificationMailService;
 
 class ActividadesSSTController extends Controller
 {
@@ -17,18 +20,18 @@ class ActividadesSSTController extends Controller
     public function index(Request $request)
     {
         // 1. Obtener solo las actividades pendientes de asistencia para el Aprendiz.
-        // Apenas el aprendiz registre la asistencia (estado 'Realizada' o con asistentes registrados), 
+        // Apenas el aprendiz registre la asistencia (estado 'Realizada' o con asistentes registrados),
         // la actividad desaparece automáticamente de este módulo y queda archivada en Control de Asistencias.
         $actividadesSst = ActividadSST::where(function ($q) {
-                $q->whereNull('estado')
-                  ->orWhere(function ($sub) {
-                      $sub->where('estado', '!=', 'Realizada')
-                          ->where('estado', '!=', 'Cancelada');
-                  });
-            })
+            $q->whereNull('estado')
+                ->orWhere(function ($sub) {
+                    $sub->where('estado', '!=', 'Realizada')
+                        ->where('estado', '!=', 'Cancelada');
+                });
+        })
             ->where(function ($q) {
                 $q->whereNull('numero_asistentes')
-                  ->orWhere('numero_asistentes', '<=', 0);
+                    ->orWhere('numero_asistentes', '<=', 0);
             })
             ->orderBy('fecha', 'asc')
             ->orderBy('hora_inicio', 'asc')
@@ -53,14 +56,14 @@ class ActividadesSSTController extends Controller
                 'ficha_programa' => $act->ficha_programa ?? null,
                 'participantes' => $act->participantes ?? null,
                 'numero_asistentes' => $act->numero_asistentes ?? 0,
-                'observaciones' => $act->observaciones ?? null
+                'observaciones' => $act->observaciones ?? null,
             ];
         });
 
         // Ordenar actividades por fecha y hora
         $actividades = $actividades->sortBy([
             ['fecha', 'asc'],
-            ['hora', 'asc']
+            ['hora', 'asc'],
         ])->values();
 
         $lugares = LugarFormacion::where('estado', 'activo')->orderBy('nombre', 'asc')->get();
@@ -72,7 +75,7 @@ class ActividadesSSTController extends Controller
                 'success' => true,
                 'data' => $actividades,
                 'lugares' => $lugares,
-                'tiposActividades' => $tiposActividades
+                'tiposActividades' => $tiposActividades,
             ]);
         }
 
@@ -82,44 +85,30 @@ class ActividadesSSTController extends Controller
     /**
      * Registra o actualiza la asistencia de cualquier Actividad SST.
      */
-    public function asistencia(Request $request, $id)
+    public function asistencia(StoreAsistenciaActividadRequest $request, $id)
     {
         $actividad = ActividadSST::findOrFail($id);
 
-        $validated = $request->validate([
-            'ficha_programa' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
-            'instructor' => ['nullable', 'string', 'max:150', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
-            'responsable' => ['nullable', 'string', 'max:150', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
-            'numero_asistentes' => 'nullable|integer|min:0',
-            'participantes' => 'nullable|string',
-            'observaciones' => 'nullable|string|max:500',
-            'estado' => 'required|in:Programada,Realizada,Cancelada'
-        ], [
-            'ficha_programa.regex' => 'El código de la ficha solo debe contener números sin espacios ni caracteres especiales.',
-            'instructor.regex' => 'El nombre del instructor o instructora solo debe contener letras y espacios.',
-            'responsable.regex' => 'El nombre del responsable de SST solo debe contener letras y espacios.',
-        ]);
-
-        $validated['numero_asistentes'] = !empty($validated['numero_asistentes']) ? (int) $validated['numero_asistentes'] : 0;
-        
+        $validated = $request->validated();
+        $validated['numero_asistentes'] = ! empty($validated['numero_asistentes']) ? (int) $validated['numero_asistentes'] : 0;
         // Al registrar la asistencia, se marca como 'Realizada' para que desaparezca de este módulo
         $validated['estado'] = 'Realizada';
 
         $actividad->update($validated);
 
         // Notificar por correo real al Administrador SST
-        \Modules\SST\Services\SSTNotificationMailService::enviarNotificacionAdmin([
-            'tipo_evento' => 'Asistencia Registrada: ' . ($actividad->titulo ?? $actividad->tipo_actividad),
+        SSTNotificationMailService::enviarNotificacionAdmin([
+            'tipo_evento' => 'Asistencia Registrada: '.($actividad->titulo ?? $actividad->tipo_actividad),
             'categoria' => 'actividad',
-            'afectado' => "Ficha: " . ($validated['ficha_programa'] ?? 'General') . " ({$validated['numero_asistentes']} asistentes)",
+            'afectado' => 'Ficha: '.($validated['ficha_programa'] ?? 'General')." ({$validated['numero_asistentes']} asistentes)",
             'lugar' => $actividad->lugar ?? 'Ambiente SENA',
             'fecha' => now()->format('d/m/Y - h:i A'),
             'gravedad' => 'Informativa',
-            'descripcion' => "Se registró la planilla de asistencia con {$validated['numero_asistentes']} participantes. Responsable: " . ($validated['responsable'] ?? ($validated['instructor'] ?? 'Aprendiz')),
+            'descripcion' => "Se registró la planilla de asistencia con {$validated['numero_asistentes']} participantes. Responsable: ".($validated['responsable'] ?? ($validated['instructor'] ?? 'Aprendiz')),
         ]);
 
         return redirect()->route('SST.aprendiz.actividades_sst.index')
-            ->with('success', '¡Asistencia registrada exitosamente para la actividad: ' . ($actividad->titulo ?? $actividad->tipo_actividad) . '! Ha sido completada y trasladada al módulo de Asistencia.');
+            ->with('success', '¡Asistencia registrada exitosamente para la actividad: '.($actividad->titulo ?? $actividad->tipo_actividad).'! Ha sido completada y trasladada al módulo de Asistencia.');
     }
 
     /**
@@ -127,55 +116,24 @@ class ActividadesSSTController extends Controller
      */
     public function getAprendicesPorFicha(Request $request)
     {
-        $fichaParam = trim($request->get('ficha', ''));
-        if (!$fichaParam) {
+        $fichaParam = trim((string) $request->get('ficha', ''));
+        if ($fichaParam === '') {
             return response()->json([
                 'success' => false,
                 'message' => 'Ficha no especificada',
-                'aprendices' => []
+                'aprendices' => [],
             ]);
         }
 
-        // Extraer el código numérico si viene en formato "2847386 - PROGRAMA"
-        $codigo = $fichaParam;
-        if (preg_match('/^(\d+)/', $fichaParam, $matches)) {
-            $codigo = $matches[1];
-        }
-
-        $course = Course::with(['apprentices.person', 'program'])
-            ->where('code', $codigo)
-            ->orWhere('id', $codigo)
-            ->first();
-
-        if (!$course) {
+        $result = SicaFichaService::getAprendicesPorFicha($fichaParam);
+        if (! $result) {
             return response()->json([
                 'success' => false,
                 'message' => 'No se encontró la ficha en el sistema SICA',
-                'aprendices' => []
+                'aprendices' => [],
             ]);
         }
 
-        $aprendices = $course->apprentices->map(function ($a) {
-            $p = $a->person;
-            return [
-                'id' => $a->id,
-                'document_number' => $p->document_number ?? 'S/N',
-                'full_name' => trim(($p->first_name ?? '') . ' ' . ($p->first_last_name ?? '') . ' ' . ($p->second_last_name ?? '')),
-                'status' => $a->apprentice_status ?? 'En formación',
-            ];
-        })->filter(function ($a) {
-            return !empty($a['full_name']);
-        })->sortBy('full_name')->values();
-
-        return response()->json([
-            'success' => true,
-            'course' => [
-                'id' => $course->id,
-                'code' => $course->code,
-                'program' => $course->program->name ?? '',
-            ],
-            'total' => $aprendices->count(),
-            'aprendices' => $aprendices
-        ]);
+        return response()->json(array_merge(['success' => true], $result));
     }
 }

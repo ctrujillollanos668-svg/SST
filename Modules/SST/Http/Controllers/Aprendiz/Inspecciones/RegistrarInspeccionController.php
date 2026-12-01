@@ -3,13 +3,14 @@
 namespace Modules\SST\Http\Controllers\Aprendiz\Inspecciones;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Modules\SST\Entities\InspeccionSST;
-use Modules\SST\Entities\HallazgoInspeccion;
-use Modules\SST\Entities\LugarFormacion;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
+use Modules\SST\Entities\HallazgoInspeccion;
+use Modules\SST\Entities\InspeccionSST;
+use Modules\SST\Entities\LugarFormacion;
+use Modules\SST\Services\Base64ImageHelper;
+use Modules\SST\Services\SSTNotificationMailService;
 
 class RegistrarInspeccionController extends Controller
 {
@@ -23,11 +24,19 @@ class RegistrarInspeccionController extends Controller
 
         $filtro = $request->get('filtro');
 
-        $todasInspecciones = InspeccionSST::with(['lugar', 'user', 'hallazgos'])->orderBy('id_inspeccion', 'desc')->get();
+        $query = InspeccionSST::with(['lugar', 'user', 'hallazgos'])->orderBy('id_inspeccion', 'desc');
+
+        $user = Auth::user();
+        if ($user && ! $user->hasSuperAdmin() && ! ($user->roles && $user->roles->contains('slug', 'sst.admin'))) {
+            $query->where('user_id', $user->id);
+        }
+
+        $todasInspecciones = $query->get();
 
         $totalSeguimiento = $todasInspecciones->filter(function ($item) {
             $meta = json_decode($item->observaciones, true) ?? [];
-            return in_array($item->estado, ['pendiente', 'en_proceso']) || !empty($meta['seguimiento']);
+
+            return in_array($item->estado, ['pendiente', 'en_proceso']) || ! empty($meta['seguimiento']);
         })->count();
 
         $totalFinalizadas = $todasInspecciones->count() - $totalSeguimiento;
@@ -37,7 +46,8 @@ class RegistrarInspeccionController extends Controller
         } elseif ($filtro === 'finalizadas') {
             $inspecciones = $todasInspecciones->filter(function ($item) {
                 $meta = json_decode($item->observaciones, true) ?? [];
-                return !in_array($item->estado, ['pendiente', 'en_proceso']) && empty($meta['seguimiento']);
+
+                return ! in_array($item->estado, ['pendiente', 'en_proceso']) && empty($meta['seguimiento']);
             });
         } else {
             $inspecciones = $todasInspecciones;
@@ -66,7 +76,7 @@ class RegistrarInspeccionController extends Controller
             'fecha_inspeccion' => 'nullable|date',
             'fecha_seguimiento' => 'nullable|date',
             'descripcion' => 'nullable|string|max:1000',
-            'fotos.*' => 'nullable|image|max:5120'
+            'fotos.*' => 'nullable|image|max:5120',
         ], [
             'lugar_id.required' => 'Debe seleccionar un lugar de formación registrado.',
             'lugar_id.exists' => 'El lugar de formación seleccionado no es válido.',
@@ -98,30 +108,18 @@ class RegistrarInspeccionController extends Controller
         if ($request->hasFile('fotos')) {
             foreach ($request->file('fotos') as $foto) {
                 $path = $foto->store('inspecciones', 'public');
-                $rutasFotos[] = asset('storage/' . $path);
+                $rutasFotos[] = asset('storage/'.$path);
             }
         }
 
-        // Si se enviaron imágenes como base64
+        // Si se enviaron imágenes como base64 válidas
         if ($request->has('fotos_base64')) {
             $base64List = json_decode($request->input('fotos_base64'), true);
             if (is_array($base64List)) {
-                foreach ($base64List as $b64) {
-                    if (str_starts_with($b64, 'data:image')) {
-                        @list($type, $data) = explode(';', $b64);
-                        @list(, $data) = explode(',', $data);
-                        if (!empty($data)) {
-                            $decoded = base64_decode($data);
-                            $filename = 'inspecciones/insp_' . uniqid() . '.jpg';
-                            Storage::disk('public')->put($filename, $decoded);
-                            $rutasFotos[] = asset('storage/' . $filename);
-                        }
-                    } elseif (filter_var($b64, FILTER_VALIDATE_URL)) {
-                        $rutasFotos[] = $b64;
-                    }
-                }
+                $rutasFotos = array_merge($rutasFotos, Base64ImageHelper::storeSafeList($base64List, 'inspecciones', 3));
             }
         }
+        $rutasFotos = array_slice($rutasFotos, 0, 3);
 
         // 4. Estado y fecha de seguimiento
         $isSeguimiento = $request->has('seguimiento') || $request->input('estado') === 'seguimiento' || $request->input('estado') === 'pendiente';
@@ -136,7 +134,7 @@ class RegistrarInspeccionController extends Controller
             'fecha_seguimiento' => $fechaSeguimiento,
             'descripcion' => $request->input('descripcion') ?? '',
             'seguimiento' => $isSeguimiento,
-            'evidencias' => $rutasFotos
+            'evidencias' => $rutasFotos,
         ];
 
         // 6. Crear en la tabla real de la base de datos (inspecciones_sst)
@@ -147,7 +145,7 @@ class RegistrarInspeccionController extends Controller
             'fecha_inspeccion' => $request->input('fecha_inspeccion') ?? now()->format('Y-m-d'),
             'hora_inspeccion' => now()->format('H:i:s'),
             'estado' => $estado,
-            'observaciones' => json_encode($metadata, JSON_UNESCAPED_UNICODE)
+            'observaciones' => json_encode($metadata, JSON_UNESCAPED_UNICODE),
         ]);
 
         // 7. Conectar y registrar en la tabla relacional hallazgos_inspecciones (Buenas prácticas de ERP)
@@ -155,14 +153,14 @@ class RegistrarInspeccionController extends Controller
             'id_inspeccion' => $inspeccion->id_inspeccion,
             'descripcion_hallazgo' => $request->input('descripcion') ?: 'Inspección de seguridad realizada.',
             'nivel_riesgo' => $isSeguimiento ? 'alto' : 'medio',
-            'accion_correctiva' => !empty($request->input('lider_unidad')) ? ('Gestionar con: ' . $request->input('lider_unidad')) : 'Verificación y cierre de condiciones.',
+            'accion_correctiva' => ! empty($request->input('lider_unidad')) ? ('Gestionar con: '.$request->input('lider_unidad')) : 'Verificación y cierre de condiciones.',
             'responsable' => $request->input('responsable') ?: 'Aprendiz SST',
             'fecha_compromiso' => $fechaSeguimiento,
-            'estado' => $isSeguimiento ? 'abierto' : 'cerrado'
+            'estado' => $isSeguimiento ? 'abierto' : 'cerrado',
         ]);
 
         // Notificar por correo real al Administrador SST sobre la nueva inspección
-        \Modules\SST\Services\SSTNotificationMailService::enviarNotificacionAdmin([
+        SSTNotificationMailService::enviarNotificacionAdmin([
             'tipo_evento' => "Inspección de Seguridad: {$tipoInspeccion}",
             'categoria' => 'inspeccion',
             'afectado' => $request->input('responsable') ?: 'Aprendiz SST',
@@ -177,7 +175,7 @@ class RegistrarInspeccionController extends Controller
                 'success' => true,
                 'message' => 'Inspección registrada exitosamente en la base de datos.',
                 'data' => $inspeccion,
-                'metadata' => $metadata
+                'metadata' => $metadata,
             ]);
         }
 

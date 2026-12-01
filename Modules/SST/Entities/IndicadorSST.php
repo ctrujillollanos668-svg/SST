@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class IndicadorSST extends Model
 {
     protected $table = 'indicadores_sst';
+
     protected $primaryKey = 'id_indicador';
 
     protected $fillable = [
@@ -17,6 +18,6 @@ class IndicadorSST extends Model
         'periodicidad',
         'resultado_actual',
         'cumplimiento',
-        'estado'
+        'estado',
     ];
 }

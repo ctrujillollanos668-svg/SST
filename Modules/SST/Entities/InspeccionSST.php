@@ -2,13 +2,13 @@
 
 namespace Modules\SST\Entities;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
-use Modules\SICA\Entities\ProductiveUnit;
+use Illuminate\Database\Eloquent\Model;
 
 class InspeccionSST extends Model
 {
     protected $table = 'inspecciones_sst';
+
     protected $primaryKey = 'id_inspeccion';
 
     protected $fillable = [
@@ -18,7 +18,7 @@ class InspeccionSST extends Model
         'fecha_inspeccion',
         'hora_inspeccion',
         'estado',
-        'observaciones'
+        'observaciones',
     ];
 
     public function lugar()

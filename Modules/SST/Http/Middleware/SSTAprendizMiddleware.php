@@ -14,13 +14,14 @@ class SSTAprendizMiddleware
     public function handle(Request $request, Closure $next)
     {
         // 1. Verificar si está autenticado
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             if ($request->wantsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'No autenticado. Por favor inicia sesión.'
+                    'message' => 'No autenticado. Por favor inicia sesión.',
                 ], 401);
             }
+
             return redirect()->route('login', ['redirect' => $request->fullUrl()]);
         }
 
@@ -28,9 +29,9 @@ class SSTAprendizMiddleware
 
         // 2. Verificar si tiene rol de Aprendiz, Administrador SST o es SuperAdmin
         if ($user->roles && (
-            $user->roles->contains('slug', 'sst.aprendiz') || 
-            $user->roles->contains('slug', 'sst.funcionario') || 
-            $user->roles->contains('slug', 'sst.admin') || 
+            $user->roles->contains('slug', 'sst.aprendiz') ||
+            $user->roles->contains('slug', 'sst.funcionario') ||
+            $user->roles->contains('slug', 'sst.admin') ||
             $user->hasSuperAdmin()
         )) {
             return $next($request);
@@ -40,7 +41,7 @@ class SSTAprendizMiddleware
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Acceso denegado: Se requiere rol en el módulo SST.'
+                'message' => 'Acceso denegado: Se requiere rol en el módulo SST.',
             ], 403);
         }
 

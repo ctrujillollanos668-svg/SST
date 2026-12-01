@@ -4,10 +4,10 @@ namespace Modules\SST\Http\Controllers\Admin\Inspecciones;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Modules\SST\Entities\InspeccionSST;
-use Modules\SST\Entities\HallazgoInspeccion;
-use Modules\SST\Entities\LugarFormacion;
 use Illuminate\Support\Facades\Auth;
+use Modules\SST\Entities\HallazgoInspeccion;
+use Modules\SST\Entities\InspeccionSST;
+use Modules\SST\Services\SSTNotificationMailService;
 
 class HistorialController extends Controller
 {
@@ -36,24 +36,25 @@ class HistorialController extends Controller
 
         if ($request->filled('search')) {
             $s = trim($request->search);
-            $query->where(function($q) use ($s) {
+            $query->where(function ($q) use ($s) {
                 $q->where('tipo_inspeccion', 'like', "%{$s}%")
-                  ->orWhere('observaciones', 'like', "%{$s}%")
-                  ->orWhereHas('lugar', function($ql) use ($s) {
-                      $ql->where('nombre', 'like', "%{$s}%");
-                  })
-                  ->orWhereHas('user', function($qu) use ($s) {
-                      $qu->where('nickname', 'like', "%{$s}%")
-                         ->orWhere('email', 'like', "%{$s}%");
-                  })
-                  ->orWhereHas('hallazgos', function($qh) use ($s) {
-                      $qh->where('descripcion_hallazgo', 'like', "%{$s}%")
-                         ->orWhere('responsable', 'like', "%{$s}%");
-                  });
+                    ->orWhere('observaciones', 'like', "%{$s}%")
+                    ->orWhereHas('lugar', function ($ql) use ($s) {
+                        $ql->where('nombre', 'like', "%{$s}%");
+                    })
+                    ->orWhereHas('user', function ($qu) use ($s) {
+                        $qu->where('nickname', 'like', "%{$s}%")
+                            ->orWhere('email', 'like', "%{$s}%");
+                    })
+                    ->orWhereHas('hallazgos', function ($qh) use ($s) {
+                        $qh->where('descripcion_hallazgo', 'like', "%{$s}%")
+                            ->orWhere('responsable', 'like', "%{$s}%");
+                    });
             });
         }
 
         $inspecciones = $query->paginate(10)->withQueryString();
+
         return view('sst::admin.inspecciones.Historial', compact('inspecciones'));
     }
 
@@ -62,7 +63,7 @@ class HistorialController extends Controller
      */
     public function atender(Request $request, $id)
     {
-        $inspeccion = InspeccionSST::findOrFail($id);
+        $inspeccion = InspeccionSST::with('user')->findOrFail($id);
 
         $validated = $request->validate([
             'estado' => 'required|in:pendiente,en_proceso,completada,con_hallazgos',
@@ -70,13 +71,13 @@ class HistorialController extends Controller
         ]);
 
         $meta = json_decode($inspeccion->observaciones, true);
-        if (!is_array($meta)) {
+        if (! is_array($meta)) {
             $meta = ['descripcion' => $inspeccion->observaciones];
         }
 
         $adminName = 'Administrador SST';
         if (Auth::check()) {
-            $adminName = Auth::user()->name ?? (Auth::user()->nombres ?? 'Administrador SST');
+            $adminName = Auth::user()->full_name ?? Auth::user()->name ?? 'Administrador SST';
         }
 
         $meta['revision_admin'] = [
@@ -89,25 +90,38 @@ class HistorialController extends Controller
         $inspeccion->observaciones = json_encode($meta, JSON_UNESCAPED_UNICODE);
         $inspeccion->save();
 
-        // Sincronizar estado en hallazgos_inspecciones (Buenas prácticas de ERP)
-        $estadoHallazgo = in_array($validated['estado'], ['completada']) ? 'cerrado' : ($validated['estado'] === 'con_hallazgos' ? 'abierto' : 'en_proceso');
+        // Sincronizar estado en hallazgos_inspecciones asegurando campos NOT NULL
+        $estadoHallazgo = $validated['estado'] === 'completada'
+            ? 'cerrado'
+            : ($validated['estado'] === 'con_hallazgos' ? 'abierto' : 'en_proceso');
         $hallazgo = HallazgoInspeccion::firstOrNew(['id_inspeccion' => $inspeccion->id_inspeccion]);
+        if (! $hallazgo->exists || empty($hallazgo->descripcion_hallazgo)) {
+            $hallazgo->descripcion_hallazgo = ! empty($meta['descripcion'])
+                ? (string) $meta['descripcion']
+                : "Inspección registrada: {$inspeccion->tipo_inspeccion}";
+        }
+        if (empty($hallazgo->responsable)) {
+            $hallazgo->responsable = ! empty($meta['responsable']) ? (string) $meta['responsable'] : 'Aprendiz SST';
+        }
         $hallazgo->estado = $estadoHallazgo;
-        if (!empty($validated['observacion_admin'])) {
+        if (! empty($validated['observacion_admin'])) {
             $hallazgo->accion_correctiva = $validated['observacion_admin'];
         }
         $hallazgo->save();
 
-        // Notificar por correo real al Aprendiz sobre la atención de la inspección
-        $esFinalizado = in_array($validated['estado'], ['completada']);
-        \Modules\SST\Services\SSTNotificationMailService::enviarNotificacionAprendiz(
-            null,
-            $inspeccion->responsable ?? 'Aprendiz SST',
+        // Notificar al aprendiz dueño del reporte (si tiene correo válido)
+        $esFinalizado = $validated['estado'] === 'completada';
+        $aprendizEmail = $inspeccion->user?->email ?? ($inspeccion->user?->person?->email ?? null);
+        $aprendizNombre = $meta['responsable'] ?? ($inspeccion->user?->full_name ?? 'Aprendiz SST');
+
+        SSTNotificationMailService::enviarNotificacionAprendiz(
+            $aprendizEmail,
+            $aprendizNombre,
             [
                 'caso_nombre' => "Inspección: {$inspeccion->tipo_inspeccion}",
                 'estado' => $esFinalizado ? 'atendido' : 'en_proceso',
                 'es_finalizado' => $esFinalizado,
-                'atendido_por' => auth()->check() ? (auth()->user()->full_name ?? auth()->user()->name ?? 'Administrador SST') : 'Administrador SST',
+                'atendido_por' => $adminName,
                 'fecha' => now()->format('d/m/Y - h:i A'),
                 'medidas_tomadas' => $validated['observacion_admin'] ?? "Inspección actualizada al estado: {$validated['estado']}.",
             ]

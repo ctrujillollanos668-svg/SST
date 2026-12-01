@@ -2,8 +2,14 @@
 
 namespace Modules\SST\Providers;
 
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
+use Modules\SST\Entities\InspeccionSST;
+use Modules\SST\Entities\RespuestaEvento;
+use Modules\SST\Policies\InspeccionPolicy;
+use Modules\SST\Policies\RespuestaEventoPolicy;
 use Nwidart\Modules\Support\ModuleServiceProvider;
-use Illuminate\Console\Scheduling\Schedule;
 
 class SSTServiceProvider extends ModuleServiceProvider
 {
@@ -16,13 +22,6 @@ class SSTServiceProvider extends ModuleServiceProvider
      * The lowercase version of the module name.
      */
     protected string $nameLower = 'sst';
-
-    /**
-     * Command classes to register.
-     *
-     * @var string[]
-     */
-    // protected array $commands = [];
 
     /**
      * Provider classes to register.
@@ -40,16 +39,14 @@ class SSTServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
-        \Illuminate\Pagination\Paginator::defaultView('sst::components.pagination');
-    }
 
-    /**
-     * Define module schedules.
-     * 
-     * @param $schedule
-     */
-    // protected function configureSchedules(Schedule $schedule): void
-    // {
-    //     $schedule->command('inspire')->hourly();
-    // }
+        Gate::policy(InspeccionSST::class, InspeccionPolicy::class);
+        Gate::policy(RespuestaEvento::class, RespuestaEventoPolicy::class);
+
+        // Aplicar la vista de paginación SST únicamente al renderizar vistas de este módulo
+        // para no alterar la paginación global de otros módulos del ERP.
+        View::composer('sst::*', function () {
+            Paginator::defaultView('sst::components.pagination');
+        });
+    }
 }

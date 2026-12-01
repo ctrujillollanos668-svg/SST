@@ -35,16 +35,14 @@ class CalendarioController extends Controller
                 'responsable' => $act->responsable ?? $act->instructor ?? 'No asignado',
                 'estado' => $act->estado ?? 'Programada',
                 'descripcion' => $act->descripcion ?? $act->observaciones ?? '',
-                'ficha_programa' => $act->ficha_programa ?? null
+                'ficha_programa' => $act->ficha_programa ?? null,
             ];
         });
-
-
 
         // Ordenar actividades por fecha y hora
         $actividades = $actividades->sortBy([
             ['fecha', 'asc'],
-            ['hora', 'asc']
+            ['hora', 'asc'],
         ])->values();
 
         $lugares = LugarFormacion::where('estado', 'activo')->orderBy('nombre', 'asc')->get();
@@ -55,7 +53,7 @@ class CalendarioController extends Controller
                 'success' => true,
                 'data' => $actividades,
                 'lugares' => $lugares,
-                'tiposActividades' => $tiposActividades
+                'tiposActividades' => $tiposActividades,
             ]);
         }
 
@@ -70,23 +68,23 @@ class CalendarioController extends Controller
         $validated = $request->validate([
             'nombre' => ['required', 'string', 'max:100', 'unique:tipos_actividades_sst,nombre', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
             'icono' => 'nullable|string|max:50',
-            'color' => 'nullable|string|max:50'
+            'color' => 'nullable|string|max:50',
         ], [
             'nombre.required' => 'El nombre del tipo es obligatorio.',
-            'nombre.regex' => 'El nombre del tipo solo debe contener letras y espacios.'
+            'nombre.regex' => 'El nombre del tipo solo debe contener letras y espacios.',
         ]);
 
         $tipo = TipoActividad::create([
             'nombre' => trim($validated['nombre']),
             'icono' => $validated['icono'] ?? 'fa-calendar-check',
             'color' => $validated['color'] ?? 'blue',
-            'estado' => 'activo'
+            'estado' => 'activo',
         ]);
 
         return response()->json([
             'success' => true,
             'message' => 'Tipo de actividad agregado con éxito.',
-            'data' => $tipo
+            'data' => $tipo,
         ]);
     }
 
@@ -104,8 +102,8 @@ class CalendarioController extends Controller
             'message' => "Tipo de actividad '{$nombre}' eliminado con éxito.",
             'data' => [
                 'id_tipo_actividad' => $id,
-                'nombre' => $nombre
-            ]
+                'nombre' => $nombre,
+            ],
         ]);
     }
 
@@ -131,19 +129,25 @@ class CalendarioController extends Controller
             'responsable.regex' => 'El responsable solo debe contener letras y espacios.',
         ]);
 
-        $horaInicio = !empty($validated['hora']) ? date('H:i:s', strtotime($validated['hora'])) : '09:00:00';
+        $horaInicio = ! empty($validated['hora']) ? date('H:i:s', strtotime($validated['hora'])) : '09:00:00';
         $lugarNombre = $validated['lugar'] ?? null;
-        if (!$lugarNombre && !empty($validated['id_lugar'])) {
+        if (! $lugarNombre && ! empty($validated['id_lugar'])) {
             $lug = LugarFormacion::find($validated['id_lugar']);
-            if ($lug) $lugarNombre = $lug->nombre;
+            if ($lug) {
+                $lugarNombre = $lug->nombre;
+            }
         }
 
         $estado = $validated['estado'] ?? 'Programada';
-        if ($estado === 'Completada') $estado = 'Realizada';
+        if ($estado === 'Completada') {
+            $estado = 'Realizada';
+        } elseif ($estado === 'En Ejecución') {
+            $estado = 'Programada';
+        }
 
         $tipoActividad = $validated['tipo_actividad'] ?? 'Pausa Activa';
         $allowedTipos = ['Pausa Activa', 'Charla', 'Sensibilización'];
-        if (!in_array($tipoActividad, $allowedTipos)) {
+        if (! in_array($tipoActividad, $allowedTipos)) {
             if (stripos($tipoActividad, 'charla') !== false) {
                 $tipoActividad = 'Charla';
             } elseif (stripos($tipoActividad, 'sensibil') !== false) {
@@ -165,20 +169,6 @@ class CalendarioController extends Controller
             'descripcion' => $validated['descripcion'] ?? null,
         ]);
 
-        // Notificar por correo real sobre la nueva actividad programada
-        \Modules\SST\Services\SSTNotificationMailService::enviarNotificacionAprendiz(
-            null,
-            'Comunidad Aprendiz SST',
-            [
-                'caso_nombre' => "Nueva Actividad: {$actividad->titulo} ({$actividad->tipo_actividad})",
-                'estado' => 'Programada',
-                'es_finalizado' => false,
-                'atendido_por' => $actividad->responsable ?? 'Administrador SST',
-                'fecha' => date('d/m/Y', strtotime($actividad->fecha)) . " - " . substr($actividad->hora_inicio, 0, 5),
-                'medidas_tomadas' => "Se ha agendado una nueva jornada de {$actividad->tipo_actividad} en {$actividad->lugar}. " . ($actividad->descripcion ?? ''),
-            ]
-        );
-
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
@@ -192,8 +182,8 @@ class CalendarioController extends Controller
                     'lugar_nombre' => $actividad->lugar,
                     'responsable' => $actividad->responsable,
                     'estado' => $actividad->estado,
-                    'descripcion' => $actividad->descripcion
-                ]
+                    'descripcion' => $actividad->descripcion,
+                ],
             ]);
         }
 
@@ -214,27 +204,37 @@ class CalendarioController extends Controller
             'tipo_actividad' => 'nullable|string|max:100',
             'id_lugar' => 'nullable',
             'lugar' => 'nullable|string|max:150',
-            'estado' => 'nullable|string',
+            'estado' => 'nullable|in:Programada,Realizada,Completada,Cancelada,En Ejecución',
             'descripcion' => 'nullable|string|max:500',
-            'source' => 'nullable|string'
+            'source' => 'nullable|string',
         ], [
             'nombre.regex' => 'El nombre de la actividad solo debe contener letras y espacios.',
-            'responsable.regex' => 'El responsable solo debe contener letras y espacios.'
+            'responsable.regex' => 'El responsable solo debe contener letras y espacios.',
         ]);
 
         $actSST = ActividadSST::find($id);
-        if ($actSST && ($request->get('source') !== 'cronograma')) {
+        if (! $actSST) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'Actividad no encontrada'], 404);
+            }
+
+            return redirect()->route('SST.admin.cronograma.calendario')
+                ->with('error', 'La actividad solicitada no existe.');
+        }
+
+        if ($request->get('source') !== 'cronograma') {
             $hoy = now('America/Bogota')->format('Y-m-d');
-            $nuevaFecha = !empty($validated['fecha']) ? $validated['fecha'] : $actSST->fecha;
+            $nuevaFecha = ! empty($validated['fecha']) ? $validated['fecha'] : $actSST->fecha;
 
             // Si la actividad pertenecía a una fecha pasada y no se está reprogramando a hoy o al futuro:
             if ($actSST->fecha < $hoy && $nuevaFecha < $hoy) {
                 if ($request->wantsJson() || $request->ajax()) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Esta actividad pertenece a una fecha pasada y está protegida contra modificaciones.'
+                        'message' => 'Esta actividad pertenece a una fecha pasada y está protegida contra modificaciones.',
                     ], 422);
                 }
+
                 return redirect()->route('SST.admin.cronograma.calendario')
                     ->with('error', 'Esta actividad pertenece a una fecha pasada y está protegida contra modificaciones.');
             }
@@ -244,27 +244,28 @@ class CalendarioController extends Controller
                 if ($request->wantsJson() || $request->ajax()) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'No se puede reprogramar una actividad hacia una fecha pasada.'
+                        'message' => 'No se puede reprogramar una actividad hacia una fecha pasada.',
                     ], 422);
                 }
+
                 return redirect()->route('SST.admin.cronograma.calendario')
                     ->with('error', 'No se puede reprogramar una actividad hacia una fecha pasada.');
             }
 
-            if (!empty($validated['nombre'])) {
+            if (! empty($validated['nombre'])) {
                 $actSST->titulo = $validated['nombre'];
                 $actSST->actividad_a_realizar = $validated['nombre'];
             }
-            if (!empty($validated['fecha'])) {
+            if (! empty($validated['fecha'])) {
                 $actSST->fecha = $validated['fecha'];
             }
-            if (!empty($validated['hora'])) {
+            if (! empty($validated['hora'])) {
                 $actSST->hora_inicio = date('H:i:s', strtotime($validated['hora']));
             }
-            if (!empty($validated['responsable'])) {
+            if (! empty($validated['responsable'])) {
                 $actSST->responsable = $validated['responsable'];
             }
-            if (!empty($validated['tipo_actividad'])) {
+            if (! empty($validated['tipo_actividad'])) {
                 $tipoAct = $validated['tipo_actividad'];
                 if (stripos($tipoAct, 'charla') !== false) {
                     $tipoAct = 'Charla';
@@ -275,17 +276,21 @@ class CalendarioController extends Controller
                 }
                 $actSST->tipo_actividad = $tipoAct;
             }
-            if (!empty($validated['estado'])) {
+            if (! empty($validated['estado'])) {
                 $st = $validated['estado'];
-                if ($st === 'Completada') $st = 'Realizada';
+                if ($st === 'Completada') {
+                    $st = 'Realizada';
+                } elseif ($st === 'En Ejecución') {
+                    $st = 'Programada';
+                }
                 $actSST->estado = $st;
             }
             if (isset($validated['descripcion'])) {
                 $actSST->descripcion = $validated['descripcion'];
             }
-            if (!empty($validated['lugar'])) {
+            if (! empty($validated['lugar'])) {
                 $actSST->lugar = $validated['lugar'];
-            } elseif (!empty($validated['id_lugar'])) {
+            } elseif (! empty($validated['id_lugar'])) {
                 $lugarObj = LugarFormacion::find($validated['id_lugar']);
                 if ($lugarObj) {
                     $actSST->lugar = $lugarObj->nombre;
@@ -307,8 +312,8 @@ class CalendarioController extends Controller
                         'lugar_nombre' => $actSST->lugar,
                         'responsable' => $actSST->responsable,
                         'estado' => $actSST->estado,
-                        'descripcion' => $actSST->descripcion
-                    ]
+                        'descripcion' => $actSST->descripcion,
+                    ],
                 ]);
             }
 
@@ -325,31 +330,37 @@ class CalendarioController extends Controller
     public function destroy(Request $request, $id)
     {
         $actSST = ActividadSST::find($id);
-        if ($actSST) {
-            $hoy = now('America/Bogota')->format('Y-m-d');
-            if ($actSST->fecha < $hoy) {
-                if ($request->wantsJson() || $request->ajax()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'No se pueden eliminar actividades pertenecientes a fechas pasadas.'
-                    ], 422);
-                }
-                return redirect()->route('SST.admin.cronograma.calendario')
-                    ->with('error', 'No se pueden eliminar actividades pertenecientes a fechas pasadas.');
+        if (! $actSST) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'Actividad no encontrada'], 404);
             }
 
-            $actSST->delete();
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Actividad de SST eliminada con éxito.'
-                ]);
-            }
             return redirect()->route('SST.admin.cronograma.calendario')
-                ->with('success', 'Actividad eliminada con éxito.');
+                ->with('error', 'La actividad solicitada no existe.');
         }
 
-        return response()->json(['success' => false, 'message' => 'Actividad no encontrada'], 404);
+        $hoy = now('America/Bogota')->format('Y-m-d');
+        if ($actSST->fecha < $hoy) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No se pueden eliminar actividades pertenecientes a fechas pasadas.',
+                ], 422);
+            }
+
+            return redirect()->route('SST.admin.cronograma.calendario')
+                ->with('error', 'No se pueden eliminar actividades pertenecientes a fechas pasadas.');
+        }
+
+        $actSST->delete();
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Actividad de SST eliminada con éxito.',
+            ]);
+        }
+
+        return redirect()->route('SST.admin.cronograma.calendario')
+            ->with('success', 'Actividad eliminada con éxito.');
     }
 }
-

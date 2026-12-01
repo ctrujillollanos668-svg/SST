@@ -14,13 +14,14 @@ class SSTAdminMiddleware
     public function handle(Request $request, Closure $next)
     {
         // 1. Verificar si está autenticado
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             if ($request->wantsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'No autenticado. Por favor inicia sesión.'
+                    'message' => 'No autenticado. Por favor inicia sesión.',
                 ], 401);
             }
+
             return redirect()->route('login', ['redirect' => $request->fullUrl()]);
         }
 
@@ -35,7 +36,7 @@ class SSTAdminMiddleware
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Acceso denegado: Se requiere rol de Administrador SST.'
+                'message' => 'Acceso denegado: Se requiere rol de Administrador SST.',
             ], 403);
         }
 

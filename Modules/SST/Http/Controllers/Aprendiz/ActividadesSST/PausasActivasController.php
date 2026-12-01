@@ -4,15 +4,12 @@ namespace Modules\SST\Http\Controllers\Aprendiz\ActividadesSST;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Modules\SST\Entities\ActividadSST;
-use Modules\SST\Entities\LugarFormacion;
 use Modules\SICA\Entities\Course;
+use Modules\SST\Entities\ActividadSST;
+use Modules\SST\Http\Requests\StoreAsistenciaActividadRequest;
 
 class PausasActivasController extends Controller
 {
-    /**
-     * Muestra el listado de Pausas Activas para el Aprendiz.
-     */
     public function index(Request $request)
     {
         $query = ActividadSST::where('tipo_actividad', 'Pausa Activa');
@@ -21,9 +18,9 @@ class PausasActivasController extends Controller
             $search = $request->get('search');
             $query->where(function ($q) use ($search) {
                 $q->where('titulo', 'like', "%{$search}%")
-                  ->orWhere('lugar', 'like', "%{$search}%")
-                  ->orWhere('instructor', 'like', "%{$search}%")
-                  ->orWhere('ficha_programa', 'like', "%{$search}%");
+                    ->orWhere('lugar', 'like', "%{$search}%")
+                    ->orWhere('instructor', 'like', "%{$search}%")
+                    ->orWhere('ficha_programa', 'like', "%{$search}%");
             });
         }
 
@@ -33,10 +30,15 @@ class PausasActivasController extends Controller
 
         $actividades = $query->orderBy('fecha', 'desc')->orderBy('hora_inicio', 'asc')->paginate(10)->withQueryString();
 
+        $statsRows = ActividadSST::where('tipo_actividad', 'Pausa Activa')
+            ->selectRaw('estado, COUNT(*) as total')
+            ->groupBy('estado')
+            ->pluck('total', 'estado');
+
         $stats = [
-            'total' => ActividadSST::where('tipo_actividad', 'Pausa Activa')->count(),
-            'programadas' => ActividadSST::where('tipo_actividad', 'Pausa Activa')->where('estado', 'Programada')->count(),
-            'realizadas' => ActividadSST::where('tipo_actividad', 'Pausa Activa')->where('estado', 'Realizada')->count(),
+            'total' => (int) $statsRows->sum(),
+            'programadas' => (int) ($statsRows['Programada'] ?? 0),
+            'realizadas' => (int) ($statsRows['Realizada'] ?? 0),
         ];
 
         $cursos = Course::with('program')->where('status', 'Activo')->orderBy('code', 'asc')->get();
@@ -44,28 +46,12 @@ class PausasActivasController extends Controller
         return view('sst::aprendiz.actividades_sst.Pausas_activas', compact('actividades', 'stats', 'cursos'));
     }
 
-    /**
-     * Registra o actualiza la asistencia a la pausa activa.
-     */
-    public function asistencia(Request $request, $id)
+    public function asistencia(StoreAsistenciaActividadRequest $request, $id)
     {
         $actividad = ActividadSST::where('tipo_actividad', 'Pausa Activa')->findOrFail($id);
 
-        $validated = $request->validate([
-            'ficha_programa' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
-            'instructor' => ['nullable', 'string', 'max:150', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
-            'responsable' => ['nullable', 'string', 'max:150', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
-            'numero_asistentes' => 'nullable|integer|min:0',
-            'participantes' => 'nullable|string',
-            'observaciones' => 'nullable|string|max:500',
-            'estado' => 'required|in:Programada,Realizada,Cancelada'
-        ], [
-            'ficha_programa.regex' => 'El código de la ficha solo debe contener números sin espacios ni caracteres especiales.',
-            'instructor.regex' => 'El nombre del instructor o instructora solo debe contener letras y espacios.',
-            'responsable.regex' => 'El nombre del responsable de SST solo debe contener letras y espacios.',
-        ]);
-
-        $validated['numero_asistentes'] = !empty($validated['numero_asistentes']) ? (int) $validated['numero_asistentes'] : 0;
+        $validated = $request->validated();
+        $validated['numero_asistentes'] = ! empty($validated['numero_asistentes']) ? (int) $validated['numero_asistentes'] : 0;
 
         $actividad->update($validated);
 

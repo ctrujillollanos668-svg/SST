@@ -15,7 +15,9 @@
 </style>
 <div class="space-y-6 max-w-7xl mx-auto">
 
-    <!-- 1. Encabezado de la Sección (Estilo Dirección Ejecutivo) -->
+    
+    @include('sst::components.validation-alerts')
+<!-- 1. Encabezado de la Sección (Estilo Dirección Ejecutivo) -->
     <div class="bg-gradient-to-r from-[#00131E] via-[#001A29] to-[#002D44] p-6 sm:p-7 rounded-2xl border-l-4 border-l-[#39A900] text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div class="flex items-center gap-4">
             <div class="w-14 h-14 rounded-2xl bg-white/10 text-[#62E31D] flex items-center justify-center border border-white/20 shadow-inner shrink-0 text-2xl">
@@ -543,7 +545,6 @@
 
             toggleModal('modalPlanillaOverlay', true);
         } catch(e) {
-            console.error('Error abriendo planilla modal:', e);
         }
     }
 

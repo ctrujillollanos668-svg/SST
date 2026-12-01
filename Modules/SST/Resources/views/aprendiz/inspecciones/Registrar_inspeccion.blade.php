@@ -14,7 +14,9 @@
 
 <div class="max-w-6xl mx-auto space-y-4 pb-12">
 
-    <!-- Mensaje Flash de Éxito -->
+    
+    @include('sst::components.validation-alerts')
+<!-- Mensaje Flash de Éxito -->
     @if(session('success'))
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 flex items-center justify-between shadow-xs animate-in fade-in duration-200">
             <div class="flex items-center gap-3">
@@ -416,7 +418,7 @@
                         <label class="block text-[11px] font-bold text-slate-700">Descripción *</label>
                         <span class="text-[10px] font-bold text-slate-400 font-mono" id="contadorPalabras">0/700 palabras</span>
                     </div>
-                    <textarea name="descripcion" id="inputDescripcion" rows="2" required maxlength="1000" oninput="contarPalabras(this)" placeholder="Describa el hallazgo..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 transition text-xs font-medium text-slate-800 resize-none leading-snug"></textarea>
+                    <textarea name="descripcion" id="inputDescripcion" rows="2" required maxlength="1000" oninput="contarPalabras(this)" placeholder="Describa el hallazgo..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 transition text-xs font-medium text-slate-800 resize-none leading-snug">{{ old('descripcion') }}</textarea>
                 </div>
 
                 <!-- 6. Evidencia Fotográfica -->
@@ -921,7 +923,6 @@
                 try {
                     data = JSON.parse(atob(rawBase64));
                 } catch (e2) {
-                    console.error('Error al decodificar base64:', e2);
                 }
             }
         }
@@ -930,7 +931,6 @@
             try {
                 data = typeof raw === 'string' ? JSON.parse(raw) : raw;
             } catch (e) {
-                console.error('Error al parsear data-item:', e);
                 return;
             }
         }
@@ -1053,7 +1053,6 @@
                     try {
                         data = JSON.parse(atob(rawBase64));
                     } catch (e2) {
-                        console.error('Error al decodificar base64:', e2);
                     }
                 }
             }
@@ -1062,7 +1061,6 @@
                 try {
                     data = typeof raw === 'string' ? JSON.parse(raw) : raw;
                 } catch (e) {
-                    console.error('Error al parsear datos de inspección:', e);
                     return;
                 }
             }

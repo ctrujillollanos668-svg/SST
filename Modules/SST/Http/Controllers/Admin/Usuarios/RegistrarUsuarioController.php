@@ -3,9 +3,10 @@
 namespace Modules\SST\Http\Controllers\Admin\Usuarios;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\User;
-use Modules\SICA\Entities\Person;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Modules\SICA\Entities\Role;
 
 class RegistrarUsuarioController extends Controller
@@ -25,7 +26,7 @@ class RegistrarUsuarioController extends Controller
             $roleFilter = $request->role;
             $query->whereHas('roles', function ($q) use ($roleFilter) {
                 $q->where('name', 'like', "%{$roleFilter}%")
-                  ->orWhere('slug', 'like', "%{$roleFilter}%");
+                    ->orWhere('slug', 'like', "%{$roleFilter}%");
             });
         }
 
@@ -33,12 +34,12 @@ class RegistrarUsuarioController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('nickname', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhereHas('person', function ($qp) use ($search) {
-                      $qp->where('first_name', 'like', "%{$search}%")
-                         ->orWhere('first_last_name', 'like', "%{$search}%")
-                         ->orWhere('document_number', 'like', "%{$search}%");
-                  });
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhereHas('person', function ($qp) use ($search) {
+                        $qp->where('first_name', 'like', "%{$search}%")
+                            ->orWhere('first_last_name', 'like', "%{$search}%")
+                            ->orWhere('document_number', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -60,7 +61,7 @@ class RegistrarUsuarioController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $usuarios,
-                'roles' => $roles
+                'roles' => $roles,
             ]);
         }
 
@@ -74,14 +75,14 @@ class RegistrarUsuarioController extends Controller
     {
         $q = $request->get('q') ?? $request->get('search') ?? '';
         $users = User::with(['person', 'roles'])
-            ->when(!empty($q), function ($query) use ($q) {
+            ->when(! empty($q), function ($query) use ($q) {
                 $query->where(function ($sub) use ($q) {
                     $sub->where('nickname', 'like', "%{$q}%")
                         ->orWhere('email', 'like', "%{$q}%")
                         ->orWhereHas('person', function ($qp) use ($q) {
                             $qp->where('first_name', 'like', "%{$q}%")
-                               ->orWhere('first_last_name', 'like', "%{$q}%")
-                               ->orWhere('document_number', 'like', "%{$q}%");
+                                ->orWhere('first_last_name', 'like', "%{$q}%")
+                                ->orWhere('document_number', 'like', "%{$q}%");
                         });
                 });
             })
@@ -90,8 +91,26 @@ class RegistrarUsuarioController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $users
+            'data' => $users,
         ]);
+    }
+
+    /**
+     * Verifica que el usuario en sesión tenga autorización para gestionar el rol indicado.
+     * Un administrador SST sin superadmin solo puede asignar o remover roles del módulo SST (no superadmin ni de otros módulos).
+     */
+    private function authorizeSstRoleManagement(Role $role): void
+    {
+        /** @var User|null $actor */
+        $actor = Auth::user();
+        if ($actor && $actor->hasSuperAdmin()) {
+            return;
+        }
+
+        $isSstRole = str_starts_with((string) $role->slug, 'sst.') || (int) $role->app_id === 30;
+        if (! $isSstRole || $role->slug === 'superadmin' || $role->full_access === 'Si') {
+            abort(403, 'Acceso denegado: No puedes asignar ni remover roles fuera del módulo SST.');
+        }
     }
 
     /**
@@ -101,17 +120,20 @@ class RegistrarUsuarioController extends Controller
     {
         $validated = $request->validate([
             'user_id' => 'required|exists:users,id',
-            'role_id' => 'required|exists:roles,id'
+            'role_id' => 'required|exists:roles,id',
         ]);
 
+        $role = Role::findOrFail($validated['role_id']);
+        $this->authorizeSstRoleManagement($role);
+
         $user = User::findOrFail($validated['user_id']);
-        $user->roles()->syncWithoutDetaching([$validated['role_id']]);
+        $user->roles()->syncWithoutDetaching([$role->id]);
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
                 'message' => 'Rol asignado con éxito en el sistema.',
-                'data' => $user->load('roles', 'person')
+                'data' => $user->load('roles', 'person'),
             ]);
         }
 
@@ -124,13 +146,16 @@ class RegistrarUsuarioController extends Controller
      */
     public function removeRole(Request $request, $userId, $roleId)
     {
+        $role = Role::findOrFail($roleId);
+        $this->authorizeSstRoleManagement($role);
+
         $user = User::findOrFail($userId);
-        $user->roles()->detach($roleId);
+        $user->roles()->detach($role->id);
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Rol removido correctamente.'
+                'message' => 'Rol removido correctamente.',
             ]);
         }
 
@@ -146,7 +171,7 @@ class RegistrarUsuarioController extends Controller
         $user = User::with('person', 'roles')->findOrFail($id);
 
         $validated = $request->validate([
-            'email' => 'required|email|unique:users,email,' . $user->id,
+            'email' => 'required|email|unique:users,email,'.$user->id,
             'nickname' => 'nullable|string|max:50',
             'first_name' => ['nullable', 'string', 'max:100', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
             'first_last_name' => ['nullable', 'string', 'max:100', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
@@ -165,25 +190,25 @@ class RegistrarUsuarioController extends Controller
 
         // 1. Actualizar datos del Usuario en Users
         $user->email = $validated['email'];
-        if (!empty($validated['nickname'])) {
+        if (! empty($validated['nickname'])) {
             $user->nickname = $validated['nickname'];
         }
 
-        if (!empty($validated['password'])) {
-            $user->password = \Illuminate\Support\Facades\Hash::make($validated['password']);
+        if (! empty($validated['password'])) {
+            $user->password = Hash::make($validated['password']);
         }
         $user->save();
 
         // 2. Actualizar o Vincular Persona si corresponde
         if ($user->person) {
             $person = $user->person;
-            if (!empty($validated['first_name'])) {
+            if (! empty($validated['first_name'])) {
                 $person->first_name = mb_strtoupper($validated['first_name']);
             }
-            if (!empty($validated['first_last_name'])) {
+            if (! empty($validated['first_last_name'])) {
                 $person->first_last_name = mb_strtoupper($validated['first_last_name']);
             }
-            if (!empty($validated['document_number'])) {
+            if (! empty($validated['document_number'])) {
                 $person->document_number = $validated['document_number'];
             }
             $person->save();
@@ -201,7 +226,7 @@ class RegistrarUsuarioController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Credenciales actualizadas exitosamente.',
-                'data' => $user->load('person', 'roles')
+                'data' => $user->load('person', 'roles'),
             ]);
         }
 
@@ -214,8 +239,8 @@ class RegistrarUsuarioController extends Controller
      */
     public function updateMyPassword(Request $request)
     {
-        $user = \Illuminate\Support\Facades\Auth::user();
-        if (!$user) {
+        $user = Auth::user();
+        if (! $user) {
             abort(403, 'Sesión no iniciada.');
         }
 
@@ -229,12 +254,12 @@ class RegistrarUsuarioController extends Controller
             'new_password.confirmed' => 'La confirmación de la contraseña no coincide.',
         ]);
 
-        if (!\Illuminate\Support\Facades\Hash::check($request->current_password, $user->password)) {
+        if (! Hash::check($request->current_password, $user->password)) {
             return back()->withErrors(['current_password' => 'La contraseña actual no es correcta.'])
-                         ->with('error', 'La contraseña actual no coincide.');
+                ->with('error', 'La contraseña actual no coincide.');
         }
 
-        $user->password = \Illuminate\Support\Facades\Hash::make($request->new_password);
+        $user->password = Hash::make($request->new_password);
         $user->save();
 
         return back()->with('success', '¡Tu contraseña ha sido actualizada con éxito!');

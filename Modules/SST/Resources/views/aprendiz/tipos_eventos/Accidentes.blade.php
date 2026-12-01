@@ -228,15 +228,19 @@
                                         </p>
 
                                         <div class="flex items-center gap-2 self-end sm:self-auto shrink-0">
+                                            @can('update', $item)
                                             <!-- Botón Editar -->
                                             <button type="button" onclick="event.stopPropagation(); openEditModal(this)" class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200/70 text-[#2d8500] border border-emerald-200 hover:border-emerald-300 flex items-center justify-center text-xs font-bold shadow-2xs transition cursor-pointer" title="Editar reporte">
                                                 <i class="fa-solid fa-pen-to-square"></i>
                                             </button>
+                                            @endcan
+                                            @can('delete', $item)
 
                                             <!-- Botón Eliminar -->
                                             <button type="button" onclick="event.stopPropagation(); confirmDeleteAccidente(this)" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold border border-rose-200 shadow-2xs transition cursor-pointer" title="Eliminar reporte">
                                                 <i class="fa-solid fa-trash-can"></i>
                                             </button>
+                                            @endcan
                                         </div>
                                     </div>
                                 </div>
@@ -332,15 +336,17 @@
                     <label class="block text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
                         TIPO DE ACCIDENTE <span class="text-rose-500">*</span>
                     </label>
-                    <input type="text" name="tipo_accidente" list="catalogoTiposAccidente" data-tipo-accidente-autocomplete required maxlength="100"
-                        placeholder="{{ $catalogoAccidentes->isEmpty() ? 'No hay tipos activos disponibles' : 'Escriba para buscar un tipo...' }}"
-                        {{ $catalogoAccidentes->isEmpty() ? 'readonly' : '' }}
-                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs">
-                    <datalist id="catalogoTiposAccidente">
-                        @foreach($catalogoAccidentes as $acc)
-                            <option value="{{ $acc->nombre }}"></option>
-                        @endforeach
-                    </datalist>
+                    <div class="relative" data-tipo-accidente-wrapper>
+                        <input type="text" name="tipo_accidente" data-tipo-accidente-autocomplete autocomplete="off" required maxlength="100"
+                            value="{{ old('tipo_accidente') }}"
+                            placeholder="{{ $catalogoAccidentes->isEmpty() ? 'No hay tipos activos disponibles' : 'Escriba para buscar un tipo...' }}"
+                            {{ $catalogoAccidentes->isEmpty() ? 'readonly' : '' }}
+                            class="w-full px-3.5 py-2.5 pr-9 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs">
+                        <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 text-[10px]">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </span>
+                        <ul data-tipo-accidente-dropdown class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100 py-1"></ul>
+                    </div>
                     @if($catalogoAccidentes->isEmpty())
                         <p class="text-[10px] text-amber-700 font-medium">El administrador debe registrar y activar al menos un tipo de accidente.</p>
                     @endif
@@ -368,7 +374,7 @@
                         PERSONA AFECTADA <span class="text-rose-500">*</span>
                     </label>
                     <input type="text" name="persona_afectada" required maxlength="100" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Nombre de la persona afectada..." 
-                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs">
+                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs" value="{{ old('persona_afectada') }}">
                 </div>
 
                 <div class="space-y-1">
@@ -376,7 +382,7 @@
                         PERSONAS INVOLUCRADAS
                     </label>
                     <input type="text" name="personas_involucradas" maxlength="255" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s,]+$" title="Solo letras, espacios y comas" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s,]/g, '')" placeholder="Otras personas involucradas o presentes..." 
-                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs">
+                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs" value="{{ old('personas_involucradas') }}">
                 </div>
             </div>
 
@@ -386,7 +392,7 @@
                     INSTRUCTOR RESPONSABLE
                 </label>
                 <input type="text" name="instructor_responsable" maxlength="100" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Nombre del instructor a cargo..." 
-                    class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs">
+                    class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs" value="{{ old('instructor_responsable') }}">
             </div>
 
             <!-- Descripción Detallada -->
@@ -395,7 +401,7 @@
                     DESCRIPCIÓN DETALLADA <span class="text-rose-500">*</span>
                 </label>
                 <textarea name="descripcion" rows="3" required maxlength="1000" placeholder="Describe cómo ocurrió el evento..." 
-                    class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs resize-none"></textarea>
+                    class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs resize-none">{{ old('descripcion') }}</textarea>
             </div>
 
             <!-- Evidencia Fotográfica (Hasta 3 imágenes simultáneas) -->
@@ -512,15 +518,16 @@
                     <label class="block text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
                         TIPO DE ACCIDENTE <span class="text-rose-500">*</span>
                     </label>
-                    <input type="text" id="edit_tipo_accidente" name="tipo_accidente" list="catalogoTiposAccidenteEditar" data-tipo-accidente-autocomplete required maxlength="100"
-                        placeholder="{{ $catalogoAccidentes->isEmpty() ? 'No hay tipos activos disponibles' : 'Escriba para buscar un tipo...' }}"
-                        {{ $catalogoAccidentes->isEmpty() ? 'readonly' : '' }}
-                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs">
-                    <datalist id="catalogoTiposAccidenteEditar">
-                        @foreach($catalogoAccidentes as $acc)
-                            <option value="{{ $acc->nombre }}"></option>
-                        @endforeach
-                    </datalist>
+                    <div class="relative" data-tipo-accidente-wrapper>
+                        <input type="text" id="edit_tipo_accidente" name="tipo_accidente" data-tipo-accidente-autocomplete autocomplete="off" required maxlength="100"
+                            placeholder="{{ $catalogoAccidentes->isEmpty() ? 'No hay tipos activos disponibles' : 'Escriba para buscar un tipo...' }}"
+                            {{ $catalogoAccidentes->isEmpty() ? 'readonly' : '' }}
+                            class="w-full px-3.5 py-2.5 pr-9 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs">
+                        <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 text-[10px]">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </span>
+                        <ul data-tipo-accidente-dropdown class="hidden absolute left-0 right-0 top-full mt-1 z-50 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100 py-1"></ul>
+                    </div>
                 </div>
 
                 <div class="space-y-1">
@@ -818,27 +825,65 @@
     const tiposAccidenteCatalogo = @json($catalogoAccidentes->pluck('nombre')->values());
 
     function normalizarTipoAccidente(valor) {
-        return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
+        return String(valor).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
     }
 
-    function filtrarSugerenciasTipoAccidente(input) {
-        const datalist = document.getElementById(input.getAttribute('list'));
-        if (!datalist) return;
+    function renderDropdownTipoAccidente(input, dropdown) {
+        if (!dropdown || input.readOnly) return;
 
         const consulta = normalizarTipoAccidente(input.value.trim());
         const sugerencias = consulta
-            ? tiposAccidenteCatalogo.filter(tipo => normalizarTipoAccidente(tipo).startsWith(consulta))
+            ? tiposAccidenteCatalogo.filter(tipo => normalizarTipoAccidente(tipo).includes(consulta))
             : tiposAccidenteCatalogo;
 
-        datalist.replaceChildren(...sugerencias.map(tipo => {
-            const opcion = document.createElement('option');
-            opcion.value = tipo;
-            return opcion;
-        }));
+        dropdown.replaceChildren();
+
+        if (sugerencias.length === 0) {
+            const empty = document.createElement('li');
+            empty.className = 'px-3.5 py-2.5 text-xs text-slate-400 font-medium';
+            empty.textContent = 'No se encontraron coincidencias.';
+            dropdown.appendChild(empty);
+            dropdown.classList.remove('hidden');
+            return;
+        }
+
+        sugerencias.forEach(tipo => {
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#2d8500] transition cursor-pointer';
+            btn.textContent = tipo;
+            btn.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                input.value = tipo;
+                dropdown.classList.add('hidden');
+            });
+            li.appendChild(btn);
+            dropdown.appendChild(li);
+        });
+
+        dropdown.classList.remove('hidden');
     }
 
-    document.querySelectorAll('[data-tipo-accidente-autocomplete]').forEach(input => {
-        input.addEventListener('input', () => filtrarSugerenciasTipoAccidente(input));
+    document.querySelectorAll('[data-tipo-accidente-wrapper]').forEach(wrapper => {
+        const input = wrapper.querySelector('[data-tipo-accidente-autocomplete]');
+        const dropdown = wrapper.querySelector('[data-tipo-accidente-dropdown]');
+        if (!input || !dropdown) return;
+
+        input.addEventListener('focus', () => renderDropdownTipoAccidente(input, dropdown));
+        input.addEventListener('click', () => renderDropdownTipoAccidente(input, dropdown));
+        input.addEventListener('input', () => renderDropdownTipoAccidente(input, dropdown));
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!wrapper.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
     });
 
     // Visor de Imágenes en Modal Mediano (Lightbox interno)

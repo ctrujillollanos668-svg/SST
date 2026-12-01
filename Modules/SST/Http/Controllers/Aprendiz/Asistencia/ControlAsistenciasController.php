@@ -4,8 +4,8 @@ namespace Modules\SST\Http\Controllers\Aprendiz\Asistencia;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Modules\SST\Entities\ActividadSST;
 use Modules\SICA\Entities\Course;
+use Modules\SST\Entities\ActividadSST;
 
 class ControlAsistenciasController extends Controller
 {
@@ -21,7 +21,7 @@ class ControlAsistenciasController extends Controller
             $query->where('estado', $request->estado);
         } else {
             // Si no se especifica, priorizamos mostrar las que tienen asistencia registrada o realizadas
-            if (!$request->has('estado')) {
+            if (! $request->has('estado')) {
                 $query->where('estado', 'Realizada');
             }
         }
@@ -41,11 +41,11 @@ class ControlAsistenciasController extends Controller
             $search = $request->get('search');
             $query->where(function ($q) use ($search) {
                 $q->where('titulo', 'like', "%{$search}%")
-                  ->orWhere('lugar', 'like', "%{$search}%")
-                  ->orWhere('instructor', 'like', "%{$search}%")
-                  ->orWhere('responsable', 'like', "%{$search}%")
-                  ->orWhere('ficha_programa', 'like', "%{$search}%")
-                  ->orWhere('participantes', 'like', "%{$search}%");
+                    ->orWhere('lugar', 'like', "%{$search}%")
+                    ->orWhere('instructor', 'like', "%{$search}%")
+                    ->orWhere('responsable', 'like', "%{$search}%")
+                    ->orWhere('ficha_programa', 'like', "%{$search}%")
+                    ->orWhere('participantes', 'like', "%{$search}%");
             });
         }
 
@@ -58,9 +58,9 @@ class ControlAsistenciasController extends Controller
         }
 
         $asistencias = $query->orderBy('fecha', 'desc')
-                             ->orderBy('hora_inicio', 'desc')
-                             ->paginate(10)
-                             ->withQueryString();
+            ->orderBy('hora_inicio', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
         // Estadísticas y Métricas Generales del Módulo de Asistencia
         $stats = [
@@ -84,16 +84,16 @@ class ControlAsistenciasController extends Controller
     public function show($id)
     {
         $actividad = ActividadSST::find($id);
-        if (!$actividad) {
+        if (! $actividad) {
             return response()->json([
                 'success' => false,
-                'message' => 'Actividad no encontrada.'
+                'message' => 'Actividad no encontrada.',
             ], 404);
         }
 
         return response()->json([
             'success' => true,
-            'actividad' => $actividad
+            'actividad' => $actividad,
         ]);
     }
 }

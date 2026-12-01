@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('actividades_sst')) {
+        if (! Schema::hasTable('actividades_sst')) {
             Schema::create('actividades_sst', function (Blueprint $table) {
                 $table->id('id_actividad');
                 $table->enum('tipo_actividad', ['Pausa Activa', 'Charla', 'Sensibilización'])->default('Pausa Activa');

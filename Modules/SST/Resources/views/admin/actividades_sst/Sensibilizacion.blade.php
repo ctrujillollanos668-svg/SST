@@ -296,13 +296,13 @@
                        pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$"
                        title="Solo se permiten letras y espacios (sin números ni caracteres especiales)"
                        oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')"
-                       class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
+                       class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold" value="{{ old('titulo') }}">
             </div>
 
             <!-- Descripción de la Actividad -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Descripción de la Actividad</label>
-                <textarea name="descripcion" rows="2" maxlength="500" placeholder="Ej: Campaña integral sobre higiene postural, prevención de lumbalgias..." class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-medium"></textarea>
+                <textarea name="descripcion" rows="2" maxlength="500" placeholder="Ej: Campaña integral sobre higiene postural, prevención de lumbalgias..." class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-medium">{{ old('descripcion') }}</textarea>
             </div>
 
             <!-- Fecha, Hora Inicio, Hora Fin (En 3 Columnas) -->
@@ -340,7 +340,7 @@
                            pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$"
                            title="Solo se permiten letras y espacios"
                            oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')"
-                           class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-medium">
+                           class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-medium" value="{{ old('instructor') }}">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Responsable SST</label>
@@ -348,7 +348,7 @@
                            pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$"
                            title="Solo se permiten letras y espacios"
                            oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')"
-                           class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-medium">
+                           class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-medium" value="{{ old('responsable') }}">
                 </div>
             </div>
 
@@ -366,7 +366,7 @@
                                pattern="^[0-9]+$"
                                title="Solo se permiten números"
                                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
-                               class="w-full pl-3.5 pr-10 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-medium">
+                               class="w-full pl-3.5 pr-10 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-medium" value="{{ old('ficha_programa') }}">
                         <button type="button" 
                                 onclick="toggleAdminFichasDropdown(event, 'create_ficha_combo_container')"
                                 class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#2d8500] transition cursor-pointer"
@@ -412,7 +412,7 @@
             <!-- Observación -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Observación</label>
-                <textarea name="observaciones" rows="2" maxlength="500" placeholder="Notas sobre material entregado, evaluaciones o conclusiones..." class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-medium"></textarea>
+                <textarea name="observaciones" rows="2" maxlength="500" placeholder="Notas sobre material entregado, evaluaciones o conclusiones..." class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-medium">{{ old('observaciones') }}</textarea>
             </div>
 
             <!-- Botones de Acción -->

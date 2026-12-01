@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class HallazgoInspeccion extends Model
 {
     protected $table = 'hallazgos_inspecciones';
+
     protected $primaryKey = 'id_hallazgo';
 
     protected $fillable = [
@@ -16,7 +17,7 @@ class HallazgoInspeccion extends Model
         'accion_correctiva',
         'responsable',
         'fecha_compromiso',
-        'estado'
+        'estado',
     ];
 
     public function inspeccion()

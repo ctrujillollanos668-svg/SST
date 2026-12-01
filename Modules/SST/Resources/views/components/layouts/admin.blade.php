@@ -700,7 +700,6 @@
                     finishProgress();
 
                 } catch (error) {
-                    console.error('Error cargando página SPA:', error);
                     window.location.href = url;
                 }
             }

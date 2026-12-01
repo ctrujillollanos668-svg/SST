@@ -205,13 +205,13 @@
             @csrf
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nombre Entidad / Persona *</label>
-                <input type="text" name="nombre" required maxlength="100" pattern="^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$" title="Letras, números, espacios, puntos, comas y guiones" oninput="this.value = this.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]/g, '')" placeholder="Ej: Bomberos Voluntarios / Cruz Roja - Popayán" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30">
+                <input type="text" name="nombre" required maxlength="100" pattern="^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$" title="Letras, números, espacios, puntos, comas y guiones" oninput="this.value = this.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]/g, '')" placeholder="Ej: Bomberos Voluntarios / Cruz Roja - Popayán" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30" value="{{ old('nombre') }}">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Teléfono *</label>
-                    <input type="text" name="telefono" required inputmode="numeric" maxlength="20" pattern="^[0-9]+$" title="Solo números sin espacios ni caracteres especiales" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej: 119 / 3158901234" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30">
+                    <input type="text" name="telefono" required inputmode="numeric" maxlength="20" pattern="^[0-9]+$" title="Solo números sin espacios ni caracteres especiales" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej: 119 / 3158901234" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30" value="{{ old('telefono') }}">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Estado</label>
@@ -224,7 +224,7 @@
 
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Descripción</label>
-                <textarea name="descripcion" rows="2" maxlength="500" placeholder="Observaciones o indicaciones adicionales..." class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30"></textarea>
+                <textarea name="descripcion" rows="2" maxlength="500" placeholder="Observaciones o indicaciones adicionales..." class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30">{{ old('descripcion') }}</textarea>
             </div>
 
             <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">

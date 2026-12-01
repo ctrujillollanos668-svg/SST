@@ -18,13 +18,13 @@ class ContactoEmergenciaController extends Controller
         $contactos = ContactoEmergencia::when($buscar, function ($query, $buscar) {
             $query->where(function ($q) use ($buscar) {
                 $q->where('nombre', 'like', "%{$buscar}%")
-                  ->orWhere('telefono', 'like', "%{$buscar}%")
-                  ->orWhere('descripcion', 'like', "%{$buscar}%");
+                    ->orWhere('telefono', 'like', "%{$buscar}%")
+                    ->orWhere('descripcion', 'like', "%{$buscar}%");
             });
         })
-        ->orderBy('id_contacto', 'desc')
-        ->paginate(10)
-        ->withQueryString();
+            ->orderBy('id_contacto', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('sst::admin.informacion_basica.Contacto_emergencia', compact('contactos', 'buscar'));
     }
@@ -47,7 +47,7 @@ class ContactoEmergenciaController extends Controller
             'telefono.regex' => 'El teléfono solo debe contener números.',
             'telefono.max' => 'El teléfono no debe superar los 20 dígitos.',
             'descripcion.max' => 'La descripción no debe superar los 500 caracteres.',
-            'estado.in' => 'El estado seleccionado no es válido.'
+            'estado.in' => 'El estado seleccionado no es válido.',
         ]);
 
         $validated['estado'] = $validated['estado'] ?? 'activo';
@@ -78,7 +78,7 @@ class ContactoEmergenciaController extends Controller
             'telefono.regex' => 'El teléfono solo debe contener números.',
             'telefono.max' => 'El teléfono no debe superar los 20 dígitos.',
             'descripcion.max' => 'La descripción no debe superar los 500 caracteres.',
-            'estado.in' => 'El estado seleccionado no es válido.'
+            'estado.in' => 'El estado seleccionado no es válido.',
         ]);
 
         $contacto->update($validated);

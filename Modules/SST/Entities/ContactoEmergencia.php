@@ -2,14 +2,15 @@
 
 namespace Modules\SST\Entities;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class ContactoEmergencia extends Model
 {
     use HasFactory;
 
     protected $table = 'contactos_emergencia';
+
     protected $primaryKey = 'id_contacto';
 
     protected $fillable = [
@@ -17,6 +18,6 @@ class ContactoEmergencia extends Model
         'nombre',
         'telefono',
         'descripcion',
-        'estado'
+        'estado',
     ];
 }

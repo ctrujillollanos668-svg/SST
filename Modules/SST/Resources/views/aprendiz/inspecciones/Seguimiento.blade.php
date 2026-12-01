@@ -14,7 +14,9 @@
 
 <div class="max-w-6xl mx-auto space-y-4 pb-12">
 
-    <!-- Mensaje Flash de Éxito -->
+    
+    @include('sst::components.validation-alerts')
+<!-- Mensaje Flash de Éxito -->
     @if(session('success'))
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 flex items-center justify-between shadow-xs animate-in fade-in duration-200">
             <div class="flex items-center gap-3">
@@ -201,16 +203,20 @@
                                     </p>
                                     
                                     <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
-                                        <button type="button" onclick="event.stopPropagation(); abrirModalEdicion(this.closest('.item-card'))" class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#39A900] border border-emerald-200/80 flex items-center justify-center transition cursor-pointer shadow-2xs" title="Editar reporte">
-                                            <i class="fa-solid fa-pen-to-square text-xs"></i>
-                                        </button>
-                                        <form action="{{ route('SST.aprendiz.inspecciones.destroy', $item->id_inspeccion) }}" method="POST" class="inline-block">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="button" onclick="confirmDeleteInspeccion(this)" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 flex items-center justify-center transition cursor-pointer shadow-2xs" title="Eliminar">
-                                                <i class="fa-regular fa-trash-can text-xs"></i>
+                                        @can('update', $item)
+                                            <button type="button" onclick="event.stopPropagation(); abrirModalEdicion(this.closest('.item-card'))" class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#39A900] border border-emerald-200/80 flex items-center justify-center transition cursor-pointer shadow-2xs" title="Editar reporte">
+                                                <i class="fa-solid fa-pen-to-square text-xs"></i>
                                             </button>
-                                        </form>
+                                        @endcan
+                                        @can('delete', $item)
+                                            <form action="{{ route('SST.aprendiz.inspecciones.destroy', $item->id_inspeccion) }}" method="POST" class="inline-block">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="button" onclick="confirmDeleteInspeccion(this)" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 flex items-center justify-center transition cursor-pointer shadow-2xs" title="Eliminar">
+                                                    <i class="fa-regular fa-trash-can text-xs"></i>
+                                                </button>
+                                            </form>
+                                        @endcan
                                     </div>
                                 </div>
 
@@ -682,7 +688,6 @@
                 try {
                     data = JSON.parse(atob(rawBase64));
                 } catch (e2) {
-                    console.error('Error al decodificar base64:', e2);
                 }
             }
         }
@@ -691,7 +696,6 @@
             try {
                 data = typeof raw === 'string' ? JSON.parse(raw) : raw;
             } catch (e) {
-                console.error('Error al parsear data-item:', e);
                 return;
             }
         }
@@ -797,7 +801,6 @@
                     try {
                         data = JSON.parse(atob(rawBase64));
                     } catch (e2) {
-                        console.error('Error al decodificar base64:', e2);
                     }
                 }
             }
@@ -806,7 +809,6 @@
                 try {
                     data = typeof raw === 'string' ? JSON.parse(raw) : raw;
                 } catch (e) {
-                    console.error('Error al parsear datos de inspección:', e);
                     return;
                 }
             }

@@ -5,6 +5,7 @@ namespace Modules\SST\Http\Controllers\Admin\Informacion_basica;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Modules\SST\Entities\RespuestaEvento;
+use Modules\SST\Services\SSTNotificationMailService;
 
 class RespuestaEventoController extends Controller
 {
@@ -15,47 +16,54 @@ class RespuestaEventoController extends Controller
     {
         $respuestas = RespuestaEvento::orderBy('id_respuesta', 'desc')->get();
 
-        $accidentes = $respuestas->filter(function($r) {
+        $accidentes = $respuestas->filter(function ($r) {
             $data = json_decode($r->descripcion, true);
             $suceso = is_array($data) ? ($data['tipo_suceso'] ?? '') : '';
+
             return stripos($r->nombre, 'accidente') !== false || stripos($suceso, 'accidente') !== false;
         });
 
-        $incidentes = $respuestas->filter(function($r) {
+        $incidentes = $respuestas->filter(function ($r) {
             $data = json_decode($r->descripcion, true);
             $suceso = is_array($data) ? ($data['tipo_suceso'] ?? '') : '';
+
             return stripos($r->nombre, 'incidente') !== false || stripos($suceso, 'incidente') !== false;
         });
 
-        $riesgos = $respuestas->filter(function($r) {
+        $riesgos = $respuestas->filter(function ($r) {
             $data = json_decode($r->descripcion, true);
             $suceso = is_array($data) ? ($data['tipo_suceso'] ?? '') : '';
+
             return stripos($r->nombre, 'riesgo') !== false || stripos($suceso, 'riesgo') !== false;
         });
 
-        $actosInseguros = $respuestas->filter(function($r) {
+        $actosInseguros = $respuestas->filter(function ($r) {
             $data = json_decode($r->descripcion, true);
             $suceso = is_array($data) ? ($data['tipo_suceso'] ?? '') : '';
+
             return (stripos($r->nombre, 'acto') !== false && stripos($r->nombre, 'condici') === false)
                 || (stripos($suceso, 'acto') !== false && stripos($suceso, 'condici') === false);
         });
 
-        $condicionesInseguras = $respuestas->filter(function($r) {
+        $condicionesInseguras = $respuestas->filter(function ($r) {
             $data = json_decode($r->descripcion, true);
             $suceso = is_array($data) ? ($data['tipo_suceso'] ?? '') : '';
+
             return (stripos($r->nombre, 'condición insegura') !== false || stripos($r->nombre, 'condicion insegura') !== false)
                 || (stripos($suceso, 'condición insegura') !== false || stripos($suceso, 'condicion insegura') !== false);
         });
 
-        $lesiones = $respuestas->filter(function($r) {
+        $lesiones = $respuestas->filter(function ($r) {
             $data = json_decode($r->descripcion, true);
             $suceso = is_array($data) ? ($data['tipo_suceso'] ?? '') : '';
+
             return stripos($r->nombre, 'lesi') !== false || stripos($suceso, 'lesi') !== false;
         });
 
-        $emergencias = $respuestas->filter(function($r) {
+        $emergencias = $respuestas->filter(function ($r) {
             $data = json_decode($r->descripcion, true);
             $suceso = is_array($data) ? ($data['tipo_suceso'] ?? '') : '';
+
             return stripos($r->nombre, 'emergencia') !== false || stripos($suceso, 'emergencia') !== false;
         });
 
@@ -149,7 +157,7 @@ class RespuestaEventoController extends Controller
         }
 
         $data = json_decode($respuesta->descripcion, true);
-        if (!is_array($data)) {
+        if (! is_array($data)) {
             $data = [
                 'descripcion_original' => $respuesta->descripcion,
             ];
@@ -159,7 +167,7 @@ class RespuestaEventoController extends Controller
         $fotoUrl = null;
         if ($request->hasFile('foto_proceso') && $request->file('foto_proceso')->isValid()) {
             $path = $request->file('foto_proceso')->store('sst_seguimientos', 'public');
-            $fotoUrl = asset('storage/' . $path);
+            $fotoUrl = asset('storage/'.$path);
         }
 
         $adminName = 'Administrador SST';
@@ -171,7 +179,7 @@ class RespuestaEventoController extends Controller
         $seguimientos = $data['seguimientos'] ?? [];
 
         // Si existía una respuesta antigua pero aún no estaba en el array de seguimientos, la migramos
-        if (empty($seguimientos) && !empty($data['respuesta_admin'])) {
+        if (empty($seguimientos) && ! empty($data['respuesta_admin'])) {
             $seguimientos[] = [
                 'id' => 1,
                 'fecha' => $data['respuesta_admin']['fecha_atencion'] ?? now()->format('d/m/Y - h:i A'),
@@ -199,7 +207,7 @@ class RespuestaEventoController extends Controller
         // Mantenemos respuesta_admin actualizada con el último estado para compatibilidad
         $data['respuesta_admin'] = [
             'atendido_por' => $adminName,
-            'protocolo' => 'Seguimiento SST #' . count($seguimientos),
+            'protocolo' => 'Seguimiento SST #'.count($seguimientos),
             'medidas_tomadas' => $procesoTexto,
             'fecha_atencion' => now()->format('d/m/Y - h:i A'),
             'estado' => $esFinalizado ? 'atendido' : 'en_proceso',
@@ -215,7 +223,7 @@ class RespuestaEventoController extends Controller
         $destinatarioEmail = $data['reportado_por_email'] ?? null;
         $destinatarioNombre = $data['reportado_por_nombre'] ?? ($data['persona_afectada'] ?? 'Aprendiz');
 
-        \Modules\SST\Services\SSTNotificationMailService::enviarNotificacionAprendiz(
+        SSTNotificationMailService::enviarNotificacionAprendiz(
             $destinatarioEmail,
             $destinatarioNombre,
             [
@@ -228,9 +236,9 @@ class RespuestaEventoController extends Controller
             ]
         );
 
-        $msg = $esFinalizado 
-            ? '¡Caso finalizado y resuelto exitosamente!' 
-            : '¡Seguimiento #' . count($seguimientos) . ' guardado exitosamente!';
+        $msg = $esFinalizado
+            ? '¡Caso finalizado y resuelto exitosamente!'
+            : '¡Seguimiento #'.count($seguimientos).' guardado exitosamente!';
 
         return redirect()->route('SST.admin.informacion_basica.respuesta_eventos.index')->with('success', $msg);
     }
@@ -255,7 +263,7 @@ class RespuestaEventoController extends Controller
         $destinatarioEmail = $data['reportado_por_email'] ?? null;
         $destinatarioNombre = $data['reportado_por_nombre'] ?? ($data['persona_afectada'] ?? 'Aprendiz');
 
-        \Modules\SST\Services\SSTNotificationMailService::enviarNotificacionAprendiz(
+        SSTNotificationMailService::enviarNotificacionAprendiz(
             $destinatarioEmail,
             $destinatarioNombre,
             [

@@ -24,14 +24,14 @@ class RolesTableSeeder extends Seeder
         // 1. Buscamos o creamos el aplicativo SST en la tabla 'apps'
         $app = App::where('name', 'Sst')->orWhere('name', 'SST')->first();
 
-        if (!$app) {
+        if (! $app) {
             $app = App::create([
                 'name' => 'Sst',
                 'url' => '/Sst',
                 'color' => '#28a745',
                 'icon' => 'fas fa-hard-hat',
                 'description' => 'Módulo de Seguridad y Salud en el Trabajo',
-                'description_english' => 'Occupational Health and Safety Module'
+                'description_english' => 'Occupational Health and Safety Module',
             ]);
         }
 
@@ -41,7 +41,7 @@ class RolesTableSeeder extends Seeder
             'description' => 'Rol Administrador del módulo SST',
             'description_english' => 'SST Module Administrator Role',
             'full_access' => 'No',
-            'app_id' => $app->id
+            'app_id' => $app->id,
         ]);
 
         $role_aprendiz = Role::updateOrCreate(['slug' => 'sst.aprendiz'], [
@@ -49,7 +49,7 @@ class RolesTableSeeder extends Seeder
             'description' => 'Rol Aprendiz del módulo SST',
             'description_english' => 'SST Module Apprentice Role',
             'full_access' => 'No',
-            'app_id' => $app->id
+            'app_id' => $app->id,
         ]);
 
         // Entidades base para vincular personas
@@ -64,7 +64,7 @@ class RolesTableSeeder extends Seeder
             'first_last_name' => 'ADMINISTRADORA',
             'eps_id' => $eps->id,
             'population_group_id' => $population->id,
-            'pension_entity_id' => $pension->id
+            'pension_entity_id' => $pension->id,
         ]);
 
         $user_admin = User::updateOrCreate(
@@ -72,7 +72,7 @@ class RolesTableSeeder extends Seeder
             [
                 'nickname' => 'olga patricia',
                 'email' => 'ing.olgapatricia@gmail.com',
-                'password' => Hash::make('12345678')
+                'password' => Hash::make(env('SST_SEED_ADMIN_PASSWORD', '12345678')),
             ]
         );
 
@@ -86,7 +86,7 @@ class RolesTableSeeder extends Seeder
             'first_last_name' => 'APRENDIZ',
             'eps_id' => $eps->id,
             'population_group_id' => $population->id,
-            'pension_entity_id' => $pension->id
+            'pension_entity_id' => $pension->id,
         ]);
 
         $user_aprendiz = User::updateOrCreate(
@@ -94,7 +94,7 @@ class RolesTableSeeder extends Seeder
             [
                 'nickname' => 'Yuliana',
                 'email' => 'apr.yulianacarolina@gmail.com',
-                'password' => Hash::make('12345678')
+                'password' => Hash::make(env('SST_SEED_APRENDIZ_PASSWORD', '12345678')),
             ]
         );
 

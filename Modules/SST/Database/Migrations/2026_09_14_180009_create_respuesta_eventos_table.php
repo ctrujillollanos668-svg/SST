@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('respuesta_eventos')) {
+        if (! Schema::hasTable('respuesta_eventos')) {
             Schema::create('respuesta_eventos', function (Blueprint $table) {
                 $table->id('id_respuesta');
                 $table->string('nombre', 100);
