@@ -15,8 +15,8 @@ return new class extends Migration
             Schema::create('contactos_emergencia', function (Blueprint $table) {
                 $table->increments('id_contacto');
                 $table->unsignedInteger('id_aprendiz')->nullable();
-                $table->string('nombre', 50);
-                $table->string('telefono', 15);
+                $table->string('nombre', 100);
+                $table->string('telefono', 20);
                 $table->text('descripcion')->nullable();
                 $table->enum('estado', ['activo', 'inactivo'])->default('activo');
                 $table->timestamps();

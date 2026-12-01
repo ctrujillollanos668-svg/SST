@@ -30,6 +30,28 @@
         </div>
     @endif
 
+    <!-- Mensaje Flash de Errores de Validación -->
+    @if($errors->any())
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-800 flex items-start justify-between shadow-xs animate-in fade-in duration-200">
+            <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold shrink-0 mt-0.5">
+                    <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+                </span>
+                <div class="space-y-1">
+                    <span class="text-xs sm:text-sm font-bold block">Por favor verifique los siguientes campos:</span>
+                    <ul class="list-disc list-inside text-xs space-y-0.5 text-rose-700 font-medium">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+            <button onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700 p-1 cursor-pointer">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+    @endif
+
     <!-- 1. Encabezado de la Sección y Breadcrumbs -->
     <div class="flex flex-col gap-2">
         <div class="flex items-center gap-2 text-xs font-semibold text-slate-400">
@@ -58,10 +80,15 @@
 
     <!-- 2. Filtros y Búsqueda -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
-        <div class="relative w-full md:w-80">
+        <form action="{{ route('SST.admin.informacion_basica.contacto_emergencia.index') }}" method="GET" class="relative w-full md:w-80">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Buscar por entidad o teléfono..." class="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] focus:bg-white transition font-medium">
-        </div>
+            <input type="text" name="buscar" value="{{ request('buscar') }}" placeholder="Buscar por entidad o teléfono (Enter)..." class="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] focus:bg-white transition font-medium">
+            @if(request('buscar'))
+                <a href="{{ route('SST.admin.informacion_basica.contacto_emergencia.index') }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs transition" title="Limpiar búsqueda">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
+            @endif
+        </form>
     </div>
 
     <!-- 3. Tabla Principal de Contactos de Emergencia -->
@@ -128,8 +155,13 @@
                             <td colspan="5" class="py-12 px-6 text-center">
                                 <div class="flex flex-col items-center justify-center text-slate-400 space-y-2">
                                     <i class="fa-solid fa-folder-open text-3xl text-slate-300"></i>
-                                    <p class="text-sm font-semibold text-slate-600">No hay contactos de emergencia registrados aún.</p>
-                                    <p class="text-xs text-slate-400">Haz clic en "Registrar Contacto de Emergencia" para agregar el primero a la base de datos.</p>
+                                    @if(request('buscar'))
+                                        <p class="text-sm font-semibold text-slate-600">No se encontraron contactos para "{{ request('buscar') }}".</p>
+                                        <a href="{{ route('SST.admin.informacion_basica.contacto_emergencia.index') }}" class="text-xs text-[#39A900] hover:underline font-bold">Ver todos los contactos</a>
+                                    @else
+                                        <p class="text-sm font-semibold text-slate-600">No hay contactos de emergencia registrados aún.</p>
+                                        <p class="text-xs text-slate-400">Haz clic en "Registrar Contacto de Emergencia" para agregar el primero a la base de datos.</p>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -173,7 +205,7 @@
             @csrf
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nombre Entidad / Persona *</label>
-                <input type="text" name="nombre" required maxlength="100" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Ej: Bomberos Voluntarios / Cruz Roja" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30">
+                <input type="text" name="nombre" required maxlength="100" pattern="^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$" title="Letras, números, espacios, puntos, comas y guiones" oninput="this.value = this.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]/g, '')" placeholder="Ej: Bomberos Voluntarios / Cruz Roja - Popayán" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -226,7 +258,7 @@
             @method('PUT')
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nombre Entidad / Persona *</label>
-                <input type="text" id="editNombre" name="nombre" required maxlength="100" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30">
+                <input type="text" id="editNombre" name="nombre" required maxlength="100" pattern="^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$" title="Letras, números, espacios, puntos, comas y guiones" oninput="this.value = this.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]/g, '')" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -309,20 +341,6 @@
     function copyNumber(num) {
         navigator.clipboard.writeText(num);
         alert(`Número ${num} copiado al portapapeles`);
-    }
-
-    function filterTable() {
-        const search = document.getElementById('searchInput').value.toLowerCase();
-        const rows = document.querySelectorAll('#contactsTable tbody tr');
-
-        rows.forEach(row => {
-            const text = row.innerText.toLowerCase();
-            if (text.includes(search)) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
-        });
     }
 </script>
 @endsection
