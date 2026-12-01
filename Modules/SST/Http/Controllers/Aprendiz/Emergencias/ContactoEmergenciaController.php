@@ -3,8 +3,8 @@
 namespace Modules\SST\Http\Controllers\Aprendiz\Emergencias;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Modules\SST\Entities\ContactoEmergencia;
 
 class ContactoEmergenciaController extends Controller
@@ -15,7 +15,7 @@ class ContactoEmergenciaController extends Controller
      */
     public function index()
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return redirect()->route('login', ['redirect' => route('SST.aprendiz.emergencias.contactos')]);
         }
 

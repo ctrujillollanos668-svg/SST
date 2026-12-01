@@ -14,7 +14,9 @@
 
 <div class="space-y-6 max-w-7xl mx-auto pb-12">
 
-    <!-- Mensaje Flash de Éxito -->
+    
+    @include('sst::components.validation-alerts')
+<!-- Mensaje Flash de Éxito -->
     @if(session('success'))
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 flex items-center justify-between shadow-xs animate-in fade-in duration-200">
             <div class="flex items-center gap-3">

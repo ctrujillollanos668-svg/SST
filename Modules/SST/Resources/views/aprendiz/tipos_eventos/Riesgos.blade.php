@@ -227,15 +227,19 @@
                                         </p>
 
                                         <div class="flex items-center gap-2 self-end sm:self-auto shrink-0">
+                                            @can('update', $item)
                                             <!-- Botón Editar -->
                                             <button type="button" onclick="event.stopPropagation(); openEditModal(this)" class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200/70 text-[#2d8500] border border-emerald-200 hover:border-emerald-300 flex items-center justify-center text-xs font-bold shadow-2xs transition cursor-pointer" title="Editar reporte">
                                                 <i class="fa-solid fa-pen-to-square"></i>
                                             </button>
+                                            @endcan
+                                            @can('delete', $item)
 
                                             <!-- Botón Eliminar -->
                                             <button type="button" onclick="event.stopPropagation(); confirmDeleteRiesgo(this)" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold border border-rose-200 shadow-2xs transition cursor-pointer" title="Eliminar reporte">
                                                 <i class="fa-solid fa-trash-can"></i>
                                             </button>
+                                            @endcan
                                         </div>
                                     </div>
                                 </div>
@@ -372,7 +376,7 @@
                         pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$"
                         title="Solo letras y espacios"
                         oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')"
-                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs">
+                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs" value="{{ old('persona_afectada') }}">
                 </div>
 
                 <div class="space-y-1">
@@ -383,7 +387,7 @@
                         pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s,]+$"
                         title="Solo letras, espacios y comas"
                         oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s,]/g, '')"
-                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs">
+                        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs" value="{{ old('personas_involucradas') }}">
                 </div>
             </div>
 
@@ -396,7 +400,7 @@
                     pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$"
                     title="Solo letras y espacios"
                     oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')"
-                    class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs">
+                    class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs" value="{{ old('instructor_responsable') }}">
             </div>
 
             <!-- Descripción Detallada -->
@@ -405,7 +409,7 @@
                     DESCRIPCIÓN DETALLADA <span class="text-rose-500">*</span>
                 </label>
                 <textarea name="descripcion" rows="3" maxlength="1000" required placeholder="Describe las condiciones del riesgo observado..." 
-                    class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs resize-none"></textarea>
+                    class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] transition shadow-2xs resize-none">{{ old('descripcion') }}</textarea>
             </div>
 
             <!-- Evidencias Fotográficas (Hasta 3 imágenes) -->

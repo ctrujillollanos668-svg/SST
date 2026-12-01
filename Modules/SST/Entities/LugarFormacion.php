@@ -2,25 +2,39 @@
 
 namespace Modules\SST\Entities;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class LugarFormacionBuilder extends Builder
 {
     public function orderBy($column, $direction = 'asc')
     {
-        if ($column === 'nombre') $column = 'name';
-        if ($column === 'id_lugar') $column = 'id';
+        if ($column === 'nombre') {
+            $column = 'name';
+        }
+        if ($column === 'id_lugar') {
+            $column = 'id';
+        }
+
         return parent::orderBy($column, $direction);
     }
 
     public function pluck($column, $key = null)
     {
-        if ($column === 'nombre') $column = 'name';
-        if ($column === 'id_lugar') $column = 'id';
-        if ($key === 'nombre') $key = 'name';
-        if ($key === 'id_lugar') $key = 'id';
+        if ($column === 'nombre') {
+            $column = 'name';
+        }
+        if ($column === 'id_lugar') {
+            $column = 'id';
+        }
+        if ($key === 'nombre') {
+            $key = 'name';
+        }
+        if ($key === 'id_lugar') {
+            $key = 'id';
+        }
+
         return parent::pluck($column, $key);
     }
 
@@ -31,10 +45,19 @@ class LugarFormacionBuilder extends Builder
             if (is_string($val) && strtolower($val) === 'activo') {
                 return parent::where('status', 'Disponible', null, $boolean);
             }
+            if (is_string($val) && strtolower($val) === 'inactivo') {
+                return parent::where('status', '!=', 'Disponible', null, $boolean);
+            }
+
             return $this;
         }
-        if ($column === 'nombre') $column = 'name';
-        if ($column === 'id_lugar') $column = 'id';
+        if ($column === 'nombre') {
+            $column = 'name';
+        }
+        if ($column === 'id_lugar') {
+            $column = 'id';
+        }
+
         return parent::where($column, $operator, $value, $boolean);
     }
 }
@@ -44,6 +67,7 @@ class LugarFormacion extends Model
     use HasFactory;
 
     protected $table = 'environments';
+
     protected $primaryKey = 'id';
 
     protected $fillable = [
@@ -55,7 +79,7 @@ class LugarFormacion extends Model
         'farm_id',
         'status',
         'type_environment',
-        'class_environment_id'
+        'class_environment_id',
     ];
 
     /**
@@ -90,6 +114,3 @@ class LugarFormacion extends Model
         return $this->attributes['id'] ?? null;
     }
 }
-
-
-

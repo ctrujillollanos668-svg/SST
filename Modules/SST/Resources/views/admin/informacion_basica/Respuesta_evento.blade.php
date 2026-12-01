@@ -126,7 +126,9 @@
 
 <div class="space-y-6 max-w-7xl mx-auto">
 
-    <!-- Mensaje Flash de Éxito -->
+    
+    @include('sst::components.validation-alerts')
+<!-- Mensaje Flash de Éxito -->
     @if(session('success'))
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 flex items-center justify-between shadow-xs">
             <div class="flex items-center gap-3">
@@ -828,17 +830,26 @@
         renderPaginacionTab(slug);
     }
 
-    document.addEventListener('DOMContentLoaded', function() {
+    function initEventTabs() {
         try {
-            const saved = sessionStorage.getItem('sst_active_event_tab');
-            if (saved && document.getElementById('panel_' + saved)) {
-                switchEventTab(saved);
+            const urlTab = new URLSearchParams(window.location.search).get('tab');
+            const targetTab = (urlTab && document.getElementById('panel_' + urlTab))
+                ? urlTab
+                : sessionStorage.getItem('sst_active_event_tab');
+            if (targetTab && document.getElementById('panel_' + targetTab)) {
+                switchEventTab(targetTab);
             }
         } catch(e) {}
 
         // Inicializar paginación en todas las pestañas de eventos
         eventSlugs.forEach(s => renderPaginacionTab(s));
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initEventTabs);
+    } else {
+        initEventTabs();
+    }
 
     // Galería Modal de Evidencias Fotográficas
     function showEvidencePhoto(inputData, title) {

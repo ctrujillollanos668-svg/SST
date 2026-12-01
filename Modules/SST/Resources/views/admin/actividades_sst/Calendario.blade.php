@@ -30,7 +30,9 @@
 
 <div class="space-y-6 max-w-7xl mx-auto">
 
-    <!-- 1. Encabezado de la Sección (Estilo Dirección Ejecutivo) -->
+    
+    @include('sst::components.validation-alerts')
+<!-- 1. Encabezado de la Sección (Estilo Dirección Ejecutivo) -->
     <div class="bg-gradient-to-r from-[#00131E] via-[#001A29] to-[#002D44] p-6 sm:p-7 rounded-2xl border-l-4 border-l-[#39A900] text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
             <div class="w-12 h-12 rounded-2xl bg-white/10 text-[#62E31D] flex items-center justify-center border border-white/20 shadow-inner shrink-0">
@@ -453,16 +455,16 @@
     // Lugares disponibles mapeados
     const lugaresMap = {
         @foreach($lugares as $lugar)
-            {{ $lugar->id_lugar }}: {!! json_encode($lugar->nombre) !!},
+            {{ $lugar->id_lugar }}: @json($lugar->nombre),
         @endforeach
     };
 
     // Tipos de actividades dinámicos mapeados con sus estilos
     const tiposActividadesMap = {
         @foreach($tiposActividades as $tipo)
-            {!! json_encode($tipo->nombre) !!}: {
-                icono: {!! json_encode($tipo->icono ?? 'fa-calendar-check') !!},
-                color: {!! json_encode($tipo->color ?? 'blue') !!}
+            @json($tipo->nombre): {
+                icono: @json($tipo->icono ?? 'fa-calendar-check'),
+                color: @json($tipo->color ?? 'blue')
             },
         @endforeach
     };
@@ -472,16 +474,16 @@
         @foreach($actividades as $act)
         {
             id: {{ $act->id_actividad }},
-            source: '{{ $act->source ?? "actividad_sst" }}',
-            date: '{{ $act->fecha }}',
-            name: {!! json_encode($act->nombre) !!},
-            time: '{{ substr($act->hora, 0, 5) }}',
-            tipo_actividad: {!! json_encode($act->tipo_actividad ?? 'Pausa Activa') !!},
-            id_lugar: {{ !empty($act->id_lugar) ? $act->id_lugar : 'null' }},
-            lugar_nombre: {!! json_encode($act->lugar_nombre ?? (is_object($act->lugar ?? null) ? $act->lugar->nombre : ($act->lugar ?? null))) !!},
-            responsable: {!! json_encode($act->responsable) !!},
-            estado: '{{ $act->estado }}',
-            descripcion: {!! json_encode($act->descripcion ?? '') !!}
+            source: @json($act->source ?? 'actividad_sst'),
+            date: @json($act->fecha),
+            name: @json($act->nombre),
+            time: @json(substr($act->hora, 0, 5)),
+            tipo_actividad: @json($act->tipo_actividad ?? 'Pausa Activa'),
+            id_lugar: {{ !empty($act->id_lugar) ? (int) $act->id_lugar : 'null' }},
+            lugar_nombre: @json($act->lugar_nombre ?? (is_object($act->lugar ?? null) ? $act->lugar->nombre : ($act->lugar ?? null))),
+            responsable: @json($act->responsable),
+            estado: @json($act->estado),
+            descripcion: @json($act->descripcion ?? '')
         },
         @endforeach
     ];
@@ -1235,7 +1237,6 @@
                 alert(res.message || 'Error al guardar el tipo de actividad.');
             }
         } catch (error) {
-            console.error(error);
             alert('Error al conectar con la base de datos.');
         }
     }
@@ -1289,7 +1290,6 @@
                 alert(res.message || 'Error al eliminar el tipo de actividad.');
             }
         } catch (error) {
-            console.error(error);
             alert('Error al conectar con el servidor.');
         }
     }
@@ -1389,11 +1389,11 @@
                 clearForm();
 
                 showToastNotification(`Actividad "${payload.nombre}" guardada en la base de datos.`);
+                if (typeof window.refreshSSTNotifications === 'function') window.refreshSSTNotifications(true);
             } else {
                 alert('Error al guardar la actividad.');
             }
         } catch (error) {
-            console.error(error);
             alert('Error al conectar con la base de datos.');
         }
     }
@@ -1460,11 +1460,11 @@
                 updateSelectedDateUI();
                 closeEditModal();
                 showToastNotification(`Actividad "${evt.name}" actualizada en la base de datos.`);
+                if (typeof window.refreshSSTNotifications === 'function') window.refreshSSTNotifications(true);
             } else {
                 alert('Error al actualizar la actividad.');
             }
         } catch (error) {
-            console.error(error);
             alert('Error al conectar con la base de datos.');
         }
     }
@@ -1509,9 +1509,9 @@
                 renderCurrentView();
                 updateSelectedDateUI();
                 showToastNotification(`Estado cambiado a ${evt.estado}.`);
+                if (typeof window.refreshSSTNotifications === 'function') window.refreshSSTNotifications(true);
             }
         } catch (error) {
-            console.error(error);
         }
     }
 
@@ -1546,9 +1546,9 @@
                 updateSelectedDateUI();
                 updateEventsCount();
                 showToastNotification(`Actividad "${evt.name}" eliminada de la base de datos.`);
+                if (typeof window.refreshSSTNotifications === 'function') window.refreshSSTNotifications(true);
             }
         } catch (error) {
-            console.error(error);
             alert('Error al eliminar la actividad.');
         }
     }

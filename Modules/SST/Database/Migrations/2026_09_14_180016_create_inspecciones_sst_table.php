@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('inspecciones_sst')) {
+        if (! Schema::hasTable('inspecciones_sst')) {
             Schema::create('inspecciones_sst', function (Blueprint $table) {
                 $table->id('id_inspeccion');
                 $table->unsignedBigInteger('lugar_id')->nullable();

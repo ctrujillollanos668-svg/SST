@@ -12,7 +12,7 @@ class FiltroReportesEventos
         return $reportes->filter(function ($reporte) use ($hoy) {
             $data = json_decode($reporte->descripcion, true);
             $fecha = null;
-            if (is_array($data) && !empty($data['fecha_hora']) && is_string($data['fecha_hora'])) {
+            if (is_array($data) && ! empty($data['fecha_hora']) && is_string($data['fecha_hora'])) {
                 try {
                     $fecha = CarbonImmutable::parse(str_replace('/', '-', $data['fecha_hora']), 'America/Bogota')
                         ->setTimezone('America/Bogota');
@@ -21,12 +21,13 @@ class FiltroReportesEventos
                 }
             }
             $fecha ??= $reporte->created_at?->toImmutable()->setTimezone('America/Bogota');
-            if (!$fecha || $fecha->format('Y-m-d') > $hoy) {
+            if (! $fecha || $fecha->format('Y-m-d') > $hoy) {
                 return false;
             }
 
             $reporte->setAttribute('fecha_evento_filtro', $fecha->format('Y-m-d'));
             $reporte->setAttribute('fecha_evento_formateada', $fecha->format('d/m/Y - h:i A'));
+
             return true;
         })->sortByDesc('fecha_evento_filtro')->values();
     }

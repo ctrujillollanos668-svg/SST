@@ -443,7 +443,6 @@
             try {
                 data = JSON.parse(atob(btnOrData.dataset.user));
             } catch (e) {
-                console.error('Error decodificando datos del usuario', e);
                 return;
             }
         }

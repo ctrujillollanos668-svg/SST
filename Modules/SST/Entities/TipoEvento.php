@@ -2,14 +2,15 @@
 
 namespace Modules\SST\Entities;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class TipoEvento extends Model
 {
     use HasFactory;
 
     protected $table = 'tipos_eventos';
+
     protected $primaryKey = 'id_tipo_evento';
 
     protected $fillable = [
@@ -20,7 +21,7 @@ class TipoEvento extends Model
         'descripcion',
         'modulo_pertenece',
         'notificaciones',
-        'estado'
+        'estado',
     ];
 
     protected $casts = [

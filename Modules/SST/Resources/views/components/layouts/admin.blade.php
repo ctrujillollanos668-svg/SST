@@ -236,8 +236,13 @@
                 </h2>
             </div>
             
-            <!-- Menú de Usuario con Dropdown Desplegable -->
-            <div class="relative">
+            <div class="flex items-center gap-4">
+                @include('sst::components.partials.notification_bell', ['role' => 'admin'])
+
+                <span class="h-6 w-px bg-white/20"></span>
+
+                <!-- Menú de Usuario con Dropdown Desplegable -->
+                <div class="relative">
                 <!-- Botón de Perfil interactivo -->
                 <button id="userMenuBtn" class="flex items-center gap-3 p-1.5 sm:px-3 sm:py-2 rounded-2xl hover:bg-white/10 text-white transition focus:outline-none cursor-pointer border border-transparent hover:border-white/15">
                     
@@ -296,6 +301,7 @@
 
                 </div>
             </div>
+        </div>
 
         </header>
 
@@ -357,10 +363,24 @@
             const userDropdown = document.getElementById('userDropdown');
             const userChevron = document.getElementById('userMenuChevron');
 
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && userDropdown) {
+                    userDropdown.classList.remove('show-dropdown');
+                    userDropdown.classList.add('hidden-dropdown');
+                    if (userChevron) userChevron.style.transform = 'rotate(0deg)';
+                }
+            });
+
             if (userMenuBtn && userDropdown) {
                 userMenuBtn.addEventListener('click', function (e) {
                     e.stopPropagation();
                     const isShown = userDropdown.classList.contains('show-dropdown');
+                    const notifDropdown = document.getElementById('notifDropdown');
+
+                    if (notifDropdown && notifDropdown.classList.contains('show-dropdown')) {
+                        notifDropdown.classList.remove('show-dropdown');
+                        notifDropdown.classList.add('hidden-dropdown');
+                    }
                     
                     if (isShown) {
                         userDropdown.classList.remove('show-dropdown');
@@ -512,10 +532,13 @@
                         window.history.pushState({ spa: true, url }, '', url);
                     }
 
+                    if (typeof window.refreshSSTNotifications === 'function') {
+                        window.refreshSSTNotifications(true);
+                    }
+
                     finishProgress();
 
                 } catch (error) {
-                    console.error('Error cargando página SPA:', error);
                     window.location.href = url;
                 }
             }

@@ -325,7 +325,7 @@
                                pattern="^[0-9]+$"
                                title="Solo números sin espacios ni caracteres especiales"
                                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
-                               class="w-full pl-3.5 pr-10 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] transition">
+                               class="w-full pl-3.5 pr-10 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] transition" value="{{ old('ficha_programa') }}">
                         
                         <button type="button" 
                                 id="btnToggleFichas" 
@@ -370,7 +370,7 @@
                             <i class="fa-solid fa-chalkboard-user text-[#39A900] text-xs"></i>
                             Instructora a Cargo <span class="text-rose-500">*</span>
                         </label>
-                        <input type="text" name="instructor" id="asistencia_instructor" required maxlength="150" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Nombre de la instructora" class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] transition">
+                        <input type="text" name="instructor" id="asistencia_instructor" required maxlength="150" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Nombre de la instructora" class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] transition" value="{{ old('instructor') }}">
                     </div>
 
                     <div class="space-y-1">
@@ -378,7 +378,7 @@
                             <i class="fa-solid fa-shield-heart text-[#39A900] text-xs"></i>
                             Encargada de SST <span class="text-rose-500">*</span>
                         </label>
-                        <input type="text" name="responsable" id="asistencia_responsable" required maxlength="150" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Responsable / Aprendiz SST" class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] transition">
+                        <input type="text" name="responsable" id="asistencia_responsable" required maxlength="150" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Responsable / Aprendiz SST" class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] transition" value="{{ old('responsable') }}">
                     </div>
                 </div>
 
@@ -468,7 +468,7 @@
                         <i class="fa-regular fa-comment-dots text-[#39A900] text-xs"></i>
                         Observaciones de la Jornada
                     </label>
-                    <textarea name="observaciones" id="asistencia_observaciones" rows="2" placeholder="Novedades, observaciones o acuerdos durante la asistencia..." class="w-full p-3 text-xs font-medium text-slate-700 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] transition"></textarea>
+                    <textarea name="observaciones" id="asistencia_observaciones" rows="2" placeholder="Novedades, observaciones o acuerdos durante la asistencia..." class="w-full p-3 text-xs font-medium text-slate-700 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] transition">{{ old('observaciones') }}</textarea>
                 </div>
 
             </div>
@@ -585,21 +585,21 @@
         @if($act->estado !== 'Realizada' && (empty($act->numero_asistentes) || $act->numero_asistentes <= 0))
         {
             id: {{ $act->id_actividad }},
-            source: '{{ $act->source ?? "actividad_sst" }}',
-            date: '{{ $act->fecha }}',
-            name: {!! json_encode($act->nombre) !!},
-            time: '{{ substr($act->hora, 0, 5) }}',
-            time_end: '{{ $act->hora_fin ? substr($act->hora_fin, 0, 5) : "" }}',
-            tipo_actividad: {!! json_encode($act->tipo_actividad ?? 'Pausa Activa') !!},
-            lugar_nombre: {!! json_encode($act->lugar_nombre) !!},
-            responsable: {!! json_encode($act->responsable) !!},
-            instructor: {!! json_encode($act->instructor) !!},
-            estado: '{{ $act->estado }}',
-            descripcion: {!! json_encode($act->descripcion ?? '') !!},
-            ficha_programa: {!! json_encode($act->ficha_programa ?? '') !!},
-            participantes: {!! json_encode($act->participantes ?? '') !!},
+            source: @json($act->source ?? 'actividad_sst'),
+            date: @json($act->fecha),
+            name: @json($act->nombre),
+            time: @json(substr($act->hora, 0, 5)),
+            time_end: @json($act->hora_fin ? substr($act->hora_fin, 0, 5) : ''),
+            tipo_actividad: @json($act->tipo_actividad ?? 'Pausa Activa'),
+            lugar_nombre: @json($act->lugar_nombre),
+            responsable: @json($act->responsable),
+            instructor: @json($act->instructor),
+            estado: @json($act->estado),
+            descripcion: @json($act->descripcion ?? ''),
+            ficha_programa: @json($act->ficha_programa ?? ''),
+            participantes: @json($act->participantes ?? ''),
             numero_asistentes: {{ (int) ($act->numero_asistentes ?? 0) }},
-            observaciones: {!! json_encode($act->observaciones ?? '') !!}
+            observaciones: @json($act->observaciones ?? '')
         },
         @endif
         @endforeach

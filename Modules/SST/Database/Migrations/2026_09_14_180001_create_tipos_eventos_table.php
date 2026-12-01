@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('tipos_eventos')) {
+        if (! Schema::hasTable('tipos_eventos')) {
             Schema::create('tipos_eventos', function (Blueprint $table) {
                 $table->id('id_tipo_evento');
                 $table->enum('tipo_categoria', ['accidente', 'incidente', 'riesgo', 'acto_inseguro', 'condicion_insegura', 'lesion', 'tipo_emergencia']);

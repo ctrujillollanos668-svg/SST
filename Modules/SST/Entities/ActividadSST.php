@@ -2,14 +2,15 @@
 
 namespace Modules\SST\Entities;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class ActividadSST extends Model
 {
     use HasFactory;
 
     protected $table = 'actividades_sst';
+
     protected $primaryKey = 'id_actividad';
 
     protected $fillable = [
@@ -27,6 +28,6 @@ class ActividadSST extends Model
         'participantes',
         'numero_asistentes',
         'observaciones',
-        'estado'
+        'estado',
     ];
 }

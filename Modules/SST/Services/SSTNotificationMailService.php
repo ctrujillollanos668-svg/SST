@@ -2,9 +2,9 @@
 
 namespace Modules\SST\Services;
 
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Log;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Modules\SST\Entities\TipoEvento;
 
 class SSTNotificationMailService
@@ -22,7 +22,7 @@ class SSTNotificationMailService
                 $q->whereIn('slug', ['sst.admin', 'superadmin', 'admin']);
             })->pluck('email')->filter()->toArray();
 
-            if (!empty($adminUsers)) {
+            if (! empty($adminUsers)) {
                 $emails = array_merge($emails, $adminUsers);
             }
         } catch (\Throwable $e) {
@@ -32,7 +32,7 @@ class SSTNotificationMailService
         // Si no se encontraron usuarios específicos, usar el correo del usuario actual (si es admin) o el configurado en mail.php
         if (empty($emails)) {
             $defaultFrom = config('mail.from.address');
-            if (!empty($defaultFrom) && filter_var($defaultFrom, FILTER_VALIDATE_EMAIL)) {
+            if (! empty($defaultFrom) && filter_var($defaultFrom, FILTER_VALIDATE_EMAIL)) {
                 $emails[] = $defaultFrom;
             } else {
                 $emails[] = 'admin.sst@sena.edu.co';
@@ -48,18 +48,27 @@ class SSTNotificationMailService
     public static function debeNotificarEvento(?string $nombreTipo, ?string $categoria = null): bool
     {
         try {
-            $query = TipoEvento::query();
-            if ($nombreTipo) {
-                $query->where('nombre', $nombreTipo);
+            if ($nombreTipo && $categoria) {
+                $tipo = TipoEvento::where('tipo_categoria', $categoria)
+                    ->where('nombre', $nombreTipo)
+                    ->first();
+                if ($tipo) {
+                    return (bool) $tipo->notificaciones;
+                }
             }
-            if ($categoria) {
-                $query->orWhere('tipo_categoria', $categoria);
-            }
-            $tipo = $query->first();
 
-            // Si existe en el catálogo, respetamos el atributo 'notificaciones' (true/false)
-            if ($tipo) {
-                return (bool) $tipo->notificaciones;
+            if ($nombreTipo) {
+                $tipo = TipoEvento::where('nombre', $nombreTipo)->first();
+                if ($tipo) {
+                    return (bool) $tipo->notificaciones;
+                }
+            }
+
+            if ($categoria) {
+                $tipo = TipoEvento::where('tipo_categoria', $categoria)->first();
+                if ($tipo) {
+                    return (bool) $tipo->notificaciones;
+                }
             }
         } catch (\Throwable $e) {
             // Si hay error en consulta, por defecto permitimos enviar si es un reporte formal
@@ -77,20 +86,23 @@ class SSTNotificationMailService
         // Validar el atributo de notificaciones
         $tipoNombre = $datos['tipo_evento'] ?? null;
         $categoria = $datos['categoria'] ?? null;
-        
-        if (!self::debeNotificarEvento($tipoNombre, $categoria)) {
+
+        if (! self::debeNotificarEvento($tipoNombre, $categoria)) {
             Log::info("SST Mail: Notificación omitida porque el atributo 'notificaciones' está desactivado para {$tipoNombre}.");
+
             return;
         }
 
         $adminEmails = self::getAdminEmails();
-        if (empty($adminEmails)) return;
+        if (empty($adminEmails)) {
+            return;
+        }
 
-        $asunto = '⚠️ SG-SST: Nuevo Reporte de ' . ($datos['tipo_evento'] ?? 'Evento') . ' - SENA Empresa';
+        $asunto = '⚠️ SG-SST: Nuevo Reporte de '.($datos['tipo_evento'] ?? 'Evento').' - SENA Empresa';
 
         $dataView = [
             'asunto' => $asunto,
-            'titulo' => 'Nuevo Reporte de ' . ($datos['tipo_evento'] ?? 'Evento de Seguridad'),
+            'titulo' => 'Nuevo Reporte de '.($datos['tipo_evento'] ?? 'Evento de Seguridad'),
             'tipoEvento' => $datos['tipo_evento'] ?? 'Evento de Seguridad',
             'afectado' => $datos['afectado'] ?? 'Personal Aprendiz',
             'lugar' => $datos['lugar'] ?? 'Instalaciones del Centro',
@@ -105,13 +117,13 @@ class SSTNotificationMailService
                 if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
                     Mail::send('sst::emails.notificacion_admin', $dataView, function ($message) use ($email, $asunto) {
                         $message->to($email)
-                                ->subject($asunto);
+                            ->subject($asunto);
                     });
                 }
             }
-            Log::info("SST Mail: Notificación enviada con éxito a Administrador(es): " . implode(', ', $adminEmails));
+            Log::info('SST Mail: Notificación enviada con éxito a Administrador(es): '.implode(', ', $adminEmails));
         } catch (\Throwable $e) {
-            Log::warning("SST Mail Error al enviar correo real al Admin: " . $e->getMessage());
+            Log::warning('SST Mail Error al enviar correo real al Admin: '.$e->getMessage());
         }
     }
 
@@ -121,12 +133,10 @@ class SSTNotificationMailService
     public static function enviarNotificacionAprendiz(?string $destinatarioEmail, ?string $destinatarioNombre, array $datos): void
     {
         $email = $destinatarioEmail;
-        if (empty($email) && auth()->check()) {
-            $email = auth()->user()->email ?? (auth()->user()->person->email ?? null);
-        }
 
-        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            Log::info("SST Mail: No se pudo enviar correo al Aprendiz porque no tiene un correo válido asignado.");
+        if (empty($email) || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Log::info('SST Mail: No se envió correo al Aprendiz porque el destinatario no tiene un correo válido registrado.');
+
             return;
         }
 
@@ -150,12 +160,11 @@ class SSTNotificationMailService
         try {
             Mail::send('sst::emails.notificacion_aprendiz', $dataView, function ($message) use ($email, $asunto) {
                 $message->to($email)
-                        ->subject($asunto);
+                    ->subject($asunto);
             });
             Log::info("SST Mail: Notificación enviada con éxito al Aprendiz: {$email}");
         } catch (\Throwable $e) {
-            Log::warning("SST Mail Error al enviar correo real al Aprendiz: " . $e->getMessage());
+            Log::warning('SST Mail Error al enviar correo real al Aprendiz: '.$e->getMessage());
         }
     }
 }
-

@@ -242,12 +242,7 @@
             </div>
             
             <div class="flex items-center gap-4">
-                <!-- Notificaciones -->
-                <button class="cursor-pointer text-slate-300 hover:text-[#62E31D] hover:bg-white/10 transition text-base relative p-2 rounded-xl" title="Notificaciones por Correo Activas">
-                    <i class="fa-regular fa-bell"></i>
-                    <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-[#62E31D] rounded-full animate-ping"></span>
-                    <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-[#62E31D] rounded-full"></span>
-                </button>
+                @include('sst::components.partials.notification_bell', ['role' => 'aprendiz'])
 
                 <span class="h-6 w-px bg-white/20"></span>
 
@@ -405,10 +400,24 @@
             const userDropdown = document.getElementById('userDropdown');
             const userChevron = document.getElementById('userMenuChevron');
 
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && userDropdown) {
+                    userDropdown.classList.remove('show-dropdown');
+                    userDropdown.classList.add('hidden-dropdown');
+                    if (userChevron) userChevron.style.transform = 'rotate(0deg)';
+                }
+            });
+
             if (userMenuBtn && userDropdown) {
                 userMenuBtn.addEventListener('click', function (e) {
                     e.stopPropagation();
                     const isShown = userDropdown.classList.contains('show-dropdown');
+                    const notifDropdown = document.getElementById('notifDropdown');
+
+                    if (notifDropdown && notifDropdown.classList.contains('show-dropdown')) {
+                        notifDropdown.classList.remove('show-dropdown');
+                        notifDropdown.classList.add('hidden-dropdown');
+                    }
                     
                     if (isShown) {
                         userDropdown.classList.remove('show-dropdown');

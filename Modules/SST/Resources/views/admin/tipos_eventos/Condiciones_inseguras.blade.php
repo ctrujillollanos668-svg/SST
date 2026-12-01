@@ -14,7 +14,9 @@
 
 <div class="space-y-6 max-w-7xl mx-auto">
 
-    <!-- Mensaje Flash de Éxito -->
+    
+    @include('sst::components.validation-alerts')
+<!-- Mensaje Flash de Éxito -->
     @if(session('success'))
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 flex items-center justify-between shadow-xs animate-in fade-in duration-200">
             <div class="flex items-center gap-3">
@@ -159,11 +161,11 @@
             <div class="p-6 space-y-4 text-xs">
                 <div>
                     <label class="block font-bold text-slate-700 mb-1.5">Nombre de la Condición Insegura *</label>
-                    <input type="text" name="nombre" required maxlength="100" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Ej. Piso resbaladizo, cables expuestos, iluminación deficiente" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition text-sm">
+                    <input type="text" name="nombre" required maxlength="100" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Ej. Piso resbaladizo, cables expuestos, iluminación deficiente" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition text-sm" value="{{ old('nombre') }}">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1.5">Descripción</label>
-                    <textarea name="descripcion" rows="3" maxlength="500" placeholder="Describa la condición física o ambiental peligrosa..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition text-sm"></textarea>
+                    <textarea name="descripcion" rows="3" maxlength="500" placeholder="Describa la condición física o ambiental peligrosa..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition text-sm">{{ old('descripcion') }}</textarea>
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1.5">Estado</label>
