@@ -136,7 +136,7 @@
                             $responsable = $meta['responsable'] ?? ($item->user ? $item->user->name : 'Aprendiz SST');
                             $unidad = $meta['lider_unidad'] ?? 'Coordinación SST';
                             $desc = $meta['descripcion'] ?? ($item->observaciones ?? 'Sin descripción');
-                            $esSeguimiento = in_array($item->estado, ['pendiente', 'en_proceso']) || (!empty($meta['seguimiento']));
+                            $esSeguimiento = $item->estado !== 'completada' && (in_array($item->estado, ['pendiente', 'en_proceso', 'con_hallazgos']) || (!empty($meta['seguimiento'])));
                             $fechaSeguimientoPlazo = !empty($meta['fecha_seguimiento']) ? \Carbon\Carbon::parse($meta['fecha_seguimiento'])->format('d/m/Y') : ($esSeguimiento ? \Carbon\Carbon::parse($item->fecha_inspeccion ?? now())->addDays(7)->format('d/m/Y') : null);
                             $fechaSolo = $item->fecha_inspeccion ? \Carbon\Carbon::parse($item->fecha_inspeccion)->format('d/m/Y') : now()->format('d/m/Y');
                             $payloadItem = [

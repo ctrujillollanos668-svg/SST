@@ -241,118 +241,8 @@
                 </h2>
             </div>
             
-            @php
-                $notifAprendizCount = 0;
-                $notifAtendidas = collect();
-                $notifActividadesAp = collect();
-                try {
-                    $notifAtendidas = \Modules\SST\Entities\InspeccionSST::with('lugar')
-                        ->whereIn('estado', ['completada', 'con_hallazgos', 'atendida'])
-                        ->orderBy('updated_at', 'desc')
-                        ->take(3)
-                        ->get();
-                    $notifActividadesAp = \Modules\SST\Entities\ActividadSST::where('estado', 'Programada')
-                        ->orderBy('fecha_actividad', 'asc')
-                        ->take(2)
-                        ->get();
-                    $notifAprendizCount = $notifAtendidas->count() + $notifActividadesAp->count();
-                } catch (\Throwable $e) {}
-            @endphp
-
             <div class="flex items-center gap-4">
-                <!-- Centro de Notificaciones Aprendiz -->
-                <div class="relative">
-                    <button id="notifMenuBtn" class="cursor-pointer text-slate-300 hover:text-[#62E31D] hover:bg-white/10 transition text-base relative p-2 rounded-xl focus:outline-none" title="Centro de Notificaciones SST">
-                        <i class="fa-regular fa-bell text-lg"></i>
-                        <span id="notifBadgePing" class="absolute top-1.5 right-1.5 w-2 h-2 bg-[#62E31D] rounded-full animate-ping {{ $notifAprendizCount == 0 ? 'hidden' : '' }}"></span>
-                        <span id="notifBadgeDot" class="absolute top-1.5 right-1.5 w-2 h-2 bg-[#62E31D] rounded-full {{ $notifAprendizCount == 0 ? 'hidden' : '' }}"></span>
-                    </button>
-
-                    <!-- Dropdown de Notificaciones -->
-                    <div id="notifDropdown" class="dropdown-menu hidden-dropdown absolute right-0 mt-2 w-80 sm:w-96 bg-[#0F3247] rounded-2xl shadow-2xl border border-[#1A4B69] py-2 z-50 text-slate-200 divide-y divide-[#1A4B69]">
-                        <!-- Encabezado -->
-                        <div class="px-4 py-3 bg-[#0A2333] rounded-t-2xl flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#62E31D] animate-pulse"></span>
-                                <h3 class="text-xs font-black text-white uppercase tracking-wider">Mis Notificaciones SST</h3>
-                            </div>
-                            <button type="button" onclick="marcarNotifsLeidas('aprendiz')" class="text-[10px] text-[#62E31D] hover:underline font-bold cursor-pointer">
-                                Marcar leídas
-                            </button>
-                        </div>
-
-                        <!-- Lista de Notificaciones -->
-                        <div id="notifItemsContainer" class="max-h-80 overflow-y-auto divide-y divide-[#1A4B69]/50 text-xs">
-                            @if($notifAtendidas->count() > 0)
-                                @foreach($notifAtendidas as $insp)
-                                    <a href="{{ route('SST.aprendiz.inspecciones.seguimiento') }}" class="flex items-start gap-3 p-3.5 hover:bg-white/10 transition group notif-item">
-                                        <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-[#62E31D] flex items-center justify-center shrink-0 border border-emerald-500/30">
-                                            <i class="fa-solid fa-circle-check text-xs"></i>
-                                        </div>
-                                        <div class="flex-1 min-w-0">
-                                            <div class="flex items-center justify-between gap-1">
-                                                <span class="font-extrabold text-white text-[11px] truncate group-hover:text-[#62E31D] transition">
-                                                    Inspección Gestionada
-                                                </span>
-                                                <span class="text-[9px] text-[#62E31D] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30">
-                                                    {{ ucfirst($insp->estado) }}
-                                                </span>
-                                            </div>
-                                            <p class="text-[11px] text-slate-300 truncate mt-0.5">
-                                                Lugar: {{ $insp->lugar->name ?? $insp->lugar->nombre ?? 'Instalaciones SST' }}
-                                            </p>
-                                            <span class="text-[9px] text-slate-400 mt-1 block">
-                                                El Administrador atendió este reporte.
-                                            </span>
-                                        </div>
-                                    </a>
-                                @endforeach
-                            @endif
-
-                            @if($notifActividadesAp->count() > 0)
-                                @foreach($notifActividadesAp as $act)
-                                    <a href="{{ route('SST.aprendiz.actividades_sst.index') }}" class="flex items-start gap-3 p-3.5 hover:bg-white/10 transition group notif-item">
-                                        <div class="w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0 border border-cyan-500/30">
-                                            <i class="fa-solid fa-bullhorn text-xs"></i>
-                                        </div>
-                                        <div class="flex-1 min-w-0">
-                                            <div class="flex items-center justify-between gap-1">
-                                                <span class="font-extrabold text-white text-[11px] truncate group-hover:text-[#62E31D] transition">
-                                                    {{ $act->nombre ?? $act->tipo_actividad }}
-                                                </span>
-                                                <span class="text-[9px] text-cyan-300 font-bold px-1.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-500/30">
-                                                    Próxima
-                                                </span>
-                                            </div>
-                                            <p class="text-[11px] text-slate-300 truncate mt-0.5">
-                                                {{ $act->tipo_actividad }}
-                                            </p>
-                                            <span class="text-[9px] text-slate-400 mt-1 block">
-                                                Fecha: {{ \Carbon\Carbon::parse($act->fecha_actividad)->format('d/m/Y') }}
-                                            </span>
-                                        </div>
-                                    </a>
-                                @endforeach
-                            @endif
-
-                            @if($notifAprendizCount == 0)
-                                <div class="p-6 text-center text-slate-400 space-y-2">
-                                    <i class="fa-regular fa-bell-slash text-2xl text-slate-500"></i>
-                                    <p class="text-xs font-semibold text-slate-300">No tienes novedades pendientes</p>
-                                    <p class="text-[10px] text-slate-400">Tus inspecciones y cronogramas están al día.</p>
-                                </div>
-                            @endif
-                        </div>
-
-                        <!-- Pie del Dropdown -->
-                        <div class="p-2 bg-[#0A2333] rounded-b-2xl text-center">
-                            <a href="{{ route('SST.aprendiz.inspecciones.seguimiento') }}" class="text-[11px] font-bold text-[#62E31D] hover:underline flex items-center justify-center gap-1.5 py-1">
-                                <span>Ver Seguimiento de Mis Inspecciones</span>
-                                <i class="fa-solid fa-arrow-right text-[9px]"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
+                @include('sst::components.partials.notification_bell', ['role' => 'aprendiz'])
 
                 <span class="h-6 w-px bg-white/20"></span>
 
@@ -510,67 +400,11 @@
             const userDropdown = document.getElementById('userDropdown');
             const userChevron = document.getElementById('userMenuChevron');
 
-            // --- 2.1 Centro de Notificaciones Aprendiz ---
-            const notifMenuBtn = document.getElementById('notifMenuBtn');
-            const notifDropdown = document.getElementById('notifDropdown');
-            const notifBadgePing = document.getElementById('notifBadgePing');
-            const notifBadgeDot = document.getElementById('notifBadgeDot');
-
-            if (localStorage.getItem('sst_notifs_read_aprendiz') === '1') {
-                if (notifBadgePing) notifBadgePing.classList.add('hidden');
-                if (notifBadgeDot) notifBadgeDot.classList.add('hidden');
-            }
-
-            if (notifMenuBtn && notifDropdown) {
-                notifMenuBtn.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    const isShown = notifDropdown.classList.contains('show-dropdown');
-
-                    if (userDropdown && userDropdown.classList.contains('show-dropdown')) {
-                        userDropdown.classList.remove('show-dropdown');
-                        userDropdown.classList.add('hidden-dropdown');
-                        if (userChevron) userChevron.style.transform = 'rotate(0deg)';
-                    }
-
-                    if (isShown) {
-                        notifDropdown.classList.remove('show-dropdown');
-                        notifDropdown.classList.add('hidden-dropdown');
-                    } else {
-                        notifDropdown.classList.remove('hidden-dropdown');
-                        notifDropdown.classList.add('show-dropdown');
-                    }
-                });
-
-                document.addEventListener('click', function (e) {
-                    if (!notifMenuBtn.contains(e.target) && !notifDropdown.contains(e.target)) {
-                        notifDropdown.classList.remove('show-dropdown');
-                        notifDropdown.classList.add('hidden-dropdown');
-                    }
-                });
-            }
-
-            window.marcarNotifsLeidas = function(role) {
-                const ping = document.getElementById('notifBadgePing');
-                const dot = document.getElementById('notifBadgeDot');
-                if (ping) ping.classList.add('hidden');
-                if (dot) dot.classList.add('hidden');
-                localStorage.setItem('sst_notifs_read_' + role, '1');
-                document.querySelectorAll('.notif-item').forEach(item => {
-                    item.classList.add('opacity-70');
-                });
-            };
-
             document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape') {
-                    if (notifDropdown) {
-                        notifDropdown.classList.remove('show-dropdown');
-                        notifDropdown.classList.add('hidden-dropdown');
-                    }
-                    if (userDropdown) {
-                        userDropdown.classList.remove('show-dropdown');
-                        userDropdown.classList.add('hidden-dropdown');
-                        if (userChevron) userChevron.style.transform = 'rotate(0deg)';
-                    }
+                if (e.key === 'Escape' && userDropdown) {
+                    userDropdown.classList.remove('show-dropdown');
+                    userDropdown.classList.add('hidden-dropdown');
+                    if (userChevron) userChevron.style.transform = 'rotate(0deg)';
                 }
             });
 
@@ -578,6 +412,7 @@
                 userMenuBtn.addEventListener('click', function (e) {
                     e.stopPropagation();
                     const isShown = userDropdown.classList.contains('show-dropdown');
+                    const notifDropdown = document.getElementById('notifDropdown');
 
                     if (notifDropdown && notifDropdown.classList.contains('show-dropdown')) {
                         notifDropdown.classList.remove('show-dropdown');
