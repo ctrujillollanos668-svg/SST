@@ -247,7 +247,7 @@
                         ->take(3)
                         ->get();
                     $notifActividades = \Modules\SST\Entities\ActividadSST::where('estado', 'Programada')
-                        ->orderBy('fecha_actividad', 'asc')
+                        ->orderBy('fecha', 'asc')
                         ->take(2)
                         ->get();
                     $notifAdminCount = $notifInspecciones->count() + $notifActividades->count();
@@ -313,7 +313,7 @@
                                         <div class="flex-1 min-w-0">
                                             <div class="flex items-center justify-between gap-1">
                                                 <span class="font-extrabold text-white text-[11px] truncate group-hover:text-[#62E31D] transition">
-                                                    {{ $act->nombre ?? $act->tipo_actividad }}
+                                                    {{ $act->titulo ?? $act->tipo_actividad }}
                                                 </span>
                                                 <span class="text-[9px] text-[#62E31D] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30">
                                                     Programada
@@ -323,7 +323,7 @@
                                                 {{ $act->tipo_actividad }}
                                             </p>
                                             <span class="text-[9px] text-slate-400 mt-1 block">
-                                                Fecha: {{ \Carbon\Carbon::parse($act->fecha_actividad)->format('d/m/Y') }}
+                                                Fecha: {{ \Carbon\Carbon::parse($act->fecha)->format('d/m/Y') }}
                                             </span>
                                         </div>
                                     </a>
