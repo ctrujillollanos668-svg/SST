@@ -85,6 +85,11 @@ class HistorialController extends Controller
             'fecha_revision' => now()->format('d/m/Y - h:i A'),
             'observacion' => $validated['observacion_admin'] ?? '',
         ];
+        if ($validated['estado'] === 'completada') {
+            $meta['seguimiento'] = false;
+        } elseif ($validated['estado'] === 'con_hallazgos') {
+            $meta['seguimiento'] = true;
+        }
 
         $inspeccion->estado = $validated['estado'];
         $inspeccion->observaciones = json_encode($meta, JSON_UNESCAPED_UNICODE);

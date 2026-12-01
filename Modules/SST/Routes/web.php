@@ -31,6 +31,7 @@ use Modules\SST\Http\Controllers\Aprendiz\TiposEventos\IncidentesController as A
 use Modules\SST\Http\Controllers\Aprendiz\TiposEventos\LesionesController as AprendizLesionesController;
 use Modules\SST\Http\Controllers\Aprendiz\TiposEventos\RiesgosController as AprendizRiesgosController;
 use Modules\SST\Http\Controllers\SSTController;
+use Modules\SST\Http\Controllers\SSTNotificationController;
 use Modules\SST\Http\Middleware\SSTAdminMiddleware;
 use Modules\SST\Http\Middleware\SSTAprendizMiddleware;
 
@@ -45,6 +46,7 @@ Route::prefix('Sst')->name('SST.')->group(function () {
     // 3. Rutas de Administración SST (Protegidas exclusivamente para sst.admin y superadmin)
     Route::middleware([SSTAdminMiddleware::class])->group(function () {
         Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+        Route::get('/admin/notificaciones/resumen', [SSTNotificationController::class, 'adminSummary'])->name('admin.notificaciones.resumen');
 
         // Rutas de Administración - Tipos de Eventos
         Route::prefix('admin/tipos-eventos')->name('admin.tipos_eventos.')->group(function () {
@@ -133,6 +135,7 @@ Route::prefix('Sst')->name('SST.')->group(function () {
     Route::middleware([SSTAprendizMiddleware::class])->group(function () {
         Route::prefix('aprendiz')->name('aprendiz.')->group(function () {
             Route::get('/dashboard', [AprendizController::class, 'dashboard'])->name('dashboard');
+            Route::get('/notificaciones/resumen', [SSTNotificationController::class, 'aprendizSummary'])->name('notificaciones.resumen');
             Route::put('/cambiar-clave', [RegistrarUsuarioController::class, 'updateMyPassword'])->name('cambiar_clave');
 
             // Tipos de Eventos para Aprendiz

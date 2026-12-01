@@ -36,7 +36,8 @@ class RegistrarInspeccionController extends Controller
         $totalSeguimiento = $todasInspecciones->filter(function ($item) {
             $meta = json_decode($item->observaciones, true) ?? [];
 
-            return in_array($item->estado, ['pendiente', 'en_proceso']) || ! empty($meta['seguimiento']);
+            return $item->estado !== 'completada'
+                && (in_array($item->estado, ['pendiente', 'en_proceso', 'con_hallazgos']) || ! empty($meta['seguimiento']));
         })->count();
 
         $totalFinalizadas = $todasInspecciones->count() - $totalSeguimiento;
@@ -47,7 +48,8 @@ class RegistrarInspeccionController extends Controller
             $inspecciones = $todasInspecciones->filter(function ($item) {
                 $meta = json_decode($item->observaciones, true) ?? [];
 
-                return ! in_array($item->estado, ['pendiente', 'en_proceso']) && empty($meta['seguimiento']);
+                return $item->estado === 'completada'
+                    || (! in_array($item->estado, ['pendiente', 'en_proceso', 'con_hallazgos']) && empty($meta['seguimiento']));
             });
         } else {
             $inspecciones = $todasInspecciones;

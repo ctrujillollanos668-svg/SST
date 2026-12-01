@@ -1389,6 +1389,7 @@
                 clearForm();
 
                 showToastNotification(`Actividad "${payload.nombre}" guardada en la base de datos.`);
+                if (typeof window.refreshSSTNotifications === 'function') window.refreshSSTNotifications(true);
             } else {
                 alert('Error al guardar la actividad.');
             }
@@ -1459,6 +1460,7 @@
                 updateSelectedDateUI();
                 closeEditModal();
                 showToastNotification(`Actividad "${evt.name}" actualizada en la base de datos.`);
+                if (typeof window.refreshSSTNotifications === 'function') window.refreshSSTNotifications(true);
             } else {
                 alert('Error al actualizar la actividad.');
             }
@@ -1507,6 +1509,7 @@
                 renderCurrentView();
                 updateSelectedDateUI();
                 showToastNotification(`Estado cambiado a ${evt.estado}.`);
+                if (typeof window.refreshSSTNotifications === 'function') window.refreshSSTNotifications(true);
             }
         } catch (error) {
         }
@@ -1543,6 +1546,7 @@
                 updateSelectedDateUI();
                 updateEventsCount();
                 showToastNotification(`Actividad "${evt.name}" eliminada de la base de datos.`);
+                if (typeof window.refreshSSTNotifications === 'function') window.refreshSSTNotifications(true);
             }
         } catch (error) {
             alert('Error al eliminar la actividad.');
