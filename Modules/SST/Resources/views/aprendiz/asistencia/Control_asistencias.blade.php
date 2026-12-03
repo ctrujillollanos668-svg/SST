@@ -32,20 +32,20 @@
             </div>
         </div>
 
-        <!-- Acciones Rápidas hacia las actividades -->
-        <div class="flex items-center gap-2 flex-wrap">
-            <a href="{{ route('SST.aprendiz.actividades_sst.charlas.index') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition border border-blue-200 shadow-2xs">
+        <!-- Etiquetas decorativas de actividades SST -->
+        <div class="flex items-center gap-2 flex-wrap select-none">
+            <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200 shadow-2xs cursor-default">
                 <i class="fa-solid fa-comments text-[11px]"></i>
                 <span>Charlas</span>
-            </a>
-            <a href="{{ route('SST.aprendiz.actividades_sst.pausas_activas.index') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#2d8500] text-xs font-bold transition border border-emerald-200 shadow-2xs">
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 text-[#2d8500] text-xs font-bold border border-emerald-200 shadow-2xs cursor-default">
                 <i class="fa-solid fa-person-running text-[11px]"></i>
                 <span>Pausas Activas</span>
-            </a>
-            <a href="{{ route('SST.aprendiz.actividades_sst.sensibilizacion.index') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold transition border border-purple-200 shadow-2xs">
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-50 text-purple-700 text-xs font-bold border border-purple-200 shadow-2xs cursor-default">
                 <i class="fa-solid fa-bullhorn text-[11px]"></i>
                 <span>Sensibilización</span>
-            </a>
+            </span>
         </div>
     </div>
 
