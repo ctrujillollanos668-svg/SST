@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google" content="notranslate">
+    <meta name="color-scheme" content="light">
     <title>@yield('title', 'Aprendiz SST • SENA Empresa')</title>
 
     <!-- Tailwind CSS CDN -->
@@ -20,6 +21,7 @@
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    @include('sst::components.partials.datepicker_styles')
     
     <!-- Script de Precarga Inmediata del Modo Sidebar (Zero-Flicker) -->
     <script>
@@ -33,6 +35,14 @@
     </script>
 
     <style>
+        :root,
+        html,
+        input[type="date"],
+        input[type="datetime-local"],
+        input[type="time"],
+        select {
+            color-scheme: light;
+        }
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
 
         /* Estilos personalizados para SweetAlert2 en SST */
@@ -354,6 +364,8 @@
     </div>
 
     <!-- Scripts de Interacción -->
+    @include('sst::components.partials.datepicker_scripts')
+
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             
@@ -456,6 +468,11 @@
 
             // Inicializar Selects Buscables con filtro por inicial
             setupSSTSearchableSelects(document);
+
+            // Inicializar selectores blancos unificados de Fecha y Hora
+            if (typeof window.setupSSTDateTimePickers === 'function') {
+                window.setupSSTDateTimePickers(document);
+            }
         });
 
         // =========================================================================

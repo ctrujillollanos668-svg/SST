@@ -189,9 +189,9 @@
 
 <script>
     // Datos pasados desde el controlador SST
-    const dataActividades = @json($actividadesStats);
-    const dataEventos = @json($eventosStats);
-    const dataInspecciones = @json($inspeccionesStats);
+    var dataActividades = @json($actividadesStats);
+    var dataEventos = @json($eventosStats);
+    var dataInspecciones = @json($inspeccionesStats);
 
     window.initSSTCharts = function() {
         if (typeof Chart === 'undefined') {

@@ -79,20 +79,24 @@
     </div>
 
     <!-- 2. Filtros y Búsqueda -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
-        <form action="{{ route('SST.admin.informacion_basica.contacto_emergencia.index') }}" method="GET" class="relative w-full md:w-80">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="text" name="buscar" value="{{ request('buscar') }}" placeholder="Buscar por entidad o teléfono (Enter)..." class="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] focus:bg-white transition font-medium">
-            @if(request('buscar'))
-                <a href="{{ route('SST.admin.informacion_basica.contacto_emergencia.index') }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs transition" title="Limpiar búsqueda">
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+        <form id="formBuscarContacto" action="{{ route('SST.admin.informacion_basica.contacto_emergencia.index') }}" method="GET" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full">
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="buscarContactoInput" name="buscar" value="{{ request('buscar') }}" autocomplete="off" placeholder="Escribe para filtrar por inicial de entidad o teléfono..." class="w-full pl-9 pr-9 py-2.5 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] focus:bg-white transition font-medium">
+                <button type="button" id="btnLimpiarBusqueda" class="{{ request('buscar') ? '' : 'hidden' }} absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs transition cursor-pointer" title="Limpiar búsqueda">
                     <i class="fa-solid fa-xmark"></i>
-                </a>
-            @endif
+                </button>
+            </div>
+            <button type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#39A900] hover:bg-[#2d8500] text-white text-xs font-bold shadow-xs transition cursor-pointer shrink-0">
+                <i class="fa-solid fa-magnifying-glass text-[11px]"></i>
+                <span>Buscar</span>
+            </button>
         </form>
     </div>
 
     <!-- 3. Tabla Principal de Contactos de Emergencia -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div id="contactsTableWrapper" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse" id="contactsTable">
                 <thead>
@@ -106,7 +110,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700 text-sm font-medium">
                     @forelse($contactos as $contacto)
-                        <tr class="hover:bg-slate-50/60 transition-colors">
+                        <tr class="contact-row hover:bg-slate-50/60 transition-colors" data-nombre="{{ $contacto->nombre }}" data-telefono="{{ $contacto->telefono }}">
                             <td class="py-4 px-6 font-bold text-slate-900 break-words">
                                 <div class="flex items-center gap-3">
                                     <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#39A900] flex items-center justify-center font-bold shrink-0 border border-emerald-100">
@@ -205,7 +209,7 @@
             @csrf
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nombre Entidad / Persona *</label>
-                <input type="text" name="nombre" required maxlength="100" pattern="^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$" title="Letras, números, espacios, puntos, comas y guiones" oninput="this.value = this.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]/g, '')" placeholder="Ej: Bomberos Voluntarios / Cruz Roja - Popayán" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30" value="{{ old('nombre') }}">
+                <input type="text" name="nombre" required maxlength="100" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$" title="Solo texto: letras, espacios, puntos, comas y guiones (no se permiten números)" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]/g, '')" placeholder="Ej: Bomberos Voluntarios / Cruz Roja" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30" value="{{ old('nombre') }}">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -258,7 +262,7 @@
             @method('PUT')
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nombre Entidad / Persona *</label>
-                <input type="text" id="editNombre" name="nombre" required maxlength="100" pattern="^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$" title="Letras, números, espacios, puntos, comas y guiones" oninput="this.value = this.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]/g, '')" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30">
+                <input type="text" id="editNombre" name="nombre" required maxlength="100" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$" title="Solo texto: letras, espacios, puntos, comas y guiones (no se permiten números)" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]/g, '')" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -342,5 +346,94 @@
         navigator.clipboard.writeText(num);
         alert(`Número ${num} copiado al portapapeles`);
     }
+
+    (function initContactoLiveSearch() {
+        const input = document.getElementById('buscarContactoInput');
+        const btnClear = document.getElementById('btnLimpiarBusqueda');
+        const form = document.getElementById('formBuscarContacto');
+        if (!input || !form) return;
+
+        const baseUrl = form.getAttribute('action');
+        let debounceTimer = null;
+        let activeController = null;
+
+        function normalizeText(str) {
+            return (str || '')
+                .toString()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
+        function filterVisibleRowsInstant(rawTerm) {
+            const term = normalizeText(rawTerm);
+            const rows = document.querySelectorAll('#contactsTable tbody tr.contact-row');
+            rows.forEach(row => {
+                if (!term) {
+                    row.style.display = '';
+                    return;
+                }
+                const nombre = normalizeText(row.getAttribute('data-nombre'));
+                const telefono = normalizeText(row.getAttribute('data-telefono'));
+                row.style.display = (nombre.startsWith(term) || telefono.startsWith(term)) ? '' : 'none';
+            });
+        }
+
+        async function fetchFilteredTable(rawTerm) {
+            const term = (rawTerm || '').trim();
+            const targetUrl = term ? `${baseUrl}?buscar=${encodeURIComponent(term)}` : baseUrl;
+
+            if (activeController) {
+                activeController.abort();
+            }
+            activeController = new AbortController();
+
+            try {
+                const response = await fetch(targetUrl, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
+                    signal: activeController.signal
+                });
+                if (!response.ok) return;
+
+                const htmlText = await response.text();
+                const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+                const newWrapper = doc.getElementById('contactsTableWrapper');
+                const currentWrapper = document.getElementById('contactsTableWrapper');
+
+                if (newWrapper && currentWrapper) {
+                    currentWrapper.innerHTML = newWrapper.innerHTML;
+                    window.history.replaceState({ spa: true, url: targetUrl }, '', targetUrl);
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error(err);
+                }
+            }
+        }
+
+        input.addEventListener('input', function () {
+            const val = this.value;
+            if (btnClear) {
+                btnClear.classList.toggle('hidden', val.trim() === '');
+            }
+            filterVisibleRowsInstant(val);
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                fetchFilteredTable(val);
+            }, 140);
+        });
+
+        if (btnClear) {
+            btnClear.addEventListener('click', function () {
+                input.value = '';
+                btnClear.classList.add('hidden');
+                clearTimeout(debounceTimer);
+                fetchFilteredTable('');
+                input.focus();
+            });
+        }
+    })();
 </script>
 @endsection

@@ -730,9 +730,9 @@
     // =========================================================================
     // PAGINACIÓN DINÁMICA (10 REGISTROS POR PÁGINA) Y BUSCADOR POR PESTAÑA
     // =========================================================================
-    const paginasTab = {};
-    const itemsPorPaginaTab = 10;
-    const eventSlugs = ['accidentes', 'incidentes', 'riesgos', 'actos_inseguros', 'condiciones_inseguras', 'lesiones', 'emergencias'];
+    var paginasTab = {};
+    var itemsPorPaginaTab = 10;
+    var eventSlugs = ['accidentes', 'incidentes', 'riesgos', 'actos_inseguros', 'condiciones_inseguras', 'lesiones', 'emergencias'];
 
     function renderPaginacionTab(slug) {
         const input = document.getElementById('buscar_' + slug);
@@ -1027,7 +1027,7 @@
     }
 
     // Modal de Historial de Seguimientos
-    let currentHistorialCase = null;
+    var currentHistorialCase = null;
 
     function openHistorialModal(id, title, rawData, currentStatus) {
         currentHistorialCase = { id, title, rawData, currentStatus };
