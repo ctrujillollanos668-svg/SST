@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google" content="notranslate">
+    <meta name="color-scheme" content="light">
     <title>@yield('title', 'SST • SENA Empresa')</title>
 
     <!-- Tailwind CSS CDN -->
@@ -20,6 +21,7 @@
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    @include('sst::components.partials.datepicker_styles')
     
     <!-- Script de Precarga Inmediata del Modo Sidebar (Zero-Flicker) -->
     <script>
@@ -33,6 +35,14 @@
     </script>
 
     <style>
+        :root,
+        html,
+        input[type="date"],
+        input[type="datetime-local"],
+        input[type="time"],
+        select {
+            color-scheme: light;
+        }
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
 
         /* Estilos personalizados para SweetAlert2 en SST */
@@ -192,6 +202,37 @@
             transform: scale(1) translateY(0);
             pointer-events: auto;
         }
+
+        /* Estilos globales de impresión para reportes limpios sin sidebar ni navbar */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            html, body {
+                background: #ffffff !important;
+                display: block !important;
+                overflow: visible !important;
+                height: auto !important;
+                min-height: 0 !important;
+            }
+            #sidebarMenu,
+            #sidebarBackdrop,
+            #mainContentWrapper > header,
+            .no-print {
+                display: none !important;
+            }
+            #mainContentWrapper {
+                margin-left: 0 !important;
+                width: 100% !important;
+                min-height: 0 !important;
+                display: block !important;
+            }
+            #mainContentWrapper > main {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex relative overflow-x-hidden">
@@ -314,6 +355,8 @@
     <!-- Barra de progreso para carga dinámica SPA -->
     <div id="spaProgressBar" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-[#0A2333] via-[#39A900] to-[#62E31D] z-50 transition-all duration-300 w-0 opacity-0 pointer-events-none"></div>
 
+    @include('sst::components.partials.datepicker_scripts')
+
     <!-- Scripts de Interacción y SPA -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -426,11 +469,27 @@
 
             function executeScripts(container) {
                 const scripts = container.querySelectorAll('script');
-                scripts.forEach(oldScript => {
-                    const newScript = document.createElement('script');
-                    Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
-                    newScript.appendChild(document.createTextNode(oldScript.innerHTML));
-                    oldScript.parentNode.replaceChild(newScript, oldScript);
+                const origAddListener = document.addEventListener.bind(document);
+                const domReadyCbs = [];
+                document.addEventListener = function(type, fn, opts) {
+                    if (type === 'DOMContentLoaded' && typeof fn === 'function') {
+                        domReadyCbs.push(fn);
+                        return;
+                    }
+                    return origAddListener(type, fn, opts);
+                };
+                try {
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+                        oldScript.parentNode.replaceChild(newScript, oldScript);
+                    });
+                } finally {
+                    document.addEventListener = origAddListener;
+                }
+                domReadyCbs.forEach(fn => {
+                    try { fn(); } catch (err) { console.error(err); }
                 });
             }
 
@@ -476,11 +535,65 @@
                 });
             }
 
+            function applySpaDocument(doc, finalUrl, push = true, scrollToTop = true, replaceInstead = false) {
+                // 1. Actualizar título de pestaña
+                if (doc.title) {
+                    document.title = doc.title;
+                }
+
+                // 2. Actualizar título de cabecera si existe
+                const newHeaderTitle = doc.querySelector('header h2');
+                if (headerTitle && newHeaderTitle) {
+                    headerTitle.innerHTML = newHeaderTitle.innerHTML;
+                }
+
+                // 3. Reemplazar contenido del main al instante (sin parpadeo en blanco)
+                const newMain = doc.querySelector('main');
+                if (!mainEl || !newMain) {
+                    return false;
+                }
+
+                mainEl.style.opacity = '1';
+                mainEl.innerHTML = newMain.innerHTML;
+                executeScripts(mainEl);
+                setupSSTSearchableSelects(mainEl);
+                if (typeof window.setupSSTDateTimePickers === 'function') {
+                    window.setupSSTDateTimePickers(mainEl);
+                }
+                initSSTAutoDismissAlerts(mainEl);
+                if (typeof window.initSSTCharts === 'function') {
+                    setTimeout(window.initSSTCharts, 20);
+                }
+
+                if (scrollToTop) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else if (mainEl.querySelector('.bg-rose-50')) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+
+                // 4. Actualizar Sidebar
+                updateSidebarActive(finalUrl);
+
+                // 5. Historial de navegador (Back/Forward)
+                if (push) {
+                    window.history.pushState({ spa: true, url: finalUrl }, '', finalUrl);
+                } else if (replaceInstead) {
+                    window.history.replaceState({ spa: true, url: finalUrl }, '', finalUrl);
+                }
+
+                if (typeof window.refreshSSTNotifications === 'function') {
+                    window.refreshSSTNotifications(true);
+                }
+
+                return true;
+            }
+
             async function loadSpaPage(url, push = true) {
                 try {
                     startProgress();
                     const response = await fetch(url, {
-                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        credentials: 'same-origin'
                     });
 
                     if (!response.ok) {
@@ -488,52 +601,20 @@
                         return;
                     }
 
+                    const finalUrl = response.url || url;
+                    const resolved = new URL(finalUrl, window.location.origin);
+                    if (resolved.origin !== window.location.origin || !resolved.pathname.toLowerCase().includes('/sst/admin')) {
+                        window.location.href = finalUrl;
+                        return;
+                    }
+
                     const htmlText = await response.text();
                     const parser = new DOMParser();
                     const doc = parser.parseFromString(htmlText, 'text/html');
 
-                    // 1. Actualizar título de pestaña
-                    if (doc.title) {
-                        document.title = doc.title;
-                    }
-
-                    // 2. Actualizar título de cabecera si existe
-                    const newHeaderTitle = doc.querySelector('header h2');
-                    if (headerTitle && newHeaderTitle) {
-                        headerTitle.innerHTML = newHeaderTitle.innerHTML;
-                    }
-
-                    // 3. Reemplazar contenido del main
-                    const newMain = doc.querySelector('main');
-                    if (mainEl && newMain) {
-                        mainEl.style.opacity = '0.3';
-                        mainEl.style.transition = 'opacity 0.15s ease';
-                        
-                        setTimeout(() => {
-                            mainEl.innerHTML = newMain.innerHTML;
-                            executeScripts(mainEl);
-                            initSSTAutoDismissAlerts(mainEl);
-                            if (typeof window.initSSTCharts === 'function') {
-                                setTimeout(window.initSSTCharts, 50);
-                            }
-                            mainEl.style.opacity = '1';
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }, 100);
-                    } else {
-                        window.location.href = url;
+                    if (!applySpaDocument(doc, finalUrl, push, true)) {
+                        window.location.href = finalUrl;
                         return;
-                    }
-
-                    // 4. Actualizar Sidebar
-                    updateSidebarActive(url);
-
-                    // 5. Historial de navegador (Back/Forward)
-                    if (push) {
-                        window.history.pushState({ spa: true, url }, '', url);
-                    }
-
-                    if (typeof window.refreshSSTNotifications === 'function') {
-                        window.refreshSSTNotifications(true);
                     }
 
                     finishProgress();
@@ -543,20 +624,136 @@
                 }
             }
 
-            // Interceptar clics en enlaces del sidebar
-            document.addEventListener('click', function(e) {
-                const link = e.target.closest('#sidebarMenu a, header a.spa-link');
-                if (!link) return;
+            function isSpaEligibleForm(form) {
+                if (!form || !(form instanceof HTMLFormElement)) return false;
+                if (!mainEl || !mainEl.contains(form)) return false;
+                if (form.hasAttribute('data-no-spa') || form.dataset.nativeSubmit === 'true') return false;
+                if (form.target && form.target !== '_self') return false;
+                const onsubmitAttr = form.getAttribute('onsubmit') || '';
+                if (onsubmitAttr.includes('handle')) return false;
 
-                const href = link.getAttribute('href');
-                if (!href || href === '#' || href.startsWith('javascript:') || link.target === '_blank') {
+                try {
+                    const action = form.getAttribute('action') || window.location.href;
+                    const resolved = new URL(action, window.location.href);
+                    return resolved.origin === window.location.origin &&
+                        resolved.pathname.toLowerCase().includes('/sst/admin');
+                } catch (err) {
+                    return false;
+                }
+            }
+
+            async function submitSpaForm(form, submitter = null) {
+                const action = form.getAttribute('action') || window.location.href;
+                const method = (form.getAttribute('method') || 'GET').toUpperCase();
+
+                if (method === 'GET') {
+                    const targetUrl = new URL(action, window.location.href);
+                    const params = new URLSearchParams(new FormData(form));
+                    targetUrl.search = params.toString();
+                    loadSpaPage(targetUrl.toString(), true);
                     return;
                 }
 
-                // Asegurarse de que sea una ruta interna del módulo SST Admin
-                if (href.includes('/Sst/admin') || href.includes('/sst/admin')) {
+                if (form.dataset.spaSubmitting === 'true') return;
+                form.dataset.spaSubmitting = 'true';
+
+                const activeBtn = submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+                if (activeBtn) {
+                    activeBtn.disabled = true;
+                    activeBtn.classList.add('opacity-70', 'cursor-wait');
+                }
+
+                try {
+                    startProgress();
+                    const formData = new FormData(form);
+                    if (submitter && submitter.name) {
+                        formData.append(submitter.name, submitter.value);
+                    }
+
+                    const response = await fetch(action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'text/html,application/xhtml+xml'
+                        },
+                        credentials: 'same-origin'
+                    });
+
+                    const finalUrl = response.url || action;
+                    const resolved = new URL(finalUrl, window.location.origin);
+
+                    if (response.status >= 500 || resolved.origin !== window.location.origin || !resolved.pathname.toLowerCase().includes('/sst/admin')) {
+                        window.location.href = finalUrl;
+                        return;
+                    }
+
+                    const htmlText = await response.text();
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(htmlText, 'text/html');
+
+                    const samePath = finalUrl === window.location.href;
+                    if (!applySpaDocument(doc, finalUrl, !samePath, false, samePath)) {
+                        window.location.href = finalUrl;
+                        return;
+                    }
+
+                    finishProgress();
+                } catch (error) {
+                    form.dataset.nativeSubmit = 'true';
+                    HTMLFormElement.prototype.submit.call(form);
+                } finally {
+                    form.dataset.spaSubmitting = 'false';
+                    if (activeBtn && document.body.contains(activeBtn)) {
+                        activeBtn.disabled = false;
+                        activeBtn.classList.remove('opacity-70', 'cursor-wait');
+                    }
+                }
+            }
+
+            window.submitAdminSpaForm = submitSpaForm;
+            window.isAdminSpaEligibleForm = isSpaEligibleForm;
+
+            const nativeFormSubmit = HTMLFormElement.prototype.submit;
+            HTMLFormElement.prototype.submit = function() {
+                if (isSpaEligibleForm(this)) {
+                    submitSpaForm(this);
+                    return;
+                }
+                return nativeFormSubmit.call(this);
+            };
+
+            // Interceptar clics en enlaces del sidebar, header y paginación/enlaces internos de main
+            document.addEventListener('click', function(e) {
+                if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                const link = e.target.closest('#sidebarMenu a, header a.spa-link, main a');
+                if (!link) return;
+
+                if (link.hasAttribute('download') || link.hasAttribute('data-no-spa') || link.closest('[data-no-spa]')) {
+                    return;
+                }
+
+                const href = link.getAttribute('href');
+                if (!href || href === '#' || href.startsWith('#') || href.startsWith('javascript:') || link.target === '_blank') {
+                    return;
+                }
+
+                try {
+                    const resolved = new URL(href, window.location.href);
+                    if (resolved.origin === window.location.origin && resolved.pathname.toLowerCase().includes('/sst/admin')) {
+                        e.preventDefault();
+                        loadSpaPage(resolved.toString(), true);
+                    }
+                } catch (err) {}
+            });
+
+            // Interceptar envío de formularios dentro de Admin SST (Crear, Editar, Eliminar, Buscar) sin recargar en blanco
+            document.addEventListener('submit', function(e) {
+                if (e.defaultPrevented) return;
+                const form = e.target;
+                if (isSpaEligibleForm(form)) {
                     e.preventDefault();
-                    loadSpaPage(href, true);
+                    submitSpaForm(form, e.submitter || null);
                 }
             });
 
@@ -584,6 +781,11 @@
 
             // Inicializar Selects Buscables con filtro por inicial
             setupSSTSearchableSelects(document);
+
+            // Inicializar selectores blancos unificados de Fecha y Hora
+            if (typeof window.setupSSTDateTimePickers === 'function') {
+                window.setupSSTDateTimePickers(document);
+            }
         });
 
         // =========================================================================
@@ -928,7 +1130,11 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         form.dataset.confirmed = 'true';
-                        form.submit();
+                        if (typeof window.submitAdminSpaForm === 'function' && typeof window.isAdminSpaEligibleForm === 'function' && window.isAdminSpaEligibleForm(form)) {
+                            window.submitAdminSpaForm(form, e.submitter || null);
+                        } else {
+                            form.submit();
+                        }
                     }
                 });
             }

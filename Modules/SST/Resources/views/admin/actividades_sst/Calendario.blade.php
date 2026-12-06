@@ -437,30 +437,30 @@
 
 <!-- SCRIPT DEL CALENDARIO E INTERACCIONES CONECTADAS A LA BASE DE DATOS -->
 <script>
-    const csrfToken = '{{ csrf_token() }}';
-    const baseUrl = '{{ url("Sst/admin/cronograma/calendario") }}';
-    const storeTipoUrl = '{{ url("Sst/admin/cronograma/calendario/tipo-actividad") }}';
-    const deleteTipoUrl = '{{ url("Sst/admin/cronograma/calendario/tipo-actividad") }}';
+    var csrfToken = '{{ csrf_token() }}';
+    var baseUrl = '{{ url("Sst/admin/cronograma/calendario") }}';
+    var storeTipoUrl = '{{ url("Sst/admin/cronograma/calendario/tipo-actividad") }}';
+    var deleteTipoUrl = '{{ url("Sst/admin/cronograma/calendario/tipo-actividad") }}';
 
     // Estado del Calendario (Fecha actual)
-    let currentDate = new Date();
-    let selectedDate = new Date();
-    let currentView = 'month';
-    let currentCategoryFilter = 'all';
-    let currentStatusFilter = 'all';
+    var currentDate = new Date();
+    var selectedDate = new Date();
+    var currentView = 'month';
+    var currentCategoryFilter = 'all';
+    var currentStatusFilter = 'all';
 
     // Tipos de actividades en memoria
-    let tiposActividadesList = @json($tiposActividades);
+    var tiposActividadesList = @json($tiposActividades);
 
     // Lugares disponibles mapeados
-    const lugaresMap = {
+    var lugaresMap = {
         @foreach($lugares as $lugar)
             {{ $lugar->id_lugar }}: @json($lugar->nombre),
         @endforeach
     };
 
     // Tipos de actividades dinámicos mapeados con sus estilos
-    const tiposActividadesMap = {
+    var tiposActividadesMap = {
         @foreach($tiposActividades as $tipo)
             @json($tipo->nombre): {
                 icono: @json($tipo->icono ?? 'fa-calendar-check'),
@@ -470,7 +470,7 @@
     };
 
     // Datos cargados directamente desde la base de datos MySQL (actividades_sst)
-    let events = [
+    var events = [
         @foreach($actividades as $act)
         {
             id: {{ $act->id_actividad }},
@@ -488,13 +488,13 @@
         @endforeach
     ];
 
-    const monthNames = [
+    var monthNames = [
         'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
         'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
     ];
 
-    const dayNamesNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-    const shortDayNames = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+    var dayNamesNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    var shortDayNames = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 
     document.addEventListener('DOMContentLoaded', function() {
         renderCurrentView();
@@ -1594,7 +1594,7 @@
         document.getElementById('modalEditEvent').classList.add('hidden');
     }
 
-    let toastTimeout;
+    var toastTimeout;
     function showToastNotification(message, type = 'success', title = null) {
         const toast = document.getElementById('toastSuccessNotification');
         const container = document.getElementById('toastContainerBox');

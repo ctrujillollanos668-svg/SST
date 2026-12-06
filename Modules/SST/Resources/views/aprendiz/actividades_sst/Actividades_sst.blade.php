@@ -382,27 +382,18 @@
                     </div>
                 </div>
 
-                <!-- Total Asistentes y Estado -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="space-y-1">
-                        <label for="asistencia_numero_asistentes" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                            <i class="fa-solid fa-user-check text-[#39A900] text-xs"></i>
-                            Número de Asistentes
-                        </label>
-                        <input type="number" min="0" name="numero_asistentes" id="asistencia_numero_asistentes" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="0" class="w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] transition">
-                    </div>
-
-                    <div class="space-y-1">
-                        <label for="asistencia_estado" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                            <i class="fa-solid fa-tag text-[#39A900] text-xs"></i>
-                            Estado de la Actividad
-                        </label>
-                        <select name="estado" id="asistencia_estado" class="w-full px-3.5 py-2.5 text-xs font-bold text-slate-700 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] cursor-pointer">
-                            <option value="Realizada" selected>Realizada (Asistencia Completada)</option>
-                            <option value="Programada">Programada</option>
-                            <option value="Cancelada">Cancelada</option>
-                        </select>
-                    </div>
+                <!-- Estado de la Actividad (número de asistentes se calcula automáticamente desde la lista) -->
+                <input type="hidden" name="numero_asistentes" id="asistencia_numero_asistentes" value="0">
+                <div class="space-y-1">
+                    <label for="asistencia_estado" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                        <i class="fa-solid fa-tag text-[#39A900] text-xs"></i>
+                        Estado de la Actividad
+                    </label>
+                    <select name="estado" id="asistencia_estado" class="w-full px-3.5 py-2.5 text-xs font-bold text-slate-700 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] cursor-pointer">
+                        <option value="Realizada" selected>Realizada (Asistencia Completada)</option>
+                        <option value="Programada">Programada</option>
+                        <option value="Cancelada">Cancelada</option>
+                    </select>
                 </div>
 
                 <!-- Sección Dinámica: Llamado a Lista con Checkboxes de Aprendices -->

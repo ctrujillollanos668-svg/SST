@@ -13,13 +13,12 @@ class ContactoEmergenciaController extends Controller
      */
     public function index(Request $request)
     {
-        $buscar = $request->input('buscar');
+        $buscar = trim((string) $request->input('buscar', ''));
 
-        $contactos = ContactoEmergencia::when($buscar, function ($query, $buscar) {
+        $contactos = ContactoEmergencia::when($buscar !== '', function ($query) use ($buscar) {
             $query->where(function ($q) use ($buscar) {
-                $q->where('nombre', 'like', "%{$buscar}%")
-                    ->orWhere('telefono', 'like', "%{$buscar}%")
-                    ->orWhere('descripcion', 'like', "%{$buscar}%");
+                $q->where('nombre', 'like', "{$buscar}%")
+                    ->orWhere('telefono', 'like', "{$buscar}%");
             });
         })
             ->orderBy('id_contacto', 'desc')
@@ -35,13 +34,13 @@ class ContactoEmergenciaController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nombre' => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$/u'],
+            'nombre' => ['required', 'string', 'max:100', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$/u'],
             'telefono' => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
             'descripcion' => 'nullable|string|max:500',
             'estado' => 'nullable|in:activo,inactivo',
         ], [
             'nombre.required' => 'El nombre de la entidad o persona es obligatorio.',
-            'nombre.regex' => 'El nombre contiene caracteres no permitidos. Puede usar letras, números, puntos y guiones.',
+            'nombre.regex' => 'El nombre solo debe contener texto (letras, espacios, puntos, comas y guiones; no se permiten números).',
             'nombre.max' => 'El nombre no debe superar los 100 caracteres.',
             'telefono.required' => 'El teléfono es obligatorio.',
             'telefono.regex' => 'El teléfono solo debe contener números.',
@@ -66,13 +65,13 @@ class ContactoEmergenciaController extends Controller
         $contacto = ContactoEmergencia::findOrFail($id);
 
         $validated = $request->validate([
-            'nombre' => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$/u'],
+            'nombre' => ['required', 'string', 'max:100', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$/u'],
             'telefono' => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
             'descripcion' => 'nullable|string|max:500',
             'estado' => 'nullable|in:activo,inactivo',
         ], [
             'nombre.required' => 'El nombre de la entidad o persona es obligatorio.',
-            'nombre.regex' => 'El nombre contiene caracteres no permitidos. Puede usar letras, números, puntos y guiones.',
+            'nombre.regex' => 'El nombre solo debe contener texto (letras, espacios, puntos, comas y guiones; no se permiten números).',
             'nombre.max' => 'El nombre no debe superar los 100 caracteres.',
             'telefono.required' => 'El teléfono es obligatorio.',
             'telefono.regex' => 'El teléfono solo debe contener números.',

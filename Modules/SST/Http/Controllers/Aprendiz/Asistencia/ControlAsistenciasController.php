@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Modules\SICA\Entities\Course;
 use Modules\SST\Entities\ActividadSST;
+use Modules\SST\Services\SicaFichaService;
 
 class ControlAsistenciasController extends Controller
 {
@@ -62,6 +63,12 @@ class ControlAsistenciasController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        // Construir lista completa de aprendices (presentes + no asistentes de la ficha SICA)
+        $fichasCache = [];
+        foreach ($asistencias as $item) {
+            $item->lista_planilla = $this->buildPlanillaLista($item, $fichasCache);
+        }
+
         // Estadísticas y Métricas Generales del Módulo de Asistencia
         $stats = [
             'total_realizadas' => ActividadSST::where('estado', 'Realizada')->count(),
@@ -95,5 +102,64 @@ class ControlAsistenciasController extends Controller
             'success' => true,
             'actividad' => $actividad,
         ]);
+    }
+
+    /**
+     * Cruza los participantes registrados con la ficha SICA para marcar presentes y no asistentes.
+     *
+     * @return array<int, array{nombre: string, asistio: bool}>
+     */
+    private function buildPlanillaLista(ActividadSST $item, array &$fichasCache): array
+    {
+        $raw = trim((string) ($item->participantes ?? ''));
+        $registrados = $raw !== ''
+            ? array_values(array_filter(array_map('trim', preg_split('/\r?\n|,/', $raw) ?: [])))
+            : [];
+
+        $registradosMap = [];
+        foreach ($registrados as $nombre) {
+            $registradosMap[mb_strtolower($nombre, 'UTF-8')] = $nombre;
+        }
+
+        $lista = [];
+        $matchedKeys = [];
+
+        $ficha = trim((string) ($item->ficha_programa ?? ''));
+        if ($ficha !== '') {
+            if (! array_key_exists($ficha, $fichasCache)) {
+                $fichasCache[$ficha] = SicaFichaService::getAprendicesPorFicha($ficha);
+            }
+            $fichaData = $fichasCache[$ficha];
+
+            if (! empty($fichaData['aprendices'])) {
+                foreach ($fichaData['aprendices'] as $ap) {
+                    $nombre = trim((string) ($ap['full_name'] ?? ''));
+                    if ($nombre === '') {
+                        continue;
+                    }
+                    $key = mb_strtolower($nombre, 'UTF-8');
+                    $asistio = isset($registradosMap[$key]);
+                    if ($asistio) {
+                        $matchedKeys[$key] = true;
+                    }
+                    $lista[] = [
+                        'nombre' => $nombre,
+                        'asistio' => $asistio,
+                    ];
+                }
+            }
+        }
+
+        // Incluir cualquier participante ingresado manualmente que no esté en el listado de la ficha
+        foreach ($registradosMap as $key => $nombre) {
+            if (! isset($matchedKeys[$key])) {
+                $lista[] = [
+                    'nombre' => $nombre,
+                    'asistio' => true,
+                ];
+            }
+        }
+
+        return $lista;
     }
 }

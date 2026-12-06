@@ -226,6 +226,8 @@ abstract class BaseAprendizEventoController extends Controller
             'descripcion' => json_encode($reportData, JSON_UNESCAPED_UNICODE),
         ]);
 
+        ReporteEventoService::eliminarArchivosEvidencias(array_diff($existingEvidencias, $evidenciasUrls));
+
         return redirect()->route($this->indexRoute())
             ->with('success', "¡Reporte de {$this->successLabel()} actualizado correctamente!");
     }

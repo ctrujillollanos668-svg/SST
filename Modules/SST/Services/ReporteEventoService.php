@@ -66,7 +66,7 @@ class ReporteEventoService
 
         if ($isUpdate) {
             $fotosConservadas = $request->input('fotos_conservadas', null);
-            if ($fotosConservadas !== null) {
+            if ($request->has('fotos_conservadas')) {
                 $solicitadas = is_array($fotosConservadas) ? $fotosConservadas : [];
                 // Solo aceptar URLs que ya pertenecían exactamente a este registro
                 $evidenciasUrls = array_values(array_intersect($existingEvidencias, $solicitadas));
@@ -151,12 +151,22 @@ class ReporteEventoService
             $filesToDelete = [$data['evidencia']];
         }
 
+        self::eliminarArchivosEvidencias($filesToDelete);
+    }
+
+    /**
+     * Elimina las evidencias retiradas solo despues de guardar los cambios del reporte.
+     *
+     * @param  array<int, string>  $urls
+     */
+    public static function eliminarArchivosEvidencias(array $urls): void
+    {
         $baseDir = realpath(public_path(self::UPLOAD_DIR));
         if (! $baseDir) {
             return;
         }
 
-        foreach ($filesToDelete as $url) {
+        foreach ($urls as $url) {
             if (! is_string($url) || ! str_contains($url, self::UPLOAD_DIR.'/')) {
                 continue;
             }
