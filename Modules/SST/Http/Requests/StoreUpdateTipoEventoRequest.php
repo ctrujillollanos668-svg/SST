@@ -43,15 +43,34 @@ class StoreUpdateTipoEventoRequest extends FormRequest
         return 'accidente';
     }
 
+    public function categoriaResuelta(): string
+    {
+        if ($this->filled('tipo_categoria')) {
+            return (string) $this->input('tipo_categoria');
+        }
+
+        return $this->categoriaDesdeRuta();
+    }
+
     /**
      * @return array<string, mixed>
      */
     public function rules(): array
     {
-        $categoria = $this->categoriaDesdeRuta();
+        $categoria = $this->categoriaResuelta();
         $id = collect($this->route()?->parameters() ?? [])->first();
+        $esRutaUnificada = str_starts_with((string) ($this->route()?->getName() ?? ''), 'SST.admin.tipos_eventos.')
+            && in_array($this->route()?->getName(), [
+                'SST.admin.tipos_eventos.store',
+                'SST.admin.tipos_eventos.update',
+            ], true);
 
         return [
+            'tipo_categoria' => [
+                $esRutaUnificada ? 'required' : 'nullable',
+                'string',
+                Rule::in(['accidente', 'incidente', 'riesgo', 'acto_inseguro', 'condicion_insegura', 'lesion', 'tipo_emergencia']),
+            ],
             'nombre' => [
                 'required',
                 'string',
@@ -74,6 +93,8 @@ class StoreUpdateTipoEventoRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'tipo_categoria.required' => 'Debe seleccionar un tipo de evento.',
+            'tipo_categoria.in' => 'El tipo de evento seleccionado no es válido.',
             'nombre.required' => 'El nombre es obligatorio.',
             'nombre.regex' => 'El nombre solo debe contener letras y espacios.',
             'nombre.unique' => 'Ya existe un registro con ese nombre en esta categoría.',
