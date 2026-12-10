@@ -215,7 +215,7 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Teléfono *</label>
-                    <input type="text" name="telefono" required inputmode="numeric" maxlength="20" pattern="^[0-9]+$" title="Solo números sin espacios ni caracteres especiales" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="Ej: 119 / 3158901234" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30" value="{{ old('telefono') }}">
+                    <input type="text" name="telefono" required inputmode="numeric" minlength="3" maxlength="10" pattern="^[0-9]{3,10}$" title="Solo números entre 3 y 10 dígitos (ej. 119 o 3158901234)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" placeholder="Ej: 119 / 3158901234" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30" value="{{ old('telefono') }}">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Estado</label>
@@ -268,7 +268,7 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Teléfono *</label>
-                    <input type="text" id="editTelefono" name="telefono" required inputmode="numeric" maxlength="20" pattern="^[0-9]+$" title="Solo números sin espacios ni caracteres especiales" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30">
+                    <input type="text" id="editTelefono" name="telefono" required inputmode="numeric" minlength="3" maxlength="10" pattern="^[0-9]{3,10}$" title="Solo números entre 3 y 10 dígitos (ej. 119 o 3158901234)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" class="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition bg-slate-50/30">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Estado</label>

@@ -40,21 +40,6 @@
         </div>
     @endif
 
-    <!-- Alerta de Errores de Validación -->
-    @if($errors->any())
-        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-800 shadow-xs">
-            <div class="flex items-center gap-2 mb-1.5">
-                <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
-                <span class="text-xs font-bold">Por favor verifica los siguientes campos:</span>
-            </div>
-            <ul class="list-disc list-inside text-xs space-y-0.5 text-rose-700">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     <!-- Tarjeta Principal Unificada -->
     <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs min-h-[460px] flex flex-col justify-between border-t-4 border-t-[#39A900]">
         
@@ -235,10 +220,6 @@
                                             @endcan
                                             @can('delete', $item)
 
-                                            <!-- Botón Eliminar -->
-                                            <button type="button" onclick="event.stopPropagation(); confirmDeleteRiesgo(this)" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold border border-rose-200 shadow-2xs transition cursor-pointer" title="Eliminar reporte">
-                                                <i class="fa-solid fa-trash-can"></i>
-                                            </button>
                                             @endcan
                                         </div>
                                     </div>
@@ -422,7 +403,7 @@
                 </div>
                 
                 <div id="dropZoneRegistrar" class="relative border-2 border-dashed border-slate-200 rounded-2xl p-5 text-center hover:border-[#39A900] hover:bg-emerald-50/20 transition-all bg-slate-50/50 cursor-pointer group" onclick="document.getElementById('inputEvidenciaFile').click()">
-                    <input type="file" id="inputEvidenciaFile" name="evidencias[]" multiple accept="image/*" class="hidden" onchange="handleRegistrarFiles(this.files)">
+                    <input type="file" id="inputEvidenciaFile" name="evidencias[]" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" onchange="handleRegistrarFiles(this.files)">
                     <div class="flex flex-col items-center justify-center space-y-2">
                         <div class="w-11 h-11 rounded-2xl bg-white text-slate-400 group-hover:text-[#39A900] group-hover:scale-105 flex items-center justify-center text-xl shadow-2xs transition-all border border-slate-200/60">
                             <i class="fa-solid fa-images"></i>
@@ -618,7 +599,7 @@
                 </div>
 
                 <div id="editUploadArea" class="relative border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-[#39A900] hover:bg-emerald-50/20 transition-all bg-slate-50/50 cursor-pointer group" onclick="document.getElementById('inputEditEvidenciaFiles').click()">
-                    <input type="file" id="inputEditEvidenciaFiles" name="evidencias[]" multiple accept="image/*" class="hidden" onchange="handleEditFiles(this.files)">
+                    <input type="file" id="inputEditEvidenciaFiles" name="evidencias[]" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" onchange="handleEditFiles(this.files)">
                     <div class="flex items-center justify-center gap-3">
                         <div class="w-9 h-9 rounded-xl bg-white text-slate-400 group-hover:text-[#39A900] flex items-center justify-center text-base shadow-2xs transition-all border border-slate-200/60">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -942,7 +923,8 @@
 
     function handleRegistrarFiles(fileList) {
         if (!fileList) return;
-        for (const f of Array.from(fileList)) {
+        const validFiles = typeof window.sstFiltrarImagenesEvidencia === 'function' ? window.sstFiltrarImagenesEvidencia(fileList, 'dropZoneRegistrar') : Array.from(fileList);
+        for (const f of validFiles) {
             if (regFiles.length < 3 && !regFiles.some(e => e.name === f.name && e.size === f.size)) {
                 regFiles.push(f);
             }
@@ -1046,7 +1028,8 @@
 
     function handleEditFiles(fileList) {
         if (!fileList) return;
-        for (const f of Array.from(fileList)) {
+        const validFiles = typeof window.sstFiltrarImagenesEvidencia === 'function' ? window.sstFiltrarImagenesEvidencia(fileList, 'editUploadArea') : Array.from(fileList);
+        for (const f of validFiles) {
             if (editNew.length + editExisting.length < 3 && !editNew.some(e => e.name === f.name && e.size === f.size)) {
                 editNew.push(f);
             }

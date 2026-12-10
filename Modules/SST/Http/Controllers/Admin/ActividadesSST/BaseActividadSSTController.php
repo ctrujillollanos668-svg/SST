@@ -82,6 +82,11 @@ abstract class BaseActividadSSTController extends Controller
     {
         $actividad = ActividadSST::where('tipo_actividad', $this->tipoActividad())->findOrFail($id);
 
+        if ($actividad->estaBloqueadaPorTiempo()) {
+            return redirect()->route($this->indexRoute())
+                ->with('error', 'No se puede editar esta actividad porque faltan 2 horas o menos para su inicio (o ya pasó).');
+        }
+
         $validated = $request->validated();
         if (empty($validated['actividad_a_realizar']) && ! empty($validated['titulo'])) {
             $validated['actividad_a_realizar'] = $validated['titulo'];
@@ -96,6 +101,12 @@ abstract class BaseActividadSSTController extends Controller
     public function destroy($id)
     {
         $actividad = ActividadSST::where('tipo_actividad', $this->tipoActividad())->findOrFail($id);
+
+        if ($actividad->estaBloqueadaPorTiempo()) {
+            return redirect()->route($this->indexRoute())
+                ->with('error', 'No se puede eliminar esta actividad porque faltan 2 horas o menos para su inicio (o ya pasó).');
+        }
+
         $actividad->delete();
 
         return redirect()->route($this->indexRoute())

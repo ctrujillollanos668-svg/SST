@@ -72,12 +72,17 @@ class SSTAdminModulesTest extends TestCase
     {
         $this->post('/Sst/admin/informacion-basica/contacto-emergencia', [
             'nombre' => 'Bomberos 123',
-            'telefono' => 'abc',
+            'telefono' => '12',
         ])->assertSessionHasErrors(['nombre', 'telefono']);
 
         $this->post('/Sst/admin/informacion-basica/contacto-emergencia', [
+            'nombre' => 'Cruz Roja Colombiana',
+            'telefono' => '31589012345',
+        ])->assertSessionHasErrors(['telefono']);
+
+        $this->post('/Sst/admin/informacion-basica/contacto-emergencia', [
             'nombre' => 'Cruz Roja Colombiana - Seccional Huila Campoalegre',
-            'telefono' => '315890123456789012',
+            'telefono' => '3158901234',
             'descripcion' => 'Atención 24 horas',
             'estado' => 'activo',
         ])->assertSessionHas('success');
@@ -162,6 +167,65 @@ class SSTAdminModulesTest extends TestCase
             'id_inspeccion' => $inspeccion->id_inspeccion,
             'estado' => 'cerrado',
             'accion_correctiva' => 'Cable asegurado correctamente.',
+        ]);
+    }
+
+    public function test_admin_actividades_blocks_edit_and_delete_within_two_hours(): void
+    {
+        $dentroDeUnaHora = now('America/Bogota')->addHour();
+        $bloqueada = ActividadSST::create([
+            'tipo_actividad' => 'Sensibilización',
+            'titulo' => 'Jornada Próxima',
+            'actividad_a_realizar' => 'Jornada Próxima',
+            'fecha' => $dentroDeUnaHora->format('Y-m-d'),
+            'hora_inicio' => $dentroDeUnaHora->format('H:i:s'),
+            'estado' => 'Programada',
+            'numero_asistentes' => 0,
+        ]);
+
+        // Dentro de las 2 horas previas: NO debe permitir editar ni eliminar
+        $this->put(route('SST.admin.sensibilizacion.update', $bloqueada->id_actividad), [
+            'titulo' => 'Intento Editado',
+            'fecha' => $dentroDeUnaHora->format('Y-m-d'),
+            'hora_inicio' => $dentroDeUnaHora->format('H:i'),
+            'lugar' => 'Ambiente 6',
+            'estado' => 'Programada',
+        ])->assertSessionHas('error');
+
+        $this->delete(route('SST.admin.sensibilizacion.destroy', $bloqueada->id_actividad))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('actividades_sst', [
+            'id_actividad' => $bloqueada->id_actividad,
+            'titulo' => 'Jornada Próxima',
+        ]);
+
+        // Más de 2 horas antes (4 horas): SÍ debe permitir editar y eliminar
+        $enCuatroHoras = now('America/Bogota')->addHours(4);
+        $editable = ActividadSST::create([
+            'tipo_actividad' => 'Charla',
+            'titulo' => 'Charla Futura',
+            'actividad_a_realizar' => 'Charla Futura',
+            'fecha' => $enCuatroHoras->format('Y-m-d'),
+            'hora_inicio' => $enCuatroHoras->format('H:i:s'),
+            'lugar' => 'Ambiente 6',
+            'estado' => 'Programada',
+            'numero_asistentes' => 0,
+        ]);
+
+        $this->put(route('SST.admin.charlas.update', $editable->id_actividad), [
+            'titulo' => 'Charla Actualizada',
+            'fecha' => $enCuatroHoras->format('Y-m-d'),
+            'hora_inicio' => $enCuatroHoras->format('H:i'),
+            'lugar' => 'Ambiente 6',
+            'estado' => 'Programada',
+        ])->assertSessionHas('success');
+
+        $this->delete(route('SST.admin.charlas.destroy', $editable->id_actividad))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('actividades_sst', [
+            'id_actividad' => $editable->id_actividad,
         ]);
     }
 }

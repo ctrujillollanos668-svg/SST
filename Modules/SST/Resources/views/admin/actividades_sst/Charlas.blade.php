@@ -236,16 +236,23 @@
                                     <button type="button" onclick='openDetailModal(@json($item))' class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer" title="Ver Detalle">
                                         <i class="fa-solid fa-eye text-xs"></i>
                                     </button>
-                                    <button type="button" onclick='openEditModal(@json($item))' class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#39A900] flex items-center justify-center transition cursor-pointer" title="Editar">
-                                        <i class="fa-solid fa-pen text-xs"></i>
-                                    </button>
-                                    <form action="{{ route('SST.admin.charlas.destroy', $item->id_actividad) }}" method="POST" class="inline-block">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="button" onclick="confirmDeleteCharla(this)" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition cursor-pointer" title="Eliminar">
-                                            <i class="fa-solid fa-trash text-xs"></i>
+                                    @if($item->estaBloqueadaPorTiempo())
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-500 text-[11px] font-bold border border-slate-200 select-none" title="No se puede editar ni eliminar cuando faltan 2 horas o menos para su inicio">
+                                            <i class="fa-solid fa-lock text-[10px]"></i>
+                                            <span>Bloqueada</span>
+                                        </span>
+                                    @else
+                                        <button type="button" onclick='openEditModal(@json($item))' class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#39A900] flex items-center justify-center transition cursor-pointer" title="Editar">
+                                            <i class="fa-solid fa-pen text-xs"></i>
                                         </button>
-                                    </form>
+                                        <form action="{{ route('SST.admin.charlas.destroy', $item->id_actividad) }}" method="POST" class="inline-block">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="button" onclick="confirmDeleteCharla(this)" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition cursor-pointer" title="Eliminar">
+                                                <i class="fa-solid fa-trash text-xs"></i>
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

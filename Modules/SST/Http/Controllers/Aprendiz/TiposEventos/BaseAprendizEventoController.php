@@ -280,6 +280,14 @@ abstract class BaseAprendizEventoController extends Controller
             'persona_afectada.regex' => 'El nombre de la persona afectada solo debe contener letras y espacios.',
             'personas_involucradas.regex' => 'Las personas involucradas solo deben contener letras, espacios y comas.',
             'instructor_responsable.regex' => 'El nombre del instructor responsable solo debe contener letras y espacios.',
+            'evidencias.array' => 'Las evidencias deben enviarse como una lista de archivos.',
+            'evidencias.max' => 'Solo puedes subir un máximo de 3 archivos de evidencia.',
+            'evidencias.*.file' => 'Cada evidencia debe ser un archivo válido.',
+            'evidencias.*.mimes' => 'Formato no permitido. Solo se permiten imágenes (JPG, JPEG, PNG, WEBP) o archivos PDF.',
+            'evidencias.*.max' => 'Cada archivo de evidencia no debe superar los 10 MB.',
+            'evidencia.file' => 'La evidencia debe ser un archivo válido.',
+            'evidencia.mimes' => 'Formato no permitido. Solo se permiten imágenes (JPG, JPEG, PNG, WEBP) o archivos PDF.',
+            'evidencia.max' => 'El archivo de evidencia no debe superar los 10 MB.',
         ]);
     }
 

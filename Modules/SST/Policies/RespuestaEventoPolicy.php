@@ -62,10 +62,6 @@ class RespuestaEventoPolicy
 
     public function delete(User $user, RespuestaEvento $evento): bool
     {
-        if ($this->isAdmin($user)) {
-            return true;
-        }
-
-        return $this->isOwner($user, $evento) && ! $this->isFinalizado($evento);
+        return $this->isAdmin($user);
     }
 }

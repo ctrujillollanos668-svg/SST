@@ -1061,12 +1061,15 @@
             const text = options.text || 'Esta acción no se puede deshacer y el registro será eliminado permanentemente.';
             const confirmButtonText = options.confirmButtonText || '<i class="fa-solid fa-trash-can text-xs"></i><span>Sí, eliminar</span>';
             const cancelButtonText = options.cancelButtonText || '<span>Cancelar</span>';
+            const icon = options.icon || 'warning';
+            const iconColor = options.iconColor || '#e11d48';
+            const confirmBtnClass = options.confirmButtonClass || 'sst-swal-confirm-btn';
 
             return Swal.fire({
                 title: title,
                 text: text,
-                icon: 'warning',
-                iconColor: '#e11d48',
+                icon: icon,
+                iconColor: iconColor,
                 showCancelButton: true,
                 confirmButtonText: confirmButtonText,
                 cancelButtonText: cancelButtonText,
@@ -1079,7 +1082,7 @@
                     title: 'sst-swal-title',
                     htmlContainer: 'sst-swal-text',
                     actions: 'sst-swal-actions',
-                    confirmButton: 'sst-swal-confirm-btn',
+                    confirmButton: confirmBtnClass,
                     cancelButton: 'sst-swal-cancel-btn'
                 }
             });
@@ -1104,13 +1107,23 @@
 
                 let msg = '¿Estás seguro de que deseas eliminar este registro? Esta acción no se puede deshacer.';
                 let title = '¿Eliminar registro?';
+                let confirmButtonText = '<i class="fa-solid fa-trash-can text-xs"></i><span>Sí, eliminar</span>';
+                let icon = 'warning';
+                let iconColor = '#e11d48';
+                let confirmButtonClass = 'sst-swal-confirm-btn';
 
                 const match = onsubmitAttr.match(/confirm\s*\(\s*['"`](.*?)['"`]\s*\)/);
                 if (match && match[1]) {
                     msg = match[1];
                 }
 
-                if (msg.toLowerCase().includes('pausa') || (form.action || '').includes('pausas')) {
+                if (msg.toLowerCase().includes('finalizar') || (form.action || '').toLowerCase().includes('finalizar')) {
+                    title = '¿Finalizar caso?';
+                    confirmButtonText = '<i class="fa-solid fa-check text-xs"></i><span>Sí, finalizar</span>';
+                    icon = 'question';
+                    iconColor = '#15803d';
+                    confirmButtonClass = 'inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition cursor-pointer';
+                } else if (msg.toLowerCase().includes('pausa') || (form.action || '').includes('pausas')) {
                     title = '¿Eliminar Pausa Activa?';
                 } else if (msg.toLowerCase().includes('charla') || (form.action || '').includes('charlas')) {
                     title = '¿Eliminar Charla?';
@@ -1126,7 +1139,11 @@
 
                 sstConfirmDelete({
                     title: title,
-                    text: msg
+                    text: msg,
+                    confirmButtonText: confirmButtonText,
+                    icon: icon,
+                    iconColor: iconColor,
+                    confirmButtonClass: confirmButtonClass
                 }).then((result) => {
                     if (result.isConfirmed) {
                         form.dataset.confirmed = 'true';

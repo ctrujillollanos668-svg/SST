@@ -429,55 +429,64 @@
                                     </td>
 
                                     <!-- 10. Estado -->
-                                    <td class="py-2.5 px-2 text-center whitespace-nowrap">
-                                        @if($esFinalizado)
-                                            <button type="button"
-                                                    onclick="openHistorialModal({{ $item->id_respuesta }}, '{{ addslashes($tipoEspecifico) }}', '{{ addslashes(json_encode($data, JSON_UNESCAPED_UNICODE)) }}', '{{ $estadoCaso }}')"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 shadow-2xs transition cursor-pointer"
-                                                    title="Click para ver historial de atención">
-                                                <i class="fa-solid fa-check-double text-[9px] text-emerald-600"></i> Finalizado
-                                            </button>
-                                        @elseif($esEnProceso)
-                                            <button type="button"
-                                                    onclick="openHistorialModal({{ $item->id_respuesta }}, '{{ addslashes($tipoEspecifico) }}', '{{ addslashes(json_encode($data, JSON_UNESCAPED_UNICODE)) }}', '{{ $estadoCaso }}')"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 shadow-2xs transition cursor-pointer"
-                                                    title="Click para ver los {{ $totalSeguimientos }} seguimientos">
-                                                <i class="fa-solid fa-arrows-rotate text-[9px] text-sky-600 animate-spin-slow"></i> En Proceso ({{ $totalSeguimientos }})
-                                            </button>
-                                        @else
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 shadow-2xs">
-                                                <i class="fa-regular fa-clock text-[9px] text-amber-500"></i> Pendiente
-                                            </span>
-                                        @endif
+                                    <td class="py-2.5 px-2 text-center align-middle whitespace-nowrap">
+                                        <div class="flex items-center justify-center">
+                                            @if($esFinalizado)
+                                                <button type="button"
+                                                        onclick="openHistorialModal({{ $item->id_respuesta }}, '{{ addslashes($tipoEspecifico) }}', '{{ addslashes(json_encode($data, JSON_UNESCAPED_UNICODE)) }}', '{{ $estadoCaso }}')"
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 shadow-2xs transition cursor-pointer"
+                                                        title="Click para ver historial de atención">
+                                                    <i class="fa-solid fa-check-double text-[9px] text-emerald-600"></i> Finalizado
+                                                </button>
+                                            @elseif($esEnProceso)
+                                                <button type="button"
+                                                        onclick="openHistorialModal({{ $item->id_respuesta }}, '{{ addslashes($tipoEspecifico) }}', '{{ addslashes(json_encode($data, JSON_UNESCAPED_UNICODE)) }}', '{{ $estadoCaso }}')"
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 shadow-2xs transition cursor-pointer"
+                                                        title="Click para ver los {{ $totalSeguimientos }} seguimientos">
+                                                    <i class="fa-solid fa-arrows-rotate text-[9px] text-sky-600 animate-spin-slow"></i> En Proceso ({{ $totalSeguimientos }})
+                                                </button>
+                                            @else
+                                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 shadow-2xs">
+                                                    <i class="fa-regular fa-clock text-[9px] text-amber-500"></i> Pendiente
+                                                </span>
+                                            @endif
+                                        </div>
                                     </td>
 
                                     <!-- 11. Gestión / Responder -->
-                                    <td class="py-2.5 px-2 text-center whitespace-nowrap">
-                                        @if($esFinalizado)
-                                            <button type="button"
-                                                    onclick="openHistorialModal({{ $item->id_respuesta }}, '{{ addslashes($tipoEspecifico) }}', '{{ addslashes(json_encode($data, JSON_UNESCAPED_UNICODE)) }}', '{{ $estadoCaso }}')" 
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 shadow-2xs transition cursor-pointer"
-                                                    title="Ver caso resuelto">
-                                                <i class="fa-solid fa-folder-open text-[10px]"></i>
-                                                <span>Ver Caso</span>
-                                            </button>
-                                        @elseif($totalSeguimientos > 0)
-                                            <button type="button"
-                                                    onclick="openResponseModal({{ $item->id_respuesta }}, '{{ addslashes($tipoEspecifico) }}', '{{ addslashes($afectadoStr) }}', '{{ addslashes(json_encode($data, JSON_UNESCAPED_UNICODE)) }}', '{{ $estadoCaso }}')" 
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-bold border border-sky-300 shadow-2xs transition cursor-pointer"
-                                                    title="Registrar nuevo seguimiento / avance">
-                                                <i class="fa-solid fa-plus-circle text-[10px] text-sky-600"></i>
-                                                <span>Nuevo Avance</span>
-                                            </button>
-                                        @else
-                                            <button type="button"
-                                                    onclick="openResponseModal({{ $item->id_respuesta }}, '{{ addslashes($tipoEspecifico) }}', '{{ addslashes($afectadoStr) }}', '{{ addslashes(json_encode($data, JSON_UNESCAPED_UNICODE)) }}', '{{ $estadoCaso }}')" 
-                                                    class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200/70 text-[#064e3b] text-[11px] font-bold border border-emerald-200 shadow-2xs transition cursor-pointer"
-                                                    title="Atender este reporte">
-                                                <i class="fa-solid fa-reply text-[9px]"></i>
-                                                <span>Atender</span>
-                                            </button>
-                                        @endif
+                                    <td class="py-2.5 px-2 text-center align-middle whitespace-nowrap">
+                                        <div class="w-[120px] mx-auto flex items-center justify-end gap-1.5">
+                                            @if($esFinalizado)
+                                                <button type="button"
+                                                        onclick="openHistorialModal({{ $item->id_respuesta }}, '{{ addslashes($tipoEspecifico) }}', '{{ addslashes(json_encode($data, JSON_UNESCAPED_UNICODE)) }}', '{{ $estadoCaso }}')" 
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 shadow-2xs transition cursor-pointer"
+                                                        title="Ver caso resuelto">
+                                                    <i class="fa-solid fa-folder-open text-[10px]"></i>
+                                                    <span>Ver Caso</span>
+                                                </button>
+                                            @elseif($totalSeguimientos == 0)
+                                                <button type="button"
+                                                        onclick="openResponseModal({{ $item->id_respuesta }}, '{{ addslashes($tipoEspecifico) }}', '{{ addslashes($afectadoStr) }}', '{{ addslashes(json_encode($data, JSON_UNESCAPED_UNICODE)) }}', '{{ $estadoCaso }}')" 
+                                                        class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200/70 text-[#064e3b] text-[11px] font-bold border border-emerald-200 shadow-2xs transition cursor-pointer"
+                                                        title="Atender este reporte">
+                                                    <i class="fa-solid fa-reply text-[9px]"></i>
+                                                    <span>Atender</span>
+                                                </button>
+                                            @endif
+
+                                            <form action="{{ route('SST.admin.informacion_basica.respuesta_eventos.destroy', $item->id_respuesta) }}"
+                                                  method="POST"
+                                                  class="m-0 flex items-center"
+                                                  onsubmit="return confirm('¿Deseas eliminar este registro de evento permanentemente? También se borrarán sus evidencias asociadas.');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                        class="w-7 h-7 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center transition cursor-pointer"
+                                                        title="Eliminar registro de evento">
+                                                    <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty

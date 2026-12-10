@@ -226,6 +226,20 @@ class CalendarioController extends Controller
             $hoy = now('America/Bogota')->format('Y-m-d');
             $nuevaFecha = ! empty($validated['fecha']) ? $validated['fecha'] : $actSST->fecha;
 
+            // Bloqueo de edición cuando faltan 2 horas o menos para el inicio (excepto cambio solo de estado)
+            $esEdicionContenido = $request->filled('nombre') || $request->filled('fecha') || $request->filled('hora') || $request->filled('responsable');
+            if ($esEdicionContenido && $actSST->estaBloqueadaPorTiempo()) {
+                if ($request->wantsJson() || $request->ajax()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'No se puede editar esta actividad porque faltan 2 horas o menos para su inicio.',
+                    ], 422);
+                }
+
+                return redirect()->route('SST.admin.cronograma.calendario')
+                    ->with('error', 'No se puede editar esta actividad porque faltan 2 horas o menos para su inicio.');
+            }
+
             // Si la actividad pertenecía a una fecha pasada y no se está reprogramando a hoy o al futuro:
             if ($actSST->fecha < $hoy && $nuevaFecha < $hoy) {
                 if ($request->wantsJson() || $request->ajax()) {
@@ -340,16 +354,19 @@ class CalendarioController extends Controller
         }
 
         $hoy = now('America/Bogota')->format('Y-m-d');
-        if ($actSST->fecha < $hoy) {
+        if ($actSST->fecha < $hoy || $actSST->estaBloqueadaPorTiempo()) {
+            $msg = $actSST->fecha < $hoy
+                ? 'No se pueden eliminar actividades pertenecientes a fechas pasadas.'
+                : 'No se puede eliminar esta actividad porque faltan 2 horas o menos para su inicio.';
             if ($request->wantsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'No se pueden eliminar actividades pertenecientes a fechas pasadas.',
+                    'message' => $msg,
                 ], 422);
             }
 
             return redirect()->route('SST.admin.cronograma.calendario')
-                ->with('error', 'No se pueden eliminar actividades pertenecientes a fechas pasadas.');
+                ->with('error', $msg);
         }
 
         $actSST->delete();

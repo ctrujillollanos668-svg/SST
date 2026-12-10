@@ -5,6 +5,7 @@ namespace Modules\SST\Http\Controllers\Admin\Informacion_basica;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Modules\SST\Entities\RespuestaEvento;
+use Modules\SST\Services\ReporteEventoService;
 use Modules\SST\Services\SSTNotificationMailService;
 
 class RespuestaEventoController extends Controller
@@ -129,10 +130,11 @@ class RespuestaEventoController extends Controller
     public function destroy($id)
     {
         $respuesta = RespuestaEvento::findOrFail($id);
+        ReporteEventoService::eliminarEvidenciasFisicas($respuesta);
         $respuesta->delete();
 
         return redirect()->route('SST.admin.informacion_basica.respuesta_eventos.index')
-            ->with('success', 'Tipo de Respuesta eliminado correctamente.');
+            ->with('success', 'Registro de evento eliminado correctamente.');
     }
 
     /**
@@ -149,6 +151,11 @@ class RespuestaEventoController extends Controller
             'accion' => 'nullable|string|in:guardar,finalizar',
         ], [
             'proceso.regex' => 'El campo Proceso no permite caracteres especiales. Solo se admiten letras, números, espacios y signos de puntuación básicos (. , : ; - ()).',
+            'proceso.max' => 'El campo Proceso no debe superar los 2000 caracteres.',
+            'medidas_tomadas.max' => 'Las medidas tomadas no deben superar los 2000 caracteres.',
+            'foto_proceso.image' => 'La evidencia fotográfica debe ser una imagen válida.',
+            'foto_proceso.mimes' => 'La evidencia fotográfica debe ser un archivo de tipo: jpg, jpeg, png o webp.',
+            'foto_proceso.max' => 'La evidencia fotográfica no debe superar los 5 MB.',
         ]);
 
         $procesoTexto = trim($validated['proceso'] ?? $validated['medidas_tomadas'] ?? '');

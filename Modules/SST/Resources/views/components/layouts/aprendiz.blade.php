@@ -353,20 +353,7 @@
 
         <!-- 3. Contenido inyectado desde cada vista -->
         <main class="flex-1 p-4 sm:p-6 lg:p-8">
-            <!-- Mensajes Flash y Errores -->
-            @if(session('success'))
-                <div class="mb-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 flex items-center justify-between shadow-xs">
-                    <div class="flex items-center gap-3">
-                        <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">
-                            <i class="fa-solid fa-check text-sm"></i>
-                        </span>
-                        <span class="text-xs sm:text-sm font-semibold">{{ session('success') }}</span>
-                    </div>
-                    <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 p-1 cursor-pointer">
-                        <i class="fa-solid fa-xmark text-sm"></i>
-                    </button>
-                </div>
-            @endif
+            <!-- Errores globales (los mensajes de éxito se muestran dentro de cada vista para evitar duplicados) -->
             @if(session('error') || $errors->any())
                 <div class="mb-4 p-4 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-800 flex items-center justify-between shadow-xs">
                     <div class="flex items-center gap-3">
@@ -843,6 +830,70 @@
                 });
             }
         }, true);
+
+        // =========================================================================
+        // VALIDACIÓN EN LÍNEA DE EVIDENCIAS FOTOGRÁFICAS (Solo imágenes JPG/PNG/WEBP)
+        // =========================================================================
+        window.sstFiltrarImagenesEvidencia = function(fileList, dropZoneId) {
+            const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            const allowedExts = ['jpg', 'jpeg', 'png', 'webp'];
+            const maxBytes = 10 * 1024 * 1024; // 10 MB
+
+            const validos = [];
+            const invalidosFormato = [];
+            const invalidosTamano = [];
+
+            Array.from(fileList || []).forEach(function(file) {
+                const ext = (file.name.split('.').pop() || '').toLowerCase();
+                const mime = (file.type || '').toLowerCase();
+                const formatoValido = allowedExts.includes(ext) && (mime === '' || allowedMimes.includes(mime));
+
+                if (!formatoValido) {
+                    invalidosFormato.push(file.name);
+                } else if (file.size > maxBytes) {
+                    invalidosTamano.push(file.name);
+                } else {
+                    validos.push(file);
+                }
+            });
+
+            const dropZone = dropZoneId ? document.getElementById(dropZoneId) : null;
+            if (dropZone && dropZone.parentElement) {
+                let errorBox = dropZone.parentElement.querySelector('[data-evidencia-error]');
+                const mensajes = [];
+
+                if (invalidosFormato.length > 0) {
+                    mensajes.push('Formato no permitido (' + invalidosFormato.join(', ') + '). Solo se permiten imágenes JPG, JPEG, PNG o WEBP.');
+                }
+                if (invalidosTamano.length > 0) {
+                    mensajes.push('Archivo demasiado grande (' + invalidosTamano.join(', ') + '). El tamaño máximo permitido es 10 MB.');
+                }
+
+                if (mensajes.length > 0) {
+                    if (!errorBox) {
+                        errorBox = document.createElement('div');
+                        errorBox.setAttribute('data-evidencia-error', 'true');
+                        errorBox.className = 'mt-2 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-start justify-between gap-2';
+                        dropZone.insertAdjacentElement('afterend', errorBox);
+                    }
+                    errorBox.innerHTML =
+                        '<div class="flex items-start gap-2">' +
+                            '<i class="fa-solid fa-circle-exclamation text-rose-500 mt-0.5 shrink-0"></i>' +
+                            '<span>' + mensajes.join(' ') + '</span>' +
+                        '</div>' +
+                        '<button type="button" onclick="this.parentElement.remove()" class="text-rose-400 hover:text-rose-600 cursor-pointer shrink-0"><i class="fa-solid fa-xmark"></i></button>';
+
+                    dropZone.classList.add('border-rose-400', 'bg-rose-50/30');
+                    setTimeout(function() {
+                        dropZone.classList.remove('border-rose-400', 'bg-rose-50/30');
+                    }, 2200);
+                } else if (errorBox) {
+                    errorBox.remove();
+                }
+            }
+
+            return validos;
+        };
     </script>
 
     @stack('scripts')

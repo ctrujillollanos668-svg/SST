@@ -35,7 +35,7 @@ class ContactoEmergenciaController extends Controller
     {
         $validated = $request->validate([
             'nombre' => ['required', 'string', 'max:100', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$/u'],
-            'telefono' => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
+            'telefono' => ['required', 'string', 'min:3', 'max:10', 'regex:/^[0-9]{3,10}$/'],
             'descripcion' => 'nullable|string|max:500',
             'estado' => 'nullable|in:activo,inactivo',
         ], [
@@ -43,8 +43,9 @@ class ContactoEmergenciaController extends Controller
             'nombre.regex' => 'El nombre solo debe contener texto (letras, espacios, puntos, comas y guiones; no se permiten números).',
             'nombre.max' => 'El nombre no debe superar los 100 caracteres.',
             'telefono.required' => 'El teléfono es obligatorio.',
-            'telefono.regex' => 'El teléfono solo debe contener números.',
-            'telefono.max' => 'El teléfono no debe superar los 20 dígitos.',
+            'telefono.min' => 'El teléfono debe tener mínimo 3 dígitos.',
+            'telefono.max' => 'El teléfono debe tener máximo 10 dígitos.',
+            'telefono.regex' => 'El teléfono solo debe contener entre 3 y 10 dígitos numéricos.',
             'descripcion.max' => 'La descripción no debe superar los 500 caracteres.',
             'estado.in' => 'El estado seleccionado no es válido.',
         ]);
@@ -66,7 +67,7 @@ class ContactoEmergenciaController extends Controller
 
         $validated = $request->validate([
             'nombre' => ['required', 'string', 'max:100', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s\.\-\,\/]+$/u'],
-            'telefono' => ['required', 'string', 'max:20', 'regex:/^[0-9]+$/'],
+            'telefono' => ['required', 'string', 'min:3', 'max:10', 'regex:/^[0-9]{3,10}$/'],
             'descripcion' => 'nullable|string|max:500',
             'estado' => 'nullable|in:activo,inactivo',
         ], [
@@ -74,8 +75,9 @@ class ContactoEmergenciaController extends Controller
             'nombre.regex' => 'El nombre solo debe contener texto (letras, espacios, puntos, comas y guiones; no se permiten números).',
             'nombre.max' => 'El nombre no debe superar los 100 caracteres.',
             'telefono.required' => 'El teléfono es obligatorio.',
-            'telefono.regex' => 'El teléfono solo debe contener números.',
-            'telefono.max' => 'El teléfono no debe superar los 20 dígitos.',
+            'telefono.min' => 'El teléfono debe tener mínimo 3 dígitos.',
+            'telefono.max' => 'El teléfono debe tener máximo 10 dígitos.',
+            'telefono.regex' => 'El teléfono solo debe contener entre 3 y 10 dígitos numéricos.',
             'descripcion.max' => 'La descripción no debe superar los 500 caracteres.',
             'estado.in' => 'El estado seleccionado no es válido.',
         ]);

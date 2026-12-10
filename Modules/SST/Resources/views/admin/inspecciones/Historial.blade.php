@@ -118,6 +118,7 @@
                         <option value="todos" {{ request('estado') == 'todos' || !request('estado') ? 'selected' : '' }}>Todos los estados</option>
                         <option value="pendiente" {{ request('estado') == 'pendiente' ? 'selected' : '' }}>Pendiente (Requiere Revisión)</option>
                         <option value="en_proceso" {{ request('estado') == 'en_proceso' ? 'selected' : '' }}>En Proceso (En Ejecución)</option>
+                        <option value="con_hallazgos" {{ request('estado') == 'con_hallazgos' ? 'selected' : '' }}>Con Hallazgos (Crítico / No Conforme)</option>
                         <option value="completada" {{ request('estado') == 'completada' ? 'selected' : '' }}>Completada (Cerrada)</option>
                     </select>
                 </div>
@@ -266,10 +267,17 @@
 
                             <!-- 9. Gestión -->
                             <td class="py-3.5 px-3 text-center whitespace-nowrap">
-                                <button onclick="openManageModal({{ json_encode($insp) }}, {{ json_encode($obs) }})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#064e3b] font-bold text-xs border border-emerald-200/90 shadow-xs transition cursor-pointer hover:scale-105">
-                                    <i class="fa-regular fa-comment-dots text-xs"></i>
-                                    <span>Gestionar</span>
-                                </button>
+                                @if($estadoActual === 'completada')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-500 font-semibold text-xs border border-slate-200 select-none">
+                                        <i class="fa-solid fa-check text-[11px] text-emerald-600"></i>
+                                        <span>Cerrada</span>
+                                    </span>
+                                @else
+                                    <button onclick="openManageModal({{ json_encode($insp) }}, {{ json_encode($obs) }})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#064e3b] font-bold text-xs border border-emerald-200/90 shadow-xs transition cursor-pointer hover:scale-105">
+                                        <i class="fa-regular fa-comment-dots text-xs"></i>
+                                        <span>Gestionar</span>
+                                    </button>
+                                @endif
                             </td>
                         </tr>
                     @empty

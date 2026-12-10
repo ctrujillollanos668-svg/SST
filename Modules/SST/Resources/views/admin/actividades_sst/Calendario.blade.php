@@ -1067,6 +1067,15 @@
 
         grid.innerHTML = dayEvents.map(evt => {
             const typeInfo = getActivityTypeBadge(evt.tipo_actividad, evt.name);
+            let isLockedByTime = false;
+            try {
+                const horaNorm = (evt.time || '00:00').slice(0, 5);
+                const startDt = new Date(`${evt.date}T${horaNorm}:00`);
+                if (!isNaN(startDt.getTime())) {
+                    const lockThreshold = new Date(startDt.getTime() - 2 * 60 * 60 * 1000);
+                    isLockedByTime = Date.now() >= lockThreshold.getTime();
+                }
+            } catch (e) {}
 
             let statusStyle = 'bg-emerald-100 text-[#064e3b] border-emerald-200';
             if (evt.estado === 'Completada' || evt.estado === 'Realizada') {
@@ -1134,11 +1143,11 @@
                     </div>
 
                     <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                        ${isReadOnly ? `
+                        ${(isReadOnly || isLockedByTime) ? `
                             <div class="w-full flex items-center justify-center py-1">
-                                <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1.5">
+                                <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1.5" title="No se puede editar ni eliminar cuando faltan 2 horas o menos para su inicio">
                                     <i class="fa-solid fa-lock text-[10px] text-slate-400"></i>
-                                    <span>Histórico (Solo lectura)</span>
+                                    <span>${isReadOnly ? 'Histórico (Solo lectura)' : 'Bloqueada (≤ 2 h para inicio)'}</span>
                                 </span>
                             </div>
                         ` : `
