@@ -174,58 +174,22 @@
     </div>
 
     <!-- Navigation Menu -->
-    <nav class="py-3 flex-grow overflow-y-auto space-y-1.5 px-2.5 text-xs font-semibold">
+    <nav id="adminSidebarNav" class="py-3 flex-grow overflow-y-auto space-y-1.5 px-2.5 text-xs font-semibold">
 
 
-        <!-- 2. TIPOS DE EVENTOS -->
+        <!-- 2. TIPOS DE EVENTOS (Enlace Directo) -->
         @php
             $isTiposEventos = request()->routeIs('SST.admin.tipos_eventos.*');
         @endphp
-        <div class="flex flex-col menu-wrapper relative {{ $isTiposEventos ? 'open' : '' }}" id="tiposEventosWrapper">
-            <div class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isTiposEventos ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition cursor-pointer group" id="btnToggleTiposEventos">
+        <div class="flex flex-col menu-wrapper relative">
+            <a href="{{ route('SST.admin.tipos_eventos.index') }}" class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isTiposEventos ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition cursor-pointer group" title="Tipos de Eventos">
                 <div class="flex items-center gap-3">
                     <span class="w-8 h-8 rounded-xl {{ $isTiposEventos ? 'bg-[#39A900] text-white shadow-md shadow-[#39A900]/30 border border-[#62E31D]/40' : 'bg-white/10 text-white group-hover:bg-[#39A900] group-hover:text-white border border-white/5' }} flex items-center justify-center transition shrink-0">
                         <i class="fa-solid fa-list-check text-xs"></i>
                     </span>
                     <span class="font-bold text-[13px] sidebar-text-full">Tipos de Eventos</span>
                 </div>
-                <span class="text-[10px] {{ $isTiposEventos ? 'text-[#62E31D]' : 'text-white/70 group-hover:text-white' }} arrow-icon" id="arrowTiposEventos">
-                    <i class="fa-solid fa-chevron-down"></i>
-                </span>
-            </div>
-            <!-- Acordeón Normal -->
-            <ul class="submenu-transition bg-[#071D2B]/95 rounded-xl mt-1 mx-1 p-1.5 border border-[#1A4B69] space-y-0.5">
-                @php $actEvAcc = request()->routeIs('SST.admin.tipos_eventos.accidentes*'); @endphp
-                <li><a href="{{ route('SST.admin.tipos_eventos.accidentes.index') }}" class="submenu-item flex items-center pl-7 pr-3 py-1.5 rounded-lg text-xs {{ $actEvAcc ? 'active-sub' : '' }}"><span class="sub-dot text-[6px] mr-2.5"><i class="fa-solid fa-circle"></i></span> Accidentes</a></li>
-                @php $actEvInc = request()->routeIs('SST.admin.tipos_eventos.incidentes*'); @endphp
-                <li><a href="{{ route('SST.admin.tipos_eventos.incidentes.index') }}" class="submenu-item flex items-center pl-7 pr-3 py-1.5 rounded-lg text-xs {{ $actEvInc ? 'active-sub' : '' }}"><span class="sub-dot text-[6px] mr-2.5"><i class="fa-solid fa-circle"></i></span> Incidentes</a></li>
-                @php $actEvRie = request()->routeIs('SST.admin.tipos_eventos.riesgos*'); @endphp
-                <li><a href="{{ route('SST.admin.tipos_eventos.riesgos.index') }}" class="submenu-item flex items-center pl-7 pr-3 py-1.5 rounded-lg text-xs {{ $actEvRie ? 'active-sub' : '' }}"><span class="sub-dot text-[6px] mr-2.5"><i class="fa-solid fa-circle"></i></span> Riesgos</a></li>
-                @php $actEvAct = request()->routeIs('SST.admin.tipos_eventos.actos_inseguros*'); @endphp
-                <li><a href="{{ route('SST.admin.tipos_eventos.actos_inseguros.index') }}" class="submenu-item flex items-center pl-7 pr-3 py-1.5 rounded-lg text-xs {{ $actEvAct ? 'active-sub' : '' }}"><span class="sub-dot text-[6px] mr-2.5"><i class="fa-solid fa-circle"></i></span> Actos Inseguros</a></li>
-                @php $actEvCond = request()->routeIs('SST.admin.tipos_eventos.condiciones_inseguras*'); @endphp
-                <li><a href="{{ route('SST.admin.tipos_eventos.condiciones_inseguras.index') }}" class="submenu-item flex items-center pl-7 pr-3 py-1.5 rounded-lg text-xs {{ $actEvCond ? 'active-sub' : '' }}"><span class="sub-dot text-[6px] mr-2.5"><i class="fa-solid fa-circle"></i></span> Condiciones Inseguras</a></li>
-                @php $actEvLes = request()->routeIs('SST.admin.tipos_eventos.lesiones*'); @endphp
-                <li><a href="{{ route('SST.admin.tipos_eventos.lesiones.index') }}" class="submenu-item flex items-center pl-7 pr-3 py-1.5 rounded-lg text-xs {{ $actEvLes ? 'active-sub' : '' }}"><span class="sub-dot text-[6px] mr-2.5"><i class="fa-solid fa-circle"></i></span> Lesiones</a></li>
-                @php $actEvEme = request()->routeIs('SST.admin.tipos_eventos.tipos_emergencias*'); @endphp
-                <li><a href="{{ route('SST.admin.tipos_eventos.tipos_emergencias.index') }}" class="submenu-item flex items-center pl-7 pr-3 py-1.5 rounded-lg text-xs {{ $actEvEme ? 'active-sub' : '' }}"><span class="sub-dot text-[6px] mr-2.5"><i class="fa-solid fa-circle"></i></span> Condiciones de Emergencias</a></li>
-            </ul>
-            <!-- Tarjeta Flotante (Flyout Mini) -->
-            <div class="sidebar-flyout">
-                <div class="px-3 py-2 border-b border-[#1A4B69] flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#62E31D]"></span>
-                    <span class="font-extrabold text-xs text-white">Tipos de Eventos</span>
-                </div>
-                <div class="py-1 space-y-0.5">
-                    <a href="{{ route('SST.admin.tipos_eventos.accidentes.index') }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $actEvAcc ? 'bg-white/15 text-white font-bold border border-white/20' : 'text-white hover:bg-white/10 hover:text-white' }}"><span>Accidentes</span> @if($actEvAcc)<span class="w-1.5 h-1.5 rounded-full bg-[#62E31D]"></span>@endif</a>
-                    <a href="{{ route('SST.admin.tipos_eventos.incidentes.index') }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $actEvInc ? 'bg-white/15 text-white font-bold border border-white/20' : 'text-white hover:bg-white/10 hover:text-white' }}"><span>Incidentes</span> @if($actEvInc)<span class="w-1.5 h-1.5 rounded-full bg-[#62E31D]"></span>@endif</a>
-                    <a href="{{ route('SST.admin.tipos_eventos.riesgos.index') }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $actEvRie ? 'bg-white/15 text-white font-bold border border-white/20' : 'text-white hover:bg-white/10 hover:text-white' }}"><span>Riesgos</span> @if($actEvRie)<span class="w-1.5 h-1.5 rounded-full bg-[#62E31D]"></span>@endif</a>
-                    <a href="{{ route('SST.admin.tipos_eventos.actos_inseguros.index') }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $actEvAct ? 'bg-white/15 text-white font-bold border border-white/20' : 'text-white hover:bg-white/10 hover:text-white' }}"><span>Actos Inseguros</span> @if($actEvAct)<span class="w-1.5 h-1.5 rounded-full bg-[#62E31D]"></span>@endif</a>
-                    <a href="{{ route('SST.admin.tipos_eventos.condiciones_inseguras.index') }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $actEvCond ? 'bg-white/15 text-white font-bold border border-white/20' : 'text-white hover:bg-white/10 hover:text-white' }}"><span>Condiciones Inseguras</span> @if($actEvCond)<span class="w-1.5 h-1.5 rounded-full bg-[#62E31D]"></span>@endif</a>
-                    <a href="{{ route('SST.admin.tipos_eventos.lesiones.index') }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $actEvLes ? 'bg-white/15 text-white font-bold border border-white/20' : 'text-white hover:bg-white/10 hover:text-white' }}"><span>Lesiones</span> @if($actEvLes)<span class="w-1.5 h-1.5 rounded-full bg-[#62E31D]"></span>@endif</a>
-                    <a href="{{ route('SST.admin.tipos_eventos.tipos_emergencias.index') }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $actEvEme ? 'bg-white/15 text-white font-bold border border-white/20' : 'text-white hover:bg-white/10 hover:text-white' }}"><span>Condiciones Emergencias</span> @if($actEvEme)<span class="w-1.5 h-1.5 rounded-full bg-[#62E31D]"></span>@endif</a>
-                </div>
-            </div>
+            </a>
         </div>
 
         <!-- 3. INFORMACIÓN BÁSICA -->
@@ -366,7 +330,95 @@
             </div>
         </div>
 
+        <!-- SEPARADOR: OPERACIÓN SST (FUNCIONES DE APRENDIZ EN PANEL ADMIN) -->
+        <div class="pt-3 pb-1 px-3 sidebar-text-full">
+            <div class="border-t border-[#1A4B69]/80 pt-3 flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#62E31D]"></span>
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Gestión Operativa</span>
+            </div>
+        </div>
+
+        <!-- 8. INSPECCIONES (OPERATIVO) -->
+        @php
+            $isOpInsp = request()->routeIs('SST.aprendiz.inspecciones.*');
+            $opInspReg = request()->routeIs('SST.aprendiz.inspecciones.registrar');
+            $opInspSeg = request()->routeIs('SST.aprendiz.inspecciones.seguimiento');
+        @endphp
+        <div class="flex flex-col menu-wrapper relative {{ $isOpInsp ? 'open' : '' }}" id="opInspeccionesWrapper">
+            <div class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isOpInsp ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition cursor-pointer group" id="btnToggleOpInspecciones">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-xl {{ $isOpInsp ? 'bg-[#39A900] text-white shadow-md shadow-[#39A900]/30 border border-[#62E31D]/40' : 'bg-white/10 text-white group-hover:bg-[#39A900] group-hover:text-white border border-white/5' }} flex items-center justify-center transition shrink-0">
+                        <i class="fa-solid fa-clipboard-check text-xs"></i>
+                    </span>
+                    <span class="font-bold text-[13px] sidebar-text-full">Registrar Inspección</span>
+                </div>
+                <span class="text-[10px] {{ $isOpInsp ? 'text-[#62E31D]' : 'text-white/70 group-hover:text-white' }} arrow-icon">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </span>
+            </div>
+            <ul class="submenu-transition bg-[#071D2B]/95 rounded-xl mt-1 mx-1 p-1.5 border border-[#1A4B69] space-y-0.5">
+                <li><a href="{{ route('SST.aprendiz.inspecciones.registrar') }}" class="submenu-item flex items-center pl-7 pr-3 py-1.5 rounded-lg text-xs {{ $opInspReg ? 'active-sub' : '' }}"><span class="sub-dot text-[6px] mr-2.5"><i class="fa-solid fa-circle"></i></span> Nueva Inspección</a></li>
+                <li><a href="{{ route('SST.aprendiz.inspecciones.seguimiento') }}" class="submenu-item flex items-center pl-7 pr-3 py-1.5 rounded-lg text-xs {{ $opInspSeg ? 'active-sub' : '' }}"><span class="sub-dot text-[6px] mr-2.5"><i class="fa-solid fa-circle"></i></span> Seguimiento</a></li>
+            </ul>
+            <div class="sidebar-flyout">
+                <div class="px-3 py-2 border-b border-[#1A4B69] flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#62E31D]"></span>
+                    <span class="font-extrabold text-xs text-white">Inspecciones</span>
+                </div>
+                <div class="py-1 space-y-0.5">
+                    <a href="{{ route('SST.aprendiz.inspecciones.registrar') }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $opInspReg ? 'bg-white/15 text-white font-bold border border-white/20' : 'text-white hover:bg-white/10' }}"><span>Nueva Inspección</span></a>
+                    <a href="{{ route('SST.aprendiz.inspecciones.seguimiento') }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $opInspSeg ? 'bg-white/15 text-white font-bold border border-white/20' : 'text-white hover:bg-white/10' }}"><span>Seguimiento</span></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 10. TOMAR ASISTENCIA (CALENDARIO OPERATIVO) -->
+        @php $isOpCal = request()->routeIs('SST.aprendiz.actividades_sst.*'); @endphp
+        <div class="flex flex-col menu-wrapper relative">
+            <a href="{{ route('SST.aprendiz.actividades_sst.index') }}" class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isOpCal ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition group">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-xl {{ $isOpCal ? 'bg-[#39A900] text-white shadow-md shadow-[#39A900]/30 border border-[#62E31D]/40' : 'bg-white/10 text-white group-hover:bg-[#39A900] group-hover:text-white border border-white/5' }} flex items-center justify-center transition shrink-0">
+                        <i class="fa-solid fa-calendar-check text-xs"></i>
+                    </span>
+                    <span class="font-bold text-[13px] sidebar-text-full">Tomar Asistencia</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- 11. CONTROL DE ASISTENCIAS (PLANILLAS) -->
+        @php $isOpAsist = request()->routeIs('SST.aprendiz.asistencia.*'); @endphp
+        <div class="flex flex-col menu-wrapper relative">
+            <a href="{{ route('SST.aprendiz.asistencia.index') }}" class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isOpAsist ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition group">
+                <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-xl {{ $isOpAsist ? 'bg-[#39A900] text-white shadow-md shadow-[#39A900]/30 border border-[#62E31D]/40' : 'bg-white/10 text-white group-hover:bg-[#39A900] group-hover:text-white border border-white/5' }} flex items-center justify-center transition shrink-0">
+                        <i class="fa-solid fa-clipboard-user text-xs"></i>
+                    </span>
+                    <span class="font-bold text-[13px] sidebar-text-full">Control de Asistencias</span>
+                </div>
+            </a>
+        </div>
+
     </nav>
+    <script>
+        (function() {
+            const nav = document.getElementById('adminSidebarNav');
+            if (!nav) return;
+            try {
+                const savedScroll = sessionStorage.getItem('sst_admin_sidebar_scroll');
+                if (savedScroll !== null) {
+                    nav.scrollTop = parseInt(savedScroll, 10) || 0;
+                } else {
+                    const activeItem = nav.querySelector('.active-sub, .menu-wrapper.open');
+                    if (activeItem) {
+                        activeItem.scrollIntoView({ block: 'nearest' });
+                    }
+                }
+                const saveScroll = () => sessionStorage.setItem('sst_admin_sidebar_scroll', String(nav.scrollTop));
+                nav.addEventListener('scroll', saveScroll, { passive: true });
+                nav.querySelectorAll('a').forEach(a => a.addEventListener('click', saveScroll));
+            } catch (e) {}
+        })();
+    </script>
 
     <!-- Footer Sidebar -->
     <div class="p-3.5 border-t border-[#1A4B69] bg-[#0A2333] text-center sidebar-text-full shrink-0">
@@ -400,10 +452,10 @@
             }
         };
 
-        toggleMenu('btnToggleTiposEventos', 'tiposEventosWrapper');
         toggleMenu('btnToggleInformacionBasica', 'informacionBasicaWrapper');
         toggleMenu('btnTogglePausas', 'pausasWrapper');
         toggleMenu('btnToggleUsuarios', 'usuariosWrapper');
+        toggleMenu('btnToggleOpInspecciones', 'opInspeccionesWrapper');
 
         // Mover instantáneamente el efecto activo al hacer clic en cualquier submódulo
         document.querySelectorAll('.submenu-item').forEach(function(item) {

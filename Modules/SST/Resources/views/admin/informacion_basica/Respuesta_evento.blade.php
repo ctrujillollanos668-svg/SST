@@ -156,10 +156,11 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 text-[#62E31D] text-xs font-extrabold border border-white/20">
-                <span class="w-2 h-2 rounded-full bg-[#62E31D] animate-pulse"></span>
-                <span>{{ $totalGeneral }} Reportes en Total</span>
-            </span>
+            <button type="button" id="btnAdminRegistrarEvento" onclick="openAdminRegisterEventModal()"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#39A900] hover:bg-[#2f8b00] active:scale-[0.98] text-white text-xs font-extrabold border border-[#62E31D]/40 shadow-md shadow-[#39A900]/25 transition cursor-pointer">
+                <i class="fa-solid fa-plus text-xs"></i>
+                <span id="btnAdminRegistrarEventoText">Registrar Accidente</span>
+            </button>
         </div>
     </div>
 
@@ -411,6 +412,12 @@
                                         <p class="line-clamp-1 text-[11px] text-slate-600 leading-snug cursor-help" title="{{ $descStr }}">
                                             {{ $descStr }}
                                         </p>
+                                        @if(!empty($data['reportado_por_nombre']))
+                                            <span class="inline-flex items-center gap-1 mt-0.5 text-[10px] font-bold text-sky-700 max-w-full" title="Registrado por {{ $data['reportado_por_nombre'] }}">
+                                                <i class="fa-solid fa-user-pen text-[9px] shrink-0"></i>
+                                                <span class="truncate">{{ $data['reportado_por_nombre'] }}</span>
+                                            </span>
+                                        @endif
                                     </td>
 
                                     <!-- 9. Evidencias Fotográficas -->
@@ -714,9 +721,356 @@
     </div>
 </div>
 
+<!-- ========================================================================= -->
+<!-- MODAL: REGISTRAR NUEVO EVENTO DESDE PANEL ADMIN (7 CATEGORÍAS DINÁMICAS)  -->
+<!-- ========================================================================= -->
+<div id="modalAdminRegistrarEvento" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeAdminRegisterEventModal()">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] shadow-2xl border border-slate-100 animate-modal-pop flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-[#39A900] flex items-center justify-center text-base border border-emerald-200/80">
+                    <i id="adminRegModalIcon" class="fa-solid fa-burst"></i>
+                </div>
+                <div>
+                    <h3 id="adminRegModalTitle" class="text-base font-extrabold text-slate-900 leading-tight">Registrar Accidente</h3>
+                    <p id="adminRegModalSubtitle" class="text-xs text-slate-500 font-medium">Quedará registrado con tu nombre y visible para seguimiento.</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeAdminRegisterEventModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+        <form id="formAdminRegistrarEvento" method="POST" action="{{ route('SST.aprendiz.tipos_eventos.accidentes.store') }}" enctype="multipart/form-data" class="p-6 overflow-y-auto space-y-4">
+            @csrf
+            <input type="hidden" name="redirect_to" value="admin_respuesta_eventos">
+            <input type="hidden" name="tab_slug" id="adminRegTabSlug" value="accidentes">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="block text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
+                        FECHA Y HORA <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="datetime-local" id="adminRegFechaHora" name="fecha_hora" required
+                           class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900]">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
+                        LUGAR DE FORMACIÓN <span class="text-rose-500">*</span>
+                    </label>
+                    <select name="lugar_formacion" id="adminRegLugar" required
+                            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900]">
+                        <option value="">Seleccione un lugar...</option>
+                        @foreach($lugares ?? [] as $lugar)
+                            @php $nombreLugar = $lugar->nombre ?? $lugar->name ?? ''; @endphp
+                            @if($nombreLugar !== '')
+                                <option value="{{ $nombreLugar }}">{{ $nombreLugar }}</option>
+                            @endif
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div id="adminRegLugarEspWrapper" class="hidden space-y-1">
+                <label class="block text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
+                    LUGAR ESPECÍFICO
+                </label>
+                <input type="text" id="adminRegLugarEsp" name="lugar_especifico" maxlength="255" placeholder="Ej: Pasillo principal, zona de máquinas..."
+                       class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900]">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label id="adminRegTipoLabel" class="block text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
+                        TIPO DE ACCIDENTE <span class="text-rose-500">*</span>
+                    </label>
+                    <select id="adminRegTipoSelect" name="tipo_accidente" required
+                            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900]">
+                        <option value="">Seleccione un tipo...</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1">
+                    <label id="adminRegGravLabel" class="block text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
+                        GRAVEDAD <span class="text-rose-500">*</span>
+                    </label>
+                    <select id="adminRegGravSelect" name="gravedad" required
+                            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900]">
+                        <option value="Leve">Leve</option>
+                        <option value="Moderado">Moderado</option>
+                        <option value="Grave">Grave</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="block text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
+                        PERSONA AFECTADA <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" name="persona_afectada" required maxlength="100" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios"
+                           oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Nombre de la persona afectada..."
+                           class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900]">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
+                        PERSONAS INVOLUCRADAS
+                    </label>
+                    <input type="text" name="personas_involucradas" maxlength="255" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s,]+$" title="Solo letras, espacios y comas"
+                           oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s,]/g, '')" placeholder="Otras personas involucradas..."
+                           class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900]">
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="block text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
+                    INSTRUCTOR RESPONSABLE
+                </label>
+                <input type="text" name="instructor_responsable" maxlength="100" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios"
+                       oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Nombre del instructor a cargo..."
+                       class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900]">
+            </div>
+
+            <div class="space-y-1">
+                <label class="block text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
+                    DESCRIPCIÓN DETALLADA <span class="text-rose-500">*</span>
+                </label>
+                <textarea name="descripcion" rows="3" required maxlength="1000" placeholder="Describe cómo ocurrió el evento..."
+                          class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#39A900]/20 focus:border-[#39A900] resize-none"></textarea>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="block text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
+                        EVIDENCIAS FOTOGRÁFICAS <span class="text-slate-400 font-semibold">(Hasta 3 fotos)</span>
+                    </label>
+                    <span id="adminRegConteoFotos" class="text-[10px] font-bold text-slate-400">0 / 3 seleccionadas</span>
+                </div>
+                <div id="dropZoneAdminReg" class="relative border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-[#39A900] hover:bg-emerald-50/20 transition-all bg-slate-50/50 cursor-pointer group" onclick="document.getElementById('inputAdminRegEvidencias').click()">
+                    <input type="file" id="inputAdminRegEvidencias" name="evidencias[]" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" onchange="handleAdminRegFiles(this.files)">
+                    <p id="adminRegLabelFotos" class="text-xs font-bold text-slate-700 group-hover:text-[#39A900]">Selecciona hasta 3 fotos JPG, PNG o WEBP</p>
+                </div>
+                <div id="previewAdminRegGrid" class="hidden grid grid-cols-3 gap-2.5 pt-1"></div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeAdminRegisterEventModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#39A900] hover:bg-[#2f8b00] text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                    <span id="adminRegSubmitText">Registrar Accidente</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
+    var currentAdminEventTab = 'accidentes';
+    var adminCatalogosPorCategoria = @json($catalogosPorCategoria ?? []);
+    var adminEventFormConfigs = {
+        accidentes: {
+            btnText: 'Registrar Accidente',
+            title: 'Registrar Accidente',
+            icon: 'fa-burst',
+            action: "{{ route('SST.aprendiz.tipos_eventos.accidentes.store') }}",
+            categoria: 'accidente',
+            tipoField: 'tipo_accidente',
+            tipoLabel: 'TIPO DE ACCIDENTE',
+            isPriority: false,
+            hasLugarEsp: false
+        },
+        incidentes: {
+            btnText: 'Registrar Incidente',
+            title: 'Registrar Incidente',
+            icon: 'fa-triangle-exclamation',
+            action: "{{ route('SST.aprendiz.tipos_eventos.incidentes.store') }}",
+            categoria: 'incidente',
+            tipoField: 'tipo_incidente',
+            tipoLabel: 'TIPO DE INCIDENTE',
+            isPriority: false,
+            hasLugarEsp: false
+        },
+        riesgos: {
+            btnText: 'Registrar Riesgo',
+            title: 'Registrar Riesgo',
+            icon: 'fa-bolt',
+            action: "{{ route('SST.aprendiz.tipos_eventos.riesgos.store') }}",
+            categoria: 'riesgo',
+            tipoField: 'tipo_riesgo',
+            tipoLabel: 'TIPO DE RIESGO',
+            isPriority: false,
+            hasLugarEsp: false
+        },
+        actos_inseguros: {
+            btnText: 'Registrar Acto Inseguro',
+            title: 'Registrar Acto Inseguro',
+            icon: 'fa-user-xmark',
+            action: "{{ route('SST.aprendiz.tipos_eventos.actos_inseguros.store') }}",
+            categoria: 'acto_inseguro',
+            tipoField: 'tipo_acto',
+            tipoLabel: 'TIPO DE ACTO INSEGURO',
+            isPriority: false,
+            hasLugarEsp: true
+        },
+        condiciones_inseguras: {
+            btnText: 'Registrar Condición Insegura',
+            title: 'Registrar Condición Insegura',
+            icon: 'fa-person-falling-burst',
+            action: "{{ route('SST.aprendiz.tipos_eventos.condiciones_inseguras.store') }}",
+            categoria: 'condicion_insegura',
+            tipoField: 'tipo_condicion',
+            tipoLabel: 'TIPO DE CONDICIÓN INSEGURA',
+            isPriority: false,
+            hasLugarEsp: true
+        },
+        lesiones: {
+            btnText: 'Registrar Lesión',
+            title: 'Registrar Lesión',
+            icon: 'fa-heart-pulse',
+            action: "{{ route('SST.aprendiz.tipos_eventos.lesiones.store') }}",
+            categoria: 'lesion',
+            tipoField: 'tipo_lesion',
+            tipoLabel: 'TIPO DE LESIÓN',
+            isPriority: false,
+            hasLugarEsp: false
+        },
+        emergencias: {
+            btnText: 'Registrar Emergencia',
+            title: 'Registrar Condición de Emergencia',
+            icon: 'fa-fire-extinguisher',
+            action: "{{ route('SST.aprendiz.tipos_eventos.tipos_emergencias.store') }}",
+            categoria: 'tipo_emergencia',
+            tipoField: 'tipo_emergencia',
+            tipoLabel: 'TIPO DE EMERGENCIA',
+            isPriority: true,
+            hasLugarEsp: false
+        }
+    };
+
+    var adminRegFiles = [];
+
+    function handleAdminRegFiles(fileList) {
+        if (!fileList) return;
+        const validFiles = typeof window.sstFiltrarImagenesEvidencia === 'function'
+            ? window.sstFiltrarImagenesEvidencia(fileList, 'dropZoneAdminReg')
+            : Array.from(fileList);
+        for (const f of validFiles) {
+            if (adminRegFiles.length < 3 && !adminRegFiles.some(e => e.name === f.name && e.size === f.size)) {
+                adminRegFiles.push(f);
+            }
+        }
+        syncAdminRegFiles();
+    }
+
+    function removeAdminRegFile(idx) {
+        adminRegFiles.splice(idx, 1);
+        syncAdminRegFiles();
+    }
+
+    function syncAdminRegFiles() {
+        const dt = new DataTransfer();
+        adminRegFiles.forEach(f => dt.items.add(f));
+        const input = document.getElementById('inputAdminRegEvidencias');
+        if (input) input.files = dt.files;
+
+        const grid = document.getElementById('previewAdminRegGrid');
+        const label = document.getElementById('adminRegLabelFotos');
+        const conteo = document.getElementById('adminRegConteoFotos');
+        if (!grid) return;
+
+        grid.innerHTML = '';
+        conteo.textContent = adminRegFiles.length + ' / 3 seleccionadas';
+        if (adminRegFiles.length === 0) {
+            grid.classList.add('hidden');
+            label.textContent = 'Selecciona hasta 3 fotos JPG, PNG o WEBP';
+            return;
+        }
+        label.textContent = adminRegFiles.length + ' foto(s) lista(s) para enviar';
+        grid.classList.remove('hidden');
+        adminRegFiles.forEach((file, idx) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const div = document.createElement('div');
+                div.className = 'relative rounded-2xl overflow-hidden border-2 border-[#39A900] aspect-square bg-slate-900';
+                div.innerHTML = '<img src="' + e.target.result + '" class="w-full h-full object-cover">' +
+                    '<button type="button" class="btn-del absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-[11px] cursor-pointer"><i class="fa-solid fa-xmark"></i></button>';
+                div.querySelector('.btn-del').onclick = (ev) => { ev.stopPropagation(); removeAdminRegFile(idx); };
+                grid.appendChild(div);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function openAdminRegisterEventModal() {
+        const cfg = adminEventFormConfigs[currentAdminEventTab] || adminEventFormConfigs.accidentes;
+        const form = document.getElementById('formAdminRegistrarEvento');
+        form.reset();
+        adminRegFiles = [];
+        syncAdminRegFiles();
+
+        const oldErr = document.querySelector('#dropZoneAdminReg + [data-evidencia-error]');
+        if (oldErr) oldErr.remove();
+
+        form.action = cfg.action;
+        document.getElementById('adminRegTabSlug').value = currentAdminEventTab;
+        document.getElementById('adminRegModalTitle').textContent = cfg.title;
+        document.getElementById('adminRegSubmitText').textContent = cfg.btnText;
+        document.getElementById('adminRegModalIcon').className = 'fa-solid ' + cfg.icon;
+
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById('adminRegFechaHora').value = now.toISOString().slice(0, 16);
+
+        const tipoSelect = document.getElementById('adminRegTipoSelect');
+        tipoSelect.name = cfg.tipoField;
+        document.getElementById('adminRegTipoLabel').innerHTML = cfg.tipoLabel + ' <span class="text-rose-500">*</span>';
+
+        tipoSelect.innerHTML = '<option value="">Seleccione un tipo...</option>';
+        (adminCatalogosPorCategoria[cfg.categoria] || []).forEach(nombre => {
+            const opt = document.createElement('option');
+            opt.value = nombre;
+            opt.textContent = nombre;
+            tipoSelect.appendChild(opt);
+        });
+
+        const lugarEspWrap = document.getElementById('adminRegLugarEspWrapper');
+        if (cfg.hasLugarEsp) {
+            lugarEspWrap.classList.remove('hidden');
+        } else {
+            lugarEspWrap.classList.add('hidden');
+        }
+
+        const gravLabel = document.getElementById('adminRegGravLabel');
+        const gravSelect = document.getElementById('adminRegGravSelect');
+        if (cfg.isPriority) {
+            gravLabel.innerHTML = 'PRIORIDAD <span class="text-rose-500">*</span>';
+            gravSelect.name = 'prioridad';
+            gravSelect.innerHTML = '<option value="Baja">Baja</option><option value="Media" selected>Media</option><option value="Alta">Alta</option><option value="Urgente">Urgente</option>';
+        } else {
+            gravLabel.innerHTML = 'GRAVEDAD <span class="text-rose-500">*</span>';
+            gravSelect.name = 'gravedad';
+            gravSelect.innerHTML = '<option value="Leve">Leve</option><option value="Moderado">Moderado</option><option value="Grave">Grave</option>';
+        }
+
+        document.getElementById('modalAdminRegistrarEvento').classList.remove('hidden');
+    }
+
+    function closeAdminRegisterEventModal() {
+        document.getElementById('modalAdminRegistrarEvento').classList.add('hidden');
+    }
+
     // Cambio entre pestañas de las 7 categorías
     function switchEventTab(targetSlug) {
+        currentAdminEventTab = targetSlug;
+        const cfg = adminEventFormConfigs[targetSlug];
+        const btnTextEl = document.getElementById('btnAdminRegistrarEventoText');
+        if (cfg && btnTextEl) {
+            btnTextEl.textContent = cfg.btnText;
+        }
         try { sessionStorage.setItem('sst_active_event_tab', targetSlug); } catch(e) {}
         document.querySelectorAll('.event-tab-btn').forEach(btn => {
             const isActive = btn.dataset.tab === targetSlug;

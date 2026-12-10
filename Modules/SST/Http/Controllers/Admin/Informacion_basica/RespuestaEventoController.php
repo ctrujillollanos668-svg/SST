@@ -4,7 +4,9 @@ namespace Modules\SST\Http\Controllers\Admin\Informacion_basica;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\SST\Entities\LugarFormacion;
 use Modules\SST\Entities\RespuestaEvento;
+use Modules\SST\Entities\TipoEvento;
 use Modules\SST\Services\ReporteEventoService;
 use Modules\SST\Services\SSTNotificationMailService;
 
@@ -68,6 +70,16 @@ class RespuestaEventoController extends Controller
             return stripos($r->nombre, 'emergencia') !== false || stripos($suceso, 'emergencia') !== false;
         });
 
+        $lugares = LugarFormacion::where('estado', 'activo')
+            ->orderBy('nombre', 'asc')
+            ->get();
+        $catalogosPorCategoria = TipoEvento::where('estado', 'activo')
+            ->orderBy('nombre', 'asc')
+            ->get()
+            ->groupBy(fn ($item) => strtolower((string) ($item->tipo_categoria ?? '')))
+            ->map(fn ($items) => $items->pluck('nombre')->values()->all())
+            ->all();
+
         return view('sst::admin.informacion_basica.Respuesta_evento', compact(
             'respuestas',
             'accidentes',
@@ -76,7 +88,9 @@ class RespuestaEventoController extends Controller
             'actosInseguros',
             'condicionesInseguras',
             'lesiones',
-            'emergencias'
+            'emergencias',
+            'lugares',
+            'catalogosPorCategoria'
         ));
     }
 

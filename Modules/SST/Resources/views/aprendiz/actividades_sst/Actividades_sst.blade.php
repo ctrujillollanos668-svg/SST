@@ -1,4 +1,9 @@
-@extends('sst::components.layouts.aprendiz')
+@php
+    $sstLayout = (auth()->check() && (auth()->user()->hasSuperAdmin() || (auth()->user()->roles && auth()->user()->roles->contains('slug', 'sst.admin'))))
+        ? 'sst::components.layouts.admin'
+        : 'sst::components.layouts.aprendiz';
+@endphp
+@extends($sstLayout)
 
 @section('title', 'Cronograma SST • Calendario de Actividades')
 
@@ -48,23 +53,6 @@
             <p class="text-xs sm:text-sm font-bold">{{ session('success') }}</p>
         </div>
         <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 text-xs font-bold cursor-pointer">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-    </div>
-    @endif
-
-    @if($errors->any() || session('error'))
-    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-center justify-between shadow-2xs animate-in fade-in duration-200">
-        <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </span>
-            <div class="space-y-0.5 text-xs sm:text-sm font-bold">
-                @if(session('error')) <p>{{ session('error') }}</p> @endif
-                @foreach($errors->all() as $err) <p>{{ $err }}</p> @endforeach
-            </div>
-        </div>
-        <button type="button" onclick="this.parentElement.remove()" class="text-amber-500 hover:text-amber-800 text-xs font-bold cursor-pointer">
             <i class="fa-solid fa-xmark"></i>
         </button>
     </div>

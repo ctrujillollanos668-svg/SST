@@ -42,6 +42,10 @@ class ReporteEventoService
                 return true;
             }
 
+            if (($data['reportado_por_rol'] ?? null) === 'Administrador SST') {
+                return true;
+            }
+
             if (! empty($data['reportado_por_email'])) {
                 foreach ($userEmails as $email) {
                     if (strcasecmp((string) $data['reportado_por_email'], (string) $email) === 0) {
@@ -121,7 +125,7 @@ class ReporteEventoService
     {
         $existingData = is_array($existingData) ? $existingData : [];
 
-        foreach (['reportado_por_id', 'reportado_por_email', 'reportado_por_nombre', 'seguimientos', 'respuesta_admin', 'estado_caso'] as $key) {
+        foreach (['reportado_por_id', 'reportado_por_email', 'reportado_por_nombre', 'reportado_por_rol', 'seguimientos', 'respuesta_admin', 'estado_caso'] as $key) {
             if (array_key_exists($key, $existingData)) {
                 $newReportData[$key] = $existingData[$key];
             }

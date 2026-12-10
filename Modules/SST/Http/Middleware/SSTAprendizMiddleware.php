@@ -30,7 +30,6 @@ class SSTAprendizMiddleware
         // 2. Verificar si tiene rol de Aprendiz, Administrador SST o es SuperAdmin
         if ($user->roles && (
             $user->roles->contains('slug', 'sst.aprendiz') ||
-            $user->roles->contains('slug', 'sst.funcionario') ||
             $user->roles->contains('slug', 'sst.admin') ||
             $user->hasSuperAdmin()
         )) {

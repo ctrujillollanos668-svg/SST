@@ -32,7 +32,7 @@ class SSTController extends Controller
             return redirect()->route('SST.admin.dashboard');
         }
 
-        if ($user->roles && ($user->roles->contains('slug', 'sst.aprendiz') || $user->roles->contains('slug', 'sst.funcionario'))) {
+        if ($user->roles && $user->roles->contains('slug', 'sst.aprendiz')) {
             return redirect()->route('SST.aprendiz.dashboard');
         }
 

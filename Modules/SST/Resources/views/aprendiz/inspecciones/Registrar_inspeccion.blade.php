@@ -1,4 +1,9 @@
-@extends('sst::components.layouts.aprendiz')
+@php
+    $sstLayout = (auth()->check() && (auth()->user()->hasSuperAdmin() || (auth()->user()->roles && auth()->user()->roles->contains('slug', 'sst.admin'))))
+        ? 'sst::components.layouts.admin'
+        : 'sst::components.layouts.aprendiz';
+@endphp
+@extends($sstLayout)
 
 @section('title', 'Registro de Inspección • SST')
 
@@ -236,6 +241,18 @@
                                         <span class="text-slate-400 font-semibold">Responsable:</span>
                                         <strong class="font-bold text-slate-700">{{ $responsable }}</strong>
                                     </span>
+                                    @php
+                                        $autorInsp = $item->user
+                                            ? (trim(($item->user->person->first_name ?? '').' '.($item->user->person->first_last_name ?? '')) ?: ($item->user->nickname ?? $item->user->name ?? null))
+                                            : null;
+                                    @endphp
+                                    @if(!empty($autorInsp))
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-800 shadow-2xs" title="Usuario que registró la inspección">
+                                        <i class="fa-solid fa-user-pen text-sky-600 text-[10px]"></i>
+                                        <span class="font-semibold">Registrado por:</span>
+                                        <strong class="font-bold">{{ $autorInsp }}</strong>
+                                    </span>
+                                    @endif
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-slate-200/80 shadow-2xs" title="Líder de Unidad">
                                         <i class="fa-solid fa-building-user text-[#39A900] text-[10px]"></i>
                                         <span class="text-slate-400 font-semibold">Líder de Unidad:</span>
@@ -391,8 +408,9 @@
                 </div>
 
                 <!-- 4. Actos / Condiciones -->
-                <div class="space-y-1">
+                <div class="space-y-1 relative">
                     <label class="block text-[11px] font-bold text-slate-700">Tipo de Hallazgo *</label>
+                    <input type="checkbox" id="validacionTipoHallazgo" checked required tabindex="-1" aria-hidden="true" oninvalid="this.setCustomValidity('Selecciona al menos un tipo de hallazgo.')" oninput="this.setCustomValidity('')" class="absolute left-1/2 top-5 w-px h-px opacity-0 pointer-events-none">
                     <div class="grid grid-cols-2 gap-2">
                         <div id="cardActos" onclick="toggleReporte('Actos')" class="p-2 rounded-xl border border-slate-200 bg-white hover:border-emerald-300 transition-all cursor-pointer select-none flex items-center justify-between">
                             <span class="text-[11px] font-bold text-slate-800">Actos Inseguros</span>
@@ -561,8 +579,9 @@
                 </div>
 
                 <!-- 4. Actos / Condiciones -->
-                <div class="space-y-1">
+                <div class="space-y-1 relative">
                     <label class="block text-[11px] font-bold text-slate-700">Tipo de Hallazgo *</label>
+                    <input type="checkbox" id="editValidacionTipoHallazgo" required tabindex="-1" aria-hidden="true" oninvalid="this.setCustomValidity('Selecciona al menos un tipo de hallazgo.')" oninput="this.setCustomValidity('')" class="absolute left-1/2 top-5 w-px h-px opacity-0 pointer-events-none">
                     <div class="grid grid-cols-2 gap-2">
                         <div id="editCardActos" onclick="toggleEditReporte('Actos')" class="p-2 rounded-xl border border-slate-200 bg-white hover:border-emerald-300 transition-all cursor-pointer select-none flex items-center justify-between">
                             <span class="text-[11px] font-bold text-slate-800">Actos Inseguros</span>
@@ -818,14 +837,14 @@
 </div>
 
 <script>
-    let imagenesCargadas = [];
-    let editImagenesCargadas = [];
-    let currentCardElementForEdit = null;
-    const urlActualizarBase = "{{ url('Sst/aprendiz/inspecciones/actualizar') }}";
+    var imagenesCargadas = [];
+    var editImagenesCargadas = [];
+    var currentCardElementForEdit = null;
+    var urlActualizarBase = "{{ url('Sst/aprendiz/inspecciones/actualizar') }}";
 
     // Visor de Imágenes en Modal Mediano (Lightbox interno)
-    let visorGaleria = [];
-    let visorIndiceActual = 0;
+    var visorGaleria = [];
+    var visorIndiceActual = 0;
 
     function abrirVisorImagen(src, galeria = [], idx = 0) {
         if (Array.isArray(galeria) && galeria.length > 0) {
@@ -1127,6 +1146,19 @@
             indicator.classList.add('border-slate-300');
             if (icon) icon.classList.add('opacity-0');
         }
+
+        sincronizarValidacionTipoHallazgo(prefix);
+    }
+
+    function sincronizarValidacionTipoHallazgo(prefix) {
+        const checkActos = document.getElementById(prefix ? `${prefix}CheckActos` : 'checkActos');
+        const checkCond = document.getElementById(prefix ? `${prefix}CheckCondiciones` : 'checkCondiciones');
+        const validator = document.getElementById(prefix ? `${prefix}ValidacionTipoHallazgo` : 'validacionTipoHallazgo');
+        if (!validator) return;
+
+        const algunoActivo = Boolean((checkActos && checkActos.checked) || (checkCond && checkCond.checked));
+        validator.checked = algunoActivo;
+        validator.setCustomValidity(algunoActivo ? '' : 'Selecciona al menos un tipo de hallazgo.');
     }
 
     // Toggle seguimiento en registro
@@ -1180,10 +1212,21 @@
         const checkCond = form.querySelector('[name="check_condiciones"]');
         const actosActivo = checkActos && checkActos.checked;
         const condActivo = checkCond && checkCond.checked;
+        const prefix = form.id === 'formEdicion' ? 'edit' : '';
+        const validator = document.getElementById(prefix ? `${prefix}ValidacionTipoHallazgo` : 'validacionTipoHallazgo');
 
         if (!actosActivo && !condActivo) {
-            alert('Por favor, selecciona al menos un Tipo de Hallazgo (Actos Inseguros o Condiciones Inseguras).');
+            if (validator) {
+                validator.checked = false;
+                validator.setCustomValidity('Selecciona al menos un tipo de hallazgo.');
+                validator.reportValidity();
+            }
             return false;
+        }
+
+        if (validator) {
+            validator.checked = true;
+            validator.setCustomValidity('');
         }
         return true;
     }
@@ -1288,8 +1331,8 @@
         renderizarPrevisualizacionesEdit();
     }
 
-    let paginaActualInspeccion = 1;
-    const itemsPorPaginaInspeccion = 10;
+    var paginaActualInspeccion = 1;
+    var itemsPorPaginaInspeccion = 10;
 
     function renderPaginacionInspecciones(matchingCards) {
         const total = matchingCards.length;

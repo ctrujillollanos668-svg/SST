@@ -25,7 +25,6 @@ class AprendizController extends Controller
 
         $hasAccess = $user->hasSuperAdmin() || ($user->roles && (
             $user->roles->contains('slug', 'sst.aprendiz') ||
-            $user->roles->contains('slug', 'sst.funcionario') ||
             $user->roles->contains('slug', 'sst.admin')
         ));
 

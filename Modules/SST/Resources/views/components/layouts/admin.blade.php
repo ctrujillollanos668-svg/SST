@@ -1156,6 +1156,70 @@
                 });
             }
         }, true);
+
+        // =========================================================================
+        // VALIDACIÓN EN LÍNEA DE EVIDENCIAS FOTOGRÁFICAS (Solo imágenes JPG/PNG/WEBP)
+        // =========================================================================
+        window.sstFiltrarImagenesEvidencia = function(fileList, dropZoneId) {
+            const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            const allowedExts = ['jpg', 'jpeg', 'png', 'webp'];
+            const maxBytes = 10 * 1024 * 1024; // 10 MB
+
+            const validos = [];
+            const invalidosFormato = [];
+            const invalidosTamano = [];
+
+            Array.from(fileList || []).forEach(function(file) {
+                const ext = (file.name.split('.').pop() || '').toLowerCase();
+                const mime = (file.type || '').toLowerCase();
+                const formatoValido = allowedExts.includes(ext) && (mime === '' || allowedMimes.includes(mime));
+
+                if (!formatoValido) {
+                    invalidosFormato.push(file.name);
+                } else if (file.size > maxBytes) {
+                    invalidosTamano.push(file.name);
+                } else {
+                    validos.push(file);
+                }
+            });
+
+            const dropZone = dropZoneId ? document.getElementById(dropZoneId) : null;
+            if (dropZone && dropZone.parentElement) {
+                let errorBox = dropZone.parentElement.querySelector('[data-evidencia-error]');
+                const mensajes = [];
+
+                if (invalidosFormato.length > 0) {
+                    mensajes.push('Formato no permitido (' + invalidosFormato.join(', ') + '). Solo se permiten imágenes JPG, JPEG, PNG o WEBP.');
+                }
+                if (invalidosTamano.length > 0) {
+                    mensajes.push('Archivo demasiado grande (' + invalidosTamano.join(', ') + '). El tamaño máximo permitido es 10 MB.');
+                }
+
+                if (mensajes.length > 0) {
+                    if (!errorBox) {
+                        errorBox = document.createElement('div');
+                        errorBox.setAttribute('data-evidencia-error', 'true');
+                        errorBox.className = 'mt-2 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-start justify-between gap-2';
+                        dropZone.insertAdjacentElement('afterend', errorBox);
+                    }
+                    errorBox.innerHTML =
+                        '<div class="flex items-start gap-2">' +
+                            '<i class="fa-solid fa-circle-exclamation text-rose-500 mt-0.5 shrink-0"></i>' +
+                            '<span>' + mensajes.join(' ') + '</span>' +
+                        '</div>' +
+                        '<button type="button" onclick="this.parentElement.remove()" class="text-rose-400 hover:text-rose-600 cursor-pointer shrink-0"><i class="fa-solid fa-xmark"></i></button>';
+
+                    dropZone.classList.add('border-rose-400', 'bg-rose-50/30');
+                    setTimeout(function() {
+                        dropZone.classList.remove('border-rose-400', 'bg-rose-50/30');
+                    }, 2200);
+                } else if (errorBox) {
+                    errorBox.remove();
+                }
+            }
+
+            return validos;
+        };
     </script>
 
     @stack('scripts')

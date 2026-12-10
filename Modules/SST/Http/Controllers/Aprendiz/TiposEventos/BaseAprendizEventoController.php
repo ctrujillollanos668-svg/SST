@@ -109,7 +109,6 @@ abstract class BaseAprendizEventoController extends Controller
 
         $hasAccess = $user->hasSuperAdmin() || ($user->roles && (
             $user->roles->contains('slug', 'sst.aprendiz') ||
-            $user->roles->contains('slug', 'sst.funcionario') ||
             $user->roles->contains('slug', 'sst.admin')
         ));
 
@@ -154,9 +153,16 @@ abstract class BaseAprendizEventoController extends Controller
         $reportData['evidencias'] = $evidenciasUrls;
 
         $user = Auth::user();
+        $nombreAutor = $user ? trim(($user->person->first_name ?? '').' '.($user->person->first_last_name ?? '')) : '';
+        if ($nombreAutor === '') {
+            $nombreAutor = $user ? ($user->full_name ?? $user->nickname ?? $user->name ?? 'Usuario SST') : 'Usuario SST';
+        }
+        $esAdminAutor = $user && ($user->hasSuperAdmin() || ($user->roles && $user->roles->contains('slug', 'sst.admin')));
+
         $reportData['reportado_por_id'] = $user?->id;
         $reportData['reportado_por_email'] = $user ? ($user->email ?? ($user->person->email ?? null)) : null;
-        $reportData['reportado_por_nombre'] = $user ? ($user->full_name ?? $user->name ?? 'Aprendiz') : 'Aprendiz';
+        $reportData['reportado_por_nombre'] = $nombreAutor;
+        $reportData['reportado_por_rol'] = $esAdminAutor ? 'Administrador SST' : 'Aprendiz SST';
 
         $tipo = $reportData[$this->tipoField()];
         $persona = $reportData['persona_afectada'];
@@ -181,6 +187,13 @@ abstract class BaseAprendizEventoController extends Controller
             'gravedad' => $reportData['gravedad'],
             'descripcion' => $reportData['descripcion'],
         ]);
+
+        if ($esAdminAutor && $request->input('redirect_to') === 'admin_respuesta_eventos') {
+            $tabSlug = $request->input('tab_slug');
+
+            return redirect()->route('SST.admin.informacion_basica.respuesta_eventos.index', $tabSlug ? ['tab' => $tabSlug] : [])
+                ->with('success', "¡Reporte de {$this->successLabel()} registrado con éxito! Se guardaron ".count($evidenciasUrls).' imagen(es) de evidencia.');
+        }
 
         return redirect()->route($this->indexRoute())
             ->with('success', "¡Reporte de {$this->successLabel()} registrado con éxito! Se guardaron ".count($evidenciasUrls).' imagen(es) de evidencia.');

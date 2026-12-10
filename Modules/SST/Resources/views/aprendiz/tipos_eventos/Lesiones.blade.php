@@ -1,4 +1,9 @@
-@extends('sst::components.layouts.aprendiz')
+@php
+    $sstLayout = (auth()->check() && (auth()->user()->hasSuperAdmin() || (auth()->user()->roles && auth()->user()->roles->contains('slug', 'sst.admin'))))
+        ? 'sst::components.layouts.admin'
+        : 'sst::components.layouts.aprendiz';
+@endphp
+@extends($sstLayout)
 
 @section('title', 'Lesiones de Trabajo • SST')
 
@@ -216,6 +221,12 @@
                                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 border border-slate-200/80">
                                                 <i class="fa-solid fa-chalkboard-user text-[#39A900]"></i>
                                                 <span>Instructor: {{ $data['instructor_responsable'] }}</span>
+                                            </span>
+                                        @endif
+                                        @if(!empty($data['reportado_por_nombre']))
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-sky-50 text-sky-800 border border-sky-200/80 font-bold">
+                                                <i class="fa-solid fa-user-pen text-sky-600"></i>
+                                                <span>Registrado por: {{ $data['reportado_por_nombre'] }}</span>
                                             </span>
                                         @endif
                                     </div>
@@ -647,32 +658,6 @@
 <!-- ========================================================================= -->
 <!-- MODAL 3: CONFIRMACIÓN PARA ELIMINAR LESIÓN                                -->
 <!-- ========================================================================= -->
-<div id="modalEliminarOverlay" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200" onclick="closeDeleteModal()">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-sm w-full p-6 text-center transform transition-transform duration-200 scale-95" onclick="event.stopPropagation()">
-        
-        <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-2xl mx-auto mb-4 border border-rose-100 shadow-2xs">
-            <i class="fa-solid fa-trash-can"></i>
-        </div>
-
-        <h3 class="font-extrabold text-base text-slate-900 tracking-tight">¿Eliminar reporte?</h3>
-        <p class="text-xs text-slate-500 mt-1 mb-4 leading-relaxed">
-            Estás a punto de eliminar el reporte de <span id="deleteModalTitulo" class="font-bold text-slate-800"></span>. Esta acción no se puede deshacer.
-        </p>
-
-        <form id="formDeleteLesion" action="" method="POST" class="flex items-center justify-center gap-2.5">
-            @csrf
-            @method('DELETE')
-            <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
-                Cancelar
-            </button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs font-bold shadow-xs transition cursor-pointer">
-                Sí, eliminar
-            </button>
-        </form>
-
-    </div>
-</div>
-
 <!-- ========================================================================= -->
 <!-- MODAL 4: DETALLE COMPLETO DE LA LESIÓN CON GALERÍA Y RESPUESTA SST         -->
 <!-- ========================================================================= -->
@@ -905,7 +890,6 @@
     function openRegisterModal() { toggleModal('modalRegistrarOverlay', true); }
     function closeRegisterModal() { toggleModal('modalRegistrarOverlay', false); }
     function closeEditModal() { toggleModal('modalEditarOverlay', false); }
-    function closeDeleteModal() { toggleModal('modalEliminarOverlay', false); }
     function closeDetailModal() { toggleModal('modalDetalleOverlay', false); }
 
     function getCardData(el) {
@@ -1129,17 +1113,6 @@
         } else {
             gridNew.classList.add('hidden');
         }
-    }
-
-    // =========================================================================
-    // ELIMINAR: Confirmación
-    // =========================================================================
-    function confirmDeleteLesion(btn) {
-        const data = getCardData(btn);
-        if (!data) return;
-        document.getElementById('formDeleteLesion').action = URL_BASE + '/' + data.id;
-        document.getElementById('deleteModalTitulo').textContent = '"' + (data.tipo_lesion || 'Lesión') + '"';
-        toggleModal('modalEliminarOverlay', true);
     }
 
     // =========================================================================
