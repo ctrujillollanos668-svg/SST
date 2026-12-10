@@ -16,6 +16,7 @@ use Modules\SST\Http\Controllers\Admin\TiposEventos\CondicionesInsegurasControll
 use Modules\SST\Http\Controllers\Admin\TiposEventos\IncidentesController;
 use Modules\SST\Http\Controllers\Admin\TiposEventos\LesionesController;
 use Modules\SST\Http\Controllers\Admin\TiposEventos\RiesgosController;
+use Modules\SST\Http\Controllers\Admin\TiposEventos\TiposEventosController;
 use Modules\SST\Http\Controllers\Admin\Usuarios\RegistrarUsuarioController;
 use Modules\SST\Http\Controllers\Aprendiz\ActividadesSST\ActividadesSSTController;
 use Modules\SST\Http\Controllers\Aprendiz\AprendizController;
@@ -50,6 +51,11 @@ Route::prefix('Sst')->name('SST.')->group(function () {
 
         // Rutas de Administración - Tipos de Eventos
         Route::prefix('admin/tipos-eventos')->name('admin.tipos_eventos.')->group(function () {
+            Route::get('/', [TiposEventosController::class, 'index'])->name('index');
+            Route::post('/', [TiposEventosController::class, 'store'])->name('store');
+            Route::put('/{id}', [TiposEventosController::class, 'update'])->whereNumber('id')->name('update');
+            Route::delete('/{id}', [TiposEventosController::class, 'destroy'])->whereNumber('id')->name('destroy');
+
             Route::resource('accidentes', AccidentesController::class)->names('accidentes')->only(['index', 'store', 'update', 'destroy']);
             Route::resource('incidentes', IncidentesController::class)->names('incidentes')->only(['index', 'store', 'update', 'destroy']);
             Route::resource('riesgos', RiesgosController::class)->names('riesgos')->only(['index', 'store', 'update', 'destroy']);
