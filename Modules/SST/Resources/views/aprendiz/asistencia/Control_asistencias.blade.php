@@ -202,6 +202,7 @@
                         'ficha_programa' => $item->ficha_programa,
                         'numero_asistentes' => $item->numero_asistentes,
                         'participantes' => $item->participantes,
+                        'lista_planilla' => $item->lista_planilla ?? [],
                         'observaciones' => $item->observaciones,
                         'estado' => $item->estado
                     ]));
@@ -311,7 +312,7 @@
 
 <!-- Modal Planilla Oficial de Asistencia SST -->
 <div id="modalPlanillaOverlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden opacity-0 transition-opacity duration-200" onclick="closePlanillaModal()">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-2xl w-full max-h-[92vh] flex flex-col transform transition-transform duration-200 scale-95 overflow-hidden" onclick="event.stopPropagation()">
+    <div id="modalPlanillaBox" class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-2xl w-full max-h-[92vh] flex flex-col transform transition-transform duration-200 scale-95 overflow-hidden" onclick="event.stopPropagation()">
         
         <!-- Header del Modal Planilla -->
         <div class="p-5 sm:p-6 pb-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
@@ -340,79 +341,90 @@
         </div>
 
         <!-- Contenido de la Planilla -->
-        <div class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1 printable-area" id="areaImpresionPlanilla">
+        <div class="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1 printable-area bg-white" id="areaImpresionPlanilla">
             
-            <!-- Encabezado Institucional para Planilla -->
-            <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+            <!-- 1. Encabezado Suave Tipo Planilla Moderna -->
+            <div class="rounded-2xl bg-[#fdf7f2] border border-[#f5e6d8] p-5 flex items-start justify-between gap-4">
                 <div>
-                    <h2 class="font-black text-slate-800 text-sm sm:text-base" id="modalPlanillaTitulo"></h2>
-                    <p class="text-xs text-slate-500 font-medium" id="modalPlanillaDescripcion"></p>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#e07a5f]">Planilla Oficial SG-SST • SENA Empresa</span>
+                    </div>
+                    <h2 class="font-black text-[#1e293b] text-lg sm:text-2xl tracking-tight leading-snug" id="modalPlanillaTitulo"></h2>
+                    <p class="text-xs text-slate-500 font-medium mt-1" id="modalPlanillaDescripcion"></p>
                 </div>
                 <div class="text-right shrink-0">
-                    <span class="text-[10px] font-bold text-slate-400 block uppercase">Fecha de Jornada</span>
-                    <strong class="text-xs text-slate-800 block" id="modalPlanillaFecha"></strong>
-                    <span class="text-[10px] text-slate-500 block" id="modalPlanillaHorario"></span>
+                    <span class="text-[10px] font-bold text-slate-400 tracking-widest block uppercase">Fecha</span>
+                    <strong class="text-xs sm:text-sm text-[#1e293b] font-extrabold block mt-0.5" id="modalPlanillaFecha"></strong>
+                    <span class="text-[11px] text-slate-500 font-medium block mt-0.5" id="modalPlanillaHorario"></span>
                 </div>
             </div>
 
-            <!-- Ficha Técnica de la Jornada (3 columnas compactas) -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs">
-                <div>
-                    <span class="text-[10px] font-bold text-slate-400 block uppercase">Ficha / Programa:</span>
-                    <strong class="text-slate-800 font-extrabold truncate block" id="modalPlanillaFicha"></strong>
+            <!-- 2. Tres Tarjetas Pastel (01, 02, 03) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-[#f1effa] border border-[#e2ddf7]">
+                    <span class="text-[10px] font-extrabold text-[#475569] tracking-wider block uppercase mb-1.5">01. Ficha / Programa</span>
+                    <strong class="text-[#1e293b] font-bold leading-snug block" id="modalPlanillaFicha"></strong>
                 </div>
-                <div>
-                    <span class="text-[10px] font-bold text-slate-400 block uppercase">Instructora a Cargo:</span>
-                    <span class="text-slate-700 font-bold block" id="modalPlanillaInstructor"></span>
+                <div class="p-3.5 rounded-xl bg-[#e8f5ee] border border-[#cdebd9]">
+                    <span class="text-[10px] font-extrabold text-[#475569] tracking-wider block uppercase mb-1.5">02. Instructora a Cargo</span>
+                    <span class="text-[#1e293b] font-bold leading-snug block" id="modalPlanillaInstructor"></span>
                 </div>
-                <div>
-                    <span class="text-[10px] font-bold text-slate-400 block uppercase">Encargada SST:</span>
-                    <span class="text-slate-700 font-bold block" id="modalPlanillaResponsable"></span>
+                <div class="p-3.5 rounded-xl bg-[#fef6ec] border border-[#f9e5cc]">
+                    <span class="text-[10px] font-extrabold text-[#475569] tracking-wider block uppercase mb-1.5">03. Encargada &amp; Total</span>
+                    <span class="text-[#1e293b] font-bold block truncate" id="modalPlanillaResponsable"></span>
+                    <strong class="text-[11px] text-[#059669] font-extrabold block mt-0.5" id="modalPlanillaTotalAsistentes"></strong>
                 </div>
             </div>
 
-            <!-- Resumen de Participación -->
-            <div class="flex items-center justify-between p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100">
-                <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-xs font-bold">
-                        <i class="fa-solid fa-users"></i>
-                    </span>
-                    <div>
-                        <span class="text-[10px] font-bold text-emerald-800 block uppercase">Total Asistentes Registrados</span>
-                        <strong class="text-xs sm:text-sm text-emerald-900" id="modalPlanillaTotalAsistentes"></strong>
-                    </div>
-                </div>
-                <span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">
-                    100% Verificado
-                </span>
-            </div>
-
-            <!-- Listado Detallado de Aprendices Asistentes -->
+            <!-- 3. Tabla Formal Estilo Checklist Limpio (OK | Aprendiz Presente | Estado / Firma) -->
             <div class="space-y-2">
-                <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center justify-between">
-                    <span>Listado de Aprendices Presentes</span>
-                    <span class="text-[10px] text-slate-400 normal-case font-medium" id="modalPlanillaSubtituloLista"></span>
-                </h4>
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider">Listado de Aprendices Presentes</span>
+                    <span class="text-[11px] text-slate-400 font-semibold" id="modalPlanillaSubtituloLista"></span>
+                </div>
 
-                <div id="modalPlanillaListaAprendices" class="max-h-60 overflow-y-auto space-y-1 rounded-2xl border border-slate-200 p-2 bg-slate-50/50">
-                    <!-- Se inyecta dinámicamente -->
+                <div id="modalPlanillaListaWrapper" class="max-h-64 overflow-y-auto rounded-xl border border-slate-200/80 bg-white">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-[#1e293b] text-white sticky top-0 z-10">
+                            <tr>
+                                <th class="py-2.5 px-3 text-[11px] font-extrabold uppercase tracking-wider w-16 text-center">OK</th>
+                                <th class="py-2.5 px-3 text-[11px] font-extrabold uppercase tracking-wider">Aprendiz Presente</th>
+                                <th class="py-2.5 px-3 text-[11px] font-extrabold uppercase tracking-wider w-36 text-right">Asistencia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalPlanillaListaAprendices" class="divide-y divide-slate-200/70">
+                            <!-- Se inyecta dinámicamente -->
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
             <!-- Observaciones Registradas -->
-            <div id="modalPlanillaObsContainer" class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1 hidden">
-                <span class="text-[10px] font-bold text-slate-400 uppercase block">Observaciones y Acuerdos:</span>
-                <p class="text-xs text-slate-600 italic leading-relaxed" id="modalPlanillaObservaciones"></p>
+            <div id="modalPlanillaObsContainer" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1 hidden">
+                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Observaciones y Acuerdos:</span>
+                <p class="text-xs text-slate-700 italic leading-relaxed" id="modalPlanillaObservaciones"></p>
             </div>
 
         </div>
 
         <!-- Footer del Modal Planilla -->
-        <div class="p-4 sm:p-5 border-t border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
+        <div id="modalPlanillaFooter" class="p-4 sm:p-5 border-t border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
             <span class="text-[11px] text-slate-400 font-medium">Sistema de Gestión de Seguridad y Salud en el Trabajo SENA</span>
             <button type="button" onclick="closePlanillaModal()" class="px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-2xs cursor-pointer">
                 Cerrar Planilla
             </button>
+        </div>
+
+        <!-- Pie de firma exclusivo para Impresión / PDF -->
+        <div class="hidden print:grid grid-cols-2 gap-10 pt-8 pb-2 px-6 mt-4 border-t border-slate-200 text-center text-[11px] text-slate-600">
+            <div class="pt-6">
+                <div class="border-t border-slate-400 w-56 mx-auto pt-1.5 font-bold text-slate-800">Instructor(a) / Responsable</div>
+                <p class="text-[10px] text-slate-500">SENA • SG-SST</p>
+            </div>
+            <div class="pt-6">
+                <div class="border-t border-slate-400 w-56 mx-auto pt-1.5 font-bold text-slate-800">Encargado(a) SG-SST</div>
+                <p class="text-[10px] text-slate-500">Control de Asistencia</p>
+            </div>
         </div>
 
     </div>
@@ -472,7 +484,9 @@
 
     function openPlanillaModal(payloadBase64) {
         try {
-            const data = JSON.parse(atob(payloadBase64));
+            const binary = atob(payloadBase64);
+            const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+            const data = JSON.parse(new TextDecoder('utf-8').decode(bytes));
             
             document.getElementById('modalPlanillaTitulo').textContent = data.titulo || 'Actividad SST';
             document.getElementById('modalPlanillaDescripcion').textContent = data.descripcion || 'Registro oficial de asistencia preventiva.';
@@ -499,37 +513,74 @@
             document.getElementById('modalPlanillaResponsable').textContent = data.responsable || 'Aprendiz SST';
 
             const numAsistentes = (data.numero_asistentes !== null && data.numero_asistentes !== undefined) ? parseInt(data.numero_asistentes, 10) : 0;
-            document.getElementById('modalPlanillaTotalAsistentes').textContent = `${numAsistentes} Aprendices Presentes`;
 
-            // Listado de Aprendices
+            // Listado de Aprendices (presentes + no asistentes si hay ficha SICA)
             const listaCont = document.getElementById('modalPlanillaListaAprendices');
-            const participantesRaw = (data.participantes || '').trim();
+            let listaPlanilla = Array.isArray(data.lista_planilla) ? data.lista_planilla : [];
 
-            if (participantesRaw) {
-                // Separar por salto de línea o por coma
-                const lineas = participantesRaw.split(/\r?\n|,/).map(l => l.trim()).filter(l => l.length > 0);
+            if (listaPlanilla.length === 0) {
+                const participantesRaw = (data.participantes || '').trim();
+                if (participantesRaw) {
+                    listaPlanilla = participantesRaw
+                        .split(/\r?\n|,/)
+                        .map(l => l.trim())
+                        .filter(l => l.length > 0)
+                        .map(nombre => ({ nombre, asistio: true }));
+                }
+            }
+
+            const totalPresentes = listaPlanilla.length > 0
+                ? listaPlanilla.filter(item => item.asistio).length
+                : numAsistentes;
+            const totalAusentes = listaPlanilla.filter(item => !item.asistio).length;
+
+            document.getElementById('modalPlanillaTotalAsistentes').textContent = totalAusentes > 0
+                ? `${totalPresentes} Presentes • ${totalAusentes} No asistieron`
+                : `${totalPresentes} Aprendices Presentes`;
+
+            if (listaPlanilla.length > 0) {
                 let html = '';
-                lineas.forEach((nombre, index) => {
+                listaPlanilla.forEach((item, index) => {
+                    const num = String(index + 1).padStart(2, '0');
+                    const asistio = !!item.asistio;
+                    const boxClass = asistio
+                        ? 'border-[#1e293b] text-[#1e293b] bg-white'
+                        : 'border-rose-500 text-rose-600 bg-rose-50';
+                    const iconChar = asistio ? '✓' : '✕';
+                    const nameClass = asistio ? 'text-[#1e293b]' : 'text-rose-700';
+                    const statusHtml = asistio
+                        ? '<span class="inline-block border-b border-slate-300/80 pb-1 text-[11px] font-extrabold text-emerald-700 min-w-[82px] text-center">Presente</span>'
+                        : '<span class="inline-block border-b border-rose-300/80 pb-1 text-[11px] font-extrabold text-rose-600 min-w-[82px] text-center">No asistió</span>';
+
                     html += `
-                        <div class="flex items-center justify-between p-2 rounded-xl bg-white border border-slate-200/70 text-xs">
-                            <div class="flex items-center gap-2 truncate">
-                                <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-[10px] shrink-0">${index + 1}</span>
-                                <span class="font-bold text-slate-800 truncate">${nombre}</span>
-                            </div>
-                            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200 shrink-0">
-                                <i class="fa-solid fa-check text-[9px]"></i> Presente
-                            </span>
-                        </div>
+                        <tr class="${asistio ? 'hover:bg-slate-50/70' : 'bg-rose-50/35 hover:bg-rose-50/60'}">
+                            <td class="py-2.5 px-3 text-center align-middle">
+                                <span class="inline-flex items-center justify-center w-4 h-4 border-2 ${boxClass} rounded-[3px] text-[10px] font-black">${iconChar}</span>
+                            </td>
+                            <td class="py-2.5 px-3 align-middle">
+                                <div class="flex items-baseline gap-2 border-b ${asistio ? 'border-slate-300/80' : 'border-rose-200'} pb-1">
+                                    <span class="text-[11px] font-extrabold ${asistio ? 'text-slate-400' : 'text-rose-400'} shrink-0">${num}.</span>
+                                    <span class="text-xs font-bold ${nameClass}">${item.nombre}</span>
+                                </div>
+                            </td>
+                            <td class="py-2.5 px-3 text-right align-middle">
+                                ${statusHtml}
+                            </td>
+                        </tr>
                     `;
                 });
                 listaCont.innerHTML = html;
-                document.getElementById('modalPlanillaSubtituloLista').textContent = `${lineas.length} aprendices en planilla`;
+                document.getElementById('modalPlanillaSubtituloLista').textContent = totalAusentes > 0
+                    ? `${totalPresentes} presentes / ${totalAusentes} ausentes (${listaPlanilla.length} en ficha)`
+                    : `${listaPlanilla.length} aprendices en planilla`;
             } else {
                 listaCont.innerHTML = `
-                    <div class="p-4 text-center text-xs text-slate-400">
-                        <i class="fa-solid fa-clipboard-user text-lg mb-1 block text-slate-300"></i>
-                        <span>No se ingresaron nombres individuales para esta asistencia (conteo registrado: ${numAsistentes}).</span>
-                    </div>
+                    <tr>
+                        <td colspan="3" class="p-6 text-center text-xs text-slate-400">
+                            <i class="fa-solid fa-clipboard-user text-lg mb-1 block text-slate-300"></i>
+                            <span>No se ingresaron nombres individuales para esta asistencia (conteo registrado: ${numAsistentes}).</span>
+                        </td>
+                    </tr>
                 `;
                 document.getElementById('modalPlanillaSubtituloLista').textContent = '';
             }
@@ -553,33 +604,73 @@
     }
 
     function imprimirPlanilla() {
-        window.print();
+        document.body.classList.add('sst-printing-planilla');
+        const cleanup = () => document.body.classList.remove('sst-printing-planilla');
+        window.addEventListener('afterprint', cleanup, { once: true });
+        setTimeout(() => window.print(), 80);
     }
 </script>
 @endpush
 
 <style>
 @media print {
-    body * {
-        visibility: hidden;
+    @page {
+        size: letter portrait;
+        margin: 12mm;
     }
-    #modalPlanillaOverlay, #modalPlanillaOverlay * {
-        visibility: visible;
+    body.sst-printing-planilla #mainContentWrapper > main > *:not(#modalPlanillaOverlay) {
+        display: none !important;
     }
-    #modalPlanillaOverlay {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: auto;
-        background: white !important;
+    body.sst-printing-planilla #modalPlanillaOverlay {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        opacity: 1 !important;
+        overflow: visible !important;
+        backdrop-filter: none !important;
+    }
+    body.sst-printing-planilla #modalPlanillaBox {
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: none !important;
+        height: auto !important;
+        display: block !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        transform: none !important;
+    }
+    body.sst-printing-planilla .printable-area {
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
         padding: 0 !important;
     }
-    .printable-area {
+    body.sst-printing-planilla #modalPlanillaListaWrapper {
         max-height: none !important;
+        height: auto !important;
         overflow: visible !important;
+        border: none !important;
     }
-    button {
+    body.sst-printing-planilla #modalPlanillaListaWrapper table {
+        width: 100% !important;
+    }
+    body.sst-printing-planilla #modalPlanillaListaWrapper thead {
+        display: table-header-group !important;
+        position: static !important;
+    }
+    body.sst-printing-planilla #modalPlanillaListaAprendices tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+    body.sst-printing-planilla #modalPlanillaFooter,
+    body.sst-printing-planilla #modalPlanillaOverlay button {
         display: none !important;
     }
 }

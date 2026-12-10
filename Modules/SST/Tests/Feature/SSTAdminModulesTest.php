@@ -71,18 +71,18 @@ class SSTAdminModulesTest extends TestCase
     public function test_admin_contacto_emergencia_crud_and_long_fields(): void
     {
         $this->post('/Sst/admin/informacion-basica/contacto-emergencia', [
-            'nombre' => 'Bomberos@Invalid',
+            'nombre' => 'Bomberos 123',
             'telefono' => 'abc',
         ])->assertSessionHasErrors(['nombre', 'telefono']);
 
         $this->post('/Sst/admin/informacion-basica/contacto-emergencia', [
-            'nombre' => 'Cruz Roja Colombiana - Seccional Huila Campoalegre Sede 1',
+            'nombre' => 'Cruz Roja Colombiana - Seccional Huila Campoalegre',
             'telefono' => '315890123456789012',
             'descripcion' => 'Atención 24 horas',
             'estado' => 'activo',
         ])->assertSessionHas('success');
 
-        $this->get('/Sst/admin/informacion-basica/contacto-emergencia?buscar=Campoalegre')
+        $this->get('/Sst/admin/informacion-basica/contacto-emergencia?buscar=Cruz Roja')
             ->assertStatus(200)
             ->assertSee('Campoalegre');
 

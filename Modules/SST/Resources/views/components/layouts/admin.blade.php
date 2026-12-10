@@ -202,6 +202,37 @@
             transform: scale(1) translateY(0);
             pointer-events: auto;
         }
+
+        /* Estilos globales de impresión para reportes limpios sin sidebar ni navbar */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            html, body {
+                background: #ffffff !important;
+                display: block !important;
+                overflow: visible !important;
+                height: auto !important;
+                min-height: 0 !important;
+            }
+            #sidebarMenu,
+            #sidebarBackdrop,
+            #mainContentWrapper > header,
+            .no-print {
+                display: none !important;
+            }
+            #mainContentWrapper {
+                margin-left: 0 !important;
+                width: 100% !important;
+                min-height: 0 !important;
+                display: block !important;
+            }
+            #mainContentWrapper > main {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex relative overflow-x-hidden">

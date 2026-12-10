@@ -11,6 +11,27 @@
     .animate-modal-pop {
         animation: modalPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+    @media print {
+        @page {
+            size: letter landscape;
+            margin: 10mm;
+        }
+        .sst-print-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 12px !important;
+        }
+        .sst-print-card {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+            box-shadow: none !important;
+            border: 1px solid #cbd5e1 !important;
+            padding: 12px !important;
+        }
+        .sst-print-canvas-wrap {
+            height: 195px !important;
+        }
+    }
 </style>
 
 <div class="space-y-6 max-w-7xl mx-auto">
@@ -30,8 +51,27 @@
         </div>
     @endif
 
+    <!-- Encabezado Formal Exclusivo para Impresión / PDF -->
+    <div class="hidden print:flex items-center justify-between border-b-2 border-[#39A900] pb-3 mb-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#39A900] text-white flex items-center justify-center font-black text-base">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">SENA • Centro de Formación Agroindustrial La Angostura</p>
+                <h1 class="text-lg font-black text-slate-900 leading-tight">Reporte Ejecutivo de Gestión SG-SST</h1>
+                <p class="text-[11px] text-slate-600">Consolidado de Actividades, Tipos de Eventos e Inspecciones de Seguridad</p>
+            </div>
+        </div>
+        <div class="text-right text-[10px] text-slate-600 space-y-0.5">
+            <p><span class="font-bold text-slate-800">Generado:</span> <span id="sstPrintDate">{{ now()->format('d/m/Y h:i A') }}</span></p>
+            <p><span class="font-bold text-slate-800">Responsable:</span> {{ auth()->user()->name ?? 'Administrador SG-SST' }}</p>
+            <p><span class="font-bold text-slate-800">Sistema:</span> SG-SST • SENA Empresa</p>
+        </div>
+    </div>
+
     <!-- 1. Encabezado del Dashboard Principal -->
-    <div class="bg-gradient-to-r from-[#00131E] via-[#001A29] to-[#002D44] p-6 sm:p-7 rounded-2xl border-l-4 border-l-[#39A900] text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="print:hidden bg-gradient-to-r from-[#00131E] via-[#001A29] to-[#002D44] p-6 sm:p-7 rounded-2xl border-l-4 border-l-[#39A900] text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-2xl bg-white/10 text-[#62E31D] flex items-center justify-center border border-white/20 shadow-inner shrink-0">
@@ -51,7 +91,7 @@
             <a href="{{ route('SST.admin.cronograma.calendario') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#39A900] hover:bg-[#2d8500] text-white text-xs font-bold shadow-md shadow-[#39A900]/30 transition border border-[#62E31D]/40">
                 <i class="fa-solid fa-calendar-days text-xs"></i> Cronograma
             </a>
-            <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition border border-white/15 cursor-pointer">
+            <button type="button" onclick="window.printSSTReport()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition border border-white/15 cursor-pointer">
                 <i class="fa-solid fa-print text-xs"></i> Imprimir Reporte
             </button>
         </div>
@@ -59,7 +99,7 @@
 
     <!-- 2. DASHBOARD GRÁFICO: 3 GRÁFICAS DE GESTIÓN SST (ACTIVIDADES, EVENTOS, INSPECCIONES) -->
     <div class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="print:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
                 <h2 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
                     <span class="w-2.5 h-6 rounded-full bg-emerald-500 inline-block"></span>
@@ -73,9 +113,9 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="sst-print-grid grid grid-cols-1 lg:grid-cols-3 gap-5">
             <!-- GRÁFICA 1: ACTIVIDADES SST -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col justify-between space-y-4 hover:shadow-sm transition">
+            <div class="sst-print-card bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col justify-between space-y-4 hover:shadow-sm transition">
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
                     <div class="flex items-center gap-2.5">
                         <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold text-base shrink-0 border border-teal-100">
@@ -108,13 +148,13 @@
                 </div>
 
                 <!-- Canvas del gráfico -->
-                <div class="relative h-64 flex items-center justify-center">
+                <div class="sst-print-canvas-wrap relative h-64 flex items-center justify-center">
                     <canvas id="chartActividadesSST"></canvas>
                 </div>
             </div>
 
             <!-- GRÁFICA 2: TIPOS DE EVENTOS -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col justify-between space-y-4 hover:shadow-sm transition">
+            <div class="sst-print-card bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col justify-between space-y-4 hover:shadow-sm transition">
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
                     <div class="flex items-center gap-2.5">
                         <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-base shrink-0 border border-rose-100">
@@ -143,13 +183,13 @@
                 </div>
 
                 <!-- Canvas del gráfico -->
-                <div class="relative h-64 flex items-center justify-center">
+                <div class="sst-print-canvas-wrap relative h-64 flex items-center justify-center">
                     <canvas id="chartEventosSST"></canvas>
                 </div>
             </div>
 
             <!-- GRÁFICA 3: INSPECCIONES SST -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col justify-between space-y-4 hover:shadow-sm transition">
+            <div class="sst-print-card bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col justify-between space-y-4 hover:shadow-sm transition">
                 <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
                     <div class="flex items-center gap-2.5">
                         <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-base shrink-0 border border-purple-100">
@@ -178,10 +218,22 @@
                 </div>
 
                 <!-- Canvas del gráfico -->
-                <div class="relative h-64 flex items-center justify-center">
+                <div class="sst-print-canvas-wrap relative h-64 flex items-center justify-center">
                     <canvas id="chartInspeccionesSST"></canvas>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Pie de firma exclusivo para Impresión / PDF -->
+    <div class="hidden print:grid grid-cols-2 gap-12 pt-8 mt-6 border-t border-slate-200 text-center text-[11px] text-slate-600">
+        <div class="pt-6">
+            <div class="border-t border-slate-400 w-64 mx-auto pt-1.5 font-bold text-slate-800">Responsable SG-SST</div>
+            <p class="text-[10px] text-slate-500">SENA Empresa • La Angostura</p>
+        </div>
+        <div class="pt-6">
+            <div class="border-t border-slate-400 w-64 mx-auto pt-1.5 font-bold text-slate-800">Vo. Bo. Coordinación / Dirección</div>
+            <p class="text-[10px] text-slate-500">Control y Seguimiento</p>
         </div>
     </div>
 
@@ -375,6 +427,25 @@
             });
         }
     }
+
+    // Función de impresión limpia con actualización de fecha y gráficas
+    window.printSSTReport = function() {
+        const dateEl = document.getElementById('sstPrintDate');
+        if (dateEl) {
+            dateEl.textContent = new Date().toLocaleString('es-CO', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+        }
+        if (window.sstCharts) {
+            Object.values(window.sstCharts).forEach(chart => {
+                if (chart && typeof chart.resize === 'function') {
+                    chart.resize();
+                }
+            });
+        }
+        setTimeout(() => window.print(), 120);
+    };
 
     // Inicializar al cargar o tras SPA mount
     if (document.readyState === 'loading') {

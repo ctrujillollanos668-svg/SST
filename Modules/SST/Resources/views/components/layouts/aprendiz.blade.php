@@ -207,6 +207,37 @@
         .vista.active { display: block; }
         .modal { display: none !important; }
         .modal.active { display: flex !important; }
+
+        /* Estilos globales de impresión para reportes y planillas limpias */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            html, body {
+                background: #ffffff !important;
+                display: block !important;
+                overflow: visible !important;
+                height: auto !important;
+                min-height: 0 !important;
+            }
+            #sidebarMenu,
+            #sidebarBackdrop,
+            #mainContentWrapper > header,
+            .no-print {
+                display: none !important;
+            }
+            #mainContentWrapper {
+                margin-left: 0 !important;
+                width: 100% !important;
+                min-height: 0 !important;
+                display: block !important;
+            }
+            #mainContentWrapper > main {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-[#f4f7f6] text-slate-800 antialiased min-h-screen flex relative overflow-x-hidden">
