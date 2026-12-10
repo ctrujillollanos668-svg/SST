@@ -26,7 +26,7 @@ class RolesTableSeeder extends Seeder
 
         if (! $app) {
             $app = App::create([
-                'name' => 'Sst',
+                'name' => 'SST',
                 'url' => '/Sst',
                 'color' => '#28a745',
                 'icon' => 'fas fa-hard-hat',
