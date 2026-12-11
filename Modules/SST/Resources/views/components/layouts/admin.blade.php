@@ -36,6 +36,10 @@
 
     <style>
         :root,
+        html {
+            font-size: 14px;
+        }
+        :root,
         html,
         input[type="date"],
         input[type="datetime-local"],
@@ -244,7 +248,7 @@
     @include('sst::components.layouts.adminsidebar')
 
     <!-- 2. Contenedor Principal -->
-    <div id="mainContentWrapper" class="flex-1 ml-[270px] min-h-screen flex flex-col w-full">
+    <div id="mainContentWrapper" class="flex-1 min-w-0 ml-[240px] min-h-screen flex flex-col">
     <script>
         (function() {
             try {

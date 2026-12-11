@@ -71,7 +71,7 @@
         color: #ffffff !important;
     }
     #sidebarMenu.sidebar-hidden {
-        left: -270px;
+        left: -240px;
     }
     #sidebarMenu nav::-webkit-scrollbar {
         width: 4px;
@@ -149,8 +149,7 @@
 </style>
 
 <!-- SIDEBAR ADMIN SG-SST (Estilo Ejecutivo Dirección más claro: Azul Petróleo #0A2333 / #0F3247, Verde SENA #39A900 y Neón #62E31D) -->
-<aside id="sidebarMenu" class="w-[270px] bg-gradient-to-b from-[#0A2333] via-[#0F3247] to-[#0A2333] text-slate-200 flex flex-col h-screen fixed left-0 top-0 z-40 shadow-2xl border-r border-[#1A4B69] select-none">
-
+<aside id="sidebarMenu" class="w-[240px] bg-gradient-to-b from-[#0A2333] via-[#0F3247] to-[#0A2333] text-slate-200 flex flex-col h-screen fixed left-0 top-0 z-40 shadow-2xl border-r border-[#1A4B69] select-none">
     <!-- Logo & Header -->
     <div class="flex flex-col items-center pt-5 pb-4 px-3 border-b border-[#1A4B69] shrink-0">
         <!-- Logo Grande -->
@@ -272,8 +271,8 @@
 
         <!-- 3. INSPECCIONES (Historial + Nueva Inspección + Seguimiento) -->
         @php
-            $isInspecciones = request()->routeIs('SST.admin.inspecciones.*') || request()->routeIs('SST.aprendiz.inspecciones.*');
-            $actInspHist = request()->routeIs('SST.admin.inspecciones.*');
+            $isInspecciones = request()->routeIs('SST.admin.inspecciones.*') || request()->is('Sst/admin/inspecciones*') || request()->routeIs('SST.aprendiz.inspecciones.*');
+            $actInspHist = request()->routeIs('SST.admin.inspecciones.*') || request()->is('Sst/admin/inspecciones*');
             $actInspReg = request()->routeIs('SST.aprendiz.inspecciones.registrar') || request()->routeIs('SST.aprendiz.inspecciones.realizar');
             $actInspSeg = request()->routeIs('SST.aprendiz.inspecciones.seguimiento') || request()->routeIs('SST.aprendiz.inspecciones.historial');
         @endphp
