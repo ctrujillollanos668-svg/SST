@@ -43,11 +43,7 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="openNuevaInspeccionModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#39A900] hover:bg-[#2d8500] text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
-                <i class="fa-solid fa-plus"></i>
-                <span>Nueva Inspección</span>
-            </button>
+        <div class="flex items-center gap-2">
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-[#064e3b] text-xs font-bold border border-emerald-200">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 Conectado con Aprendices
@@ -271,26 +267,17 @@
 
                             <!-- 9. Gestión -->
                             <td class="py-3.5 px-3 text-center whitespace-nowrap">
-                                <div class="inline-flex items-center justify-center gap-1.5">
-                                    @if($estadoActual === 'completada')
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-500 font-semibold text-xs border border-slate-200 select-none">
-                                            <i class="fa-solid fa-check text-[11px] text-emerald-600"></i>
-                                            <span>Cerrada</span>
-                                        </span>
-                                    @else
-                                        <button onclick="openManageModal({{ json_encode($insp) }}, {{ json_encode($obs) }})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#064e3b] font-bold text-xs border border-emerald-200/90 shadow-xs transition cursor-pointer hover:scale-105">
-                                            <i class="fa-regular fa-comment-dots text-xs"></i>
-                                            <span>Gestionar</span>
-                                        </button>
-                                    @endif
-                                    <form method="POST" action="{{ route('SST.admin.inspecciones.destroy', $insp->id_inspeccion) }}" onsubmit="return confirm('¿Deseas eliminar esta inspección permanentemente?');" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 transition cursor-pointer" title="Eliminar inspección">
-                                            <i class="fa-regular fa-trash-can text-xs"></i>
-                                        </button>
-                                    </form>
-                                </div>
+                                @if($estadoActual === 'completada')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-500 font-semibold text-xs border border-slate-200 select-none">
+                                        <i class="fa-solid fa-check text-[11px] text-emerald-600"></i>
+                                        <span>Cerrada</span>
+                                    </span>
+                                @else
+                                    <button onclick="openManageModal({{ json_encode($insp) }}, {{ json_encode($obs) }})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#064e3b] font-bold text-xs border border-emerald-200/90 shadow-xs transition cursor-pointer hover:scale-105">
+                                        <i class="fa-regular fa-comment-dots text-xs"></i>
+                                        <span>Gestionar</span>
+                                    </button>
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -313,103 +300,6 @@
                 {{ $inspecciones->links('sst::components.pagination') }}
             </div>
         @endif
-    </div>
-</div>
-
-<!-- ========================================================================= -->
-<!-- MODAL: NUEVA INSPECCIÓN SST (FUNCIONES DE APRENDIZ EN PANEL ADMIN)        -->
-<!-- ========================================================================= -->
-<div id="modalNuevaInspeccion" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center hidden p-4" onclick="closeNuevaInspeccionModal()">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#39A900] border border-emerald-200 flex items-center justify-center text-base">
-                    <i class="fa-solid fa-clipboard-check"></i>
-                </div>
-                <div>
-                    <h3 class="text-sm font-extrabold text-slate-900">Registrar Nueva Inspección SST</h3>
-                    <p class="text-[11px] text-slate-500 font-medium">Registra hallazgos, evidencias y seguimiento desde el panel administrativo</p>
-                </div>
-            </div>
-            <button type="button" onclick="closeNuevaInspeccionModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
-                <i class="fa-solid fa-xmark text-xs"></i>
-            </button>
-        </div>
-
-        <form method="POST" action="{{ route('SST.admin.inspecciones.store') }}" enctype="multipart/form-data" class="flex flex-col flex-1 overflow-hidden">
-            @csrf
-            <div class="p-6 space-y-4 overflow-y-auto flex-1 text-xs">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Lugar / Ambiente *</label>
-                        <select name="lugar_id" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#39A900] font-semibold text-slate-800 cursor-pointer">
-                            <option value="">-- Seleccionar lugar --</option>
-                            @foreach($lugares ?? [] as $lugar)
-                                <option value="{{ $lugar->id_lugar ?? $lugar->id }}">{{ $lugar->nombre }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Fecha de Inspección *</label>
-                        <input type="date" name="fecha_inspeccion" value="{{ date('Y-m-d') }}" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#39A900] font-semibold text-slate-800">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Responsable *</label>
-                        <input type="text" name="responsable" required maxlength="100" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Nombre del responsable" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#39A900] font-semibold text-slate-800">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Líder de Unidad</label>
-                        <input type="text" name="lider_unidad" maxlength="100" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Ej: Coordinación SST" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#39A900] font-semibold text-slate-800">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tipo de Inspección</label>
-                    <div class="flex flex-wrap gap-3">
-                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer font-semibold text-slate-700">
-                            <input type="checkbox" name="check_actos" value="1" class="rounded text-[#39A900] focus:ring-[#39A900]">
-                            <span>Acto Inseguro</span>
-                        </label>
-                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer font-semibold text-slate-700">
-                            <input type="checkbox" name="check_condiciones" value="1" checked class="rounded text-[#39A900] focus:ring-[#39A900]">
-                            <span>Condición Insegura</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center p-3 rounded-xl bg-amber-50/60 border border-amber-200/70">
-                    <label class="inline-flex items-center gap-2 font-bold text-amber-900 cursor-pointer">
-                        <input type="checkbox" name="seguimiento" id="adminInspSeguimiento" value="1" onchange="document.getElementById('adminInspFechaSegWrap').classList.toggle('hidden', !this.checked)" class="rounded text-[#39A900] focus:ring-[#39A900]">
-                        <span>Requiere seguimiento / hallazgo</span>
-                    </label>
-                    <div id="adminInspFechaSegWrap" class="hidden">
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-800 mb-1">Fecha de Seguimiento</label>
-                        <input type="date" name="fecha_seguimiento" class="w-full px-3 py-1.5 rounded-lg border border-amber-200 bg-white font-semibold text-slate-800">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Descripción y Hallazgos</label>
-                    <textarea name="descripcion" rows="3" maxlength="1000" placeholder="Describe las observaciones, riesgos o hallazgos encontrados..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-[#39A900] font-medium text-slate-800"></textarea>
-                </div>
-
-                <div>
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Evidencias Fotográficas (Máx. 3)</label>
-                    <input type="file" name="fotos[]" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="w-full px-3 py-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-600 cursor-pointer">
-                </div>
-            </div>
-
-            <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-end gap-2 bg-slate-50/70 shrink-0">
-                <button type="button" onclick="closeNuevaInspeccionModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">Cancelar</button>
-                <button type="submit" class="px-5 py-2 rounded-xl bg-[#39A900] hover:bg-[#2d8500] text-white text-xs font-extrabold shadow-xs transition cursor-pointer flex items-center gap-1.5">
-                    <i class="fa-solid fa-floppy-disk"></i>
-                    <span>Guardar Inspección</span>
-                </button>
-            </div>
-        </form>
     </div>
 </div>
 
@@ -661,15 +551,5 @@
         // Inicializar filtros si ya vienen con valor
         filtrarInspecciones();
     });
-
-    function openNuevaInspeccionModal() {
-        const modal = document.getElementById('modalNuevaInspeccion');
-        if (modal) modal.classList.remove('hidden');
-    }
-
-    function closeNuevaInspeccionModal() {
-        const modal = document.getElementById('modalNuevaInspeccion');
-        if (modal) modal.classList.add('hidden');
-    }
 </script>
 @endsection
