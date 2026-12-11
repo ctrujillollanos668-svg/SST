@@ -71,7 +71,7 @@
         color: #ffffff !important;
     }
     #sidebarMenu.sidebar-hidden {
-        left: -270px;
+        left: -240px;
     }
     #sidebarMenu nav::-webkit-scrollbar {
         width: 4px;
@@ -149,7 +149,7 @@
 </style>
 
 <!-- SIDEBAR ADMIN SG-SST (Estilo Ejecutivo Dirección más claro: Azul Petróleo #0A2333 / #0F3247, Verde SENA #39A900 y Neón #62E31D) -->
-<aside id="sidebarMenu" class="w-[270px] bg-gradient-to-b from-[#0A2333] via-[#0F3247] to-[#0A2333] text-slate-200 flex flex-col h-screen fixed left-0 top-0 z-40 shadow-2xl border-r border-[#1A4B69] select-none">
+<aside id="sidebarMenu" class="w-[240px] bg-gradient-to-b from-[#0A2333] via-[#0F3247] to-[#0A2333] text-slate-200 flex flex-col h-screen fixed left-0 top-0 z-40 shadow-2xl border-r border-[#1A4B69] select-none">
     
     <!-- Logo & Header -->
     <div class="flex flex-col items-center pt-5 pb-4 px-3 border-b border-[#1A4B69] shrink-0">
@@ -230,7 +230,7 @@
 
         <!-- 4. INSPECCIONES (Acceso Directo) -->
         @php
-            $isInspecciones = request()->routeIs('SST.admin.inspecciones.*');
+            $isInspecciones = request()->routeIs('SST.admin.inspecciones.*') || request()->is('Sst/admin/inspecciones*');
         @endphp
         <div class="relative menu-wrapper">
             <a href="{{ route('SST.admin.inspecciones.historial') }}" 
@@ -330,74 +330,6 @@
             </div>
         </div>
 
-        <!-- SEPARADOR: OPERACIÓN SST (FUNCIONES DE APRENDIZ EN PANEL ADMIN) -->
-        <div class="pt-3 pb-1 px-3 sidebar-text-full">
-            <div class="border-t border-[#1A4B69]/80 pt-3 flex items-center gap-2">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#62E31D]"></span>
-                <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Gestión Operativa</span>
-            </div>
-        </div>
-
-        <!-- 8. INSPECCIONES (OPERATIVO) -->
-        @php
-            $isOpInsp = request()->routeIs('SST.aprendiz.inspecciones.*');
-            $opInspReg = request()->routeIs('SST.aprendiz.inspecciones.registrar');
-            $opInspSeg = request()->routeIs('SST.aprendiz.inspecciones.seguimiento');
-        @endphp
-        <div class="flex flex-col menu-wrapper relative {{ $isOpInsp ? 'open' : '' }}" id="opInspeccionesWrapper">
-            <div class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isOpInsp ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition cursor-pointer group" id="btnToggleOpInspecciones">
-                <div class="flex items-center gap-3">
-                    <span class="w-8 h-8 rounded-xl {{ $isOpInsp ? 'bg-[#39A900] text-white shadow-md shadow-[#39A900]/30 border border-[#62E31D]/40' : 'bg-white/10 text-white group-hover:bg-[#39A900] group-hover:text-white border border-white/5' }} flex items-center justify-center transition shrink-0">
-                        <i class="fa-solid fa-clipboard-check text-xs"></i>
-                    </span>
-                    <span class="font-bold text-[13px] sidebar-text-full">Registrar Inspección</span>
-                </div>
-                <span class="text-[10px] {{ $isOpInsp ? 'text-[#62E31D]' : 'text-white/70 group-hover:text-white' }} arrow-icon">
-                    <i class="fa-solid fa-chevron-down"></i>
-                </span>
-            </div>
-            <ul class="submenu-transition bg-[#071D2B]/95 rounded-xl mt-1 mx-1 p-1.5 border border-[#1A4B69] space-y-0.5">
-                <li><a href="{{ route('SST.aprendiz.inspecciones.registrar') }}" class="submenu-item flex items-center pl-7 pr-3 py-1.5 rounded-lg text-xs {{ $opInspReg ? 'active-sub' : '' }}"><span class="sub-dot text-[6px] mr-2.5"><i class="fa-solid fa-circle"></i></span> Nueva Inspección</a></li>
-                <li><a href="{{ route('SST.aprendiz.inspecciones.seguimiento') }}" class="submenu-item flex items-center pl-7 pr-3 py-1.5 rounded-lg text-xs {{ $opInspSeg ? 'active-sub' : '' }}"><span class="sub-dot text-[6px] mr-2.5"><i class="fa-solid fa-circle"></i></span> Seguimiento</a></li>
-            </ul>
-            <div class="sidebar-flyout">
-                <div class="px-3 py-2 border-b border-[#1A4B69] flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#62E31D]"></span>
-                    <span class="font-extrabold text-xs text-white">Inspecciones</span>
-                </div>
-                <div class="py-1 space-y-0.5">
-                    <a href="{{ route('SST.aprendiz.inspecciones.registrar') }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $opInspReg ? 'bg-white/15 text-white font-bold border border-white/20' : 'text-white hover:bg-white/10' }}"><span>Nueva Inspección</span></a>
-                    <a href="{{ route('SST.aprendiz.inspecciones.seguimiento') }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ $opInspSeg ? 'bg-white/15 text-white font-bold border border-white/20' : 'text-white hover:bg-white/10' }}"><span>Seguimiento</span></a>
-                </div>
-            </div>
-        </div>
-
-        <!-- 10. TOMAR ASISTENCIA (CALENDARIO OPERATIVO) -->
-        @php $isOpCal = request()->routeIs('SST.aprendiz.actividades_sst.*'); @endphp
-        <div class="flex flex-col menu-wrapper relative">
-            <a href="{{ route('SST.aprendiz.actividades_sst.index') }}" class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isOpCal ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition group">
-                <div class="flex items-center gap-3">
-                    <span class="w-8 h-8 rounded-xl {{ $isOpCal ? 'bg-[#39A900] text-white shadow-md shadow-[#39A900]/30 border border-[#62E31D]/40' : 'bg-white/10 text-white group-hover:bg-[#39A900] group-hover:text-white border border-white/5' }} flex items-center justify-center transition shrink-0">
-                        <i class="fa-solid fa-calendar-check text-xs"></i>
-                    </span>
-                    <span class="font-bold text-[13px] sidebar-text-full">Tomar Asistencia</span>
-                </div>
-            </a>
-        </div>
-
-        <!-- 11. CONTROL DE ASISTENCIAS (PLANILLAS) -->
-        @php $isOpAsist = request()->routeIs('SST.aprendiz.asistencia.*'); @endphp
-        <div class="flex flex-col menu-wrapper relative">
-            <a href="{{ route('SST.aprendiz.asistencia.index') }}" class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isOpAsist ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition group">
-                <div class="flex items-center gap-3">
-                    <span class="w-8 h-8 rounded-xl {{ $isOpAsist ? 'bg-[#39A900] text-white shadow-md shadow-[#39A900]/30 border border-[#62E31D]/40' : 'bg-white/10 text-white group-hover:bg-[#39A900] group-hover:text-white border border-white/5' }} flex items-center justify-center transition shrink-0">
-                        <i class="fa-solid fa-clipboard-user text-xs"></i>
-                    </span>
-                    <span class="font-bold text-[13px] sidebar-text-full">Control de Asistencias</span>
-                </div>
-            </a>
-        </div>
-
     </nav>
     <script>
         (function() {
@@ -455,7 +387,6 @@
         toggleMenu('btnToggleInformacionBasica', 'informacionBasicaWrapper');
         toggleMenu('btnTogglePausas', 'pausasWrapper');
         toggleMenu('btnToggleUsuarios', 'usuariosWrapper');
-        toggleMenu('btnToggleOpInspecciones', 'opInspeccionesWrapper');
 
         // Mover instantáneamente el efecto activo al hacer clic en cualquier submódulo
         document.querySelectorAll('.submenu-item').forEach(function(item) {

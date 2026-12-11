@@ -4,9 +4,12 @@ namespace Modules\SST\Http\Controllers\Admin\ActividadesSST;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Modules\SICA\Entities\Course;
 use Modules\SST\Entities\ActividadSST;
 use Modules\SST\Entities\LugarFormacion;
 use Modules\SST\Entities\TipoActividad;
+use Modules\SST\Http\Requests\StoreAsistenciaActividadRequest;
+use Modules\SST\Services\SicaFichaService;
 
 class CalendarioController extends Controller
 {
@@ -33,9 +36,13 @@ class CalendarioController extends Controller
                 'id_lugar' => null,
                 'lugar_nombre' => $act->lugar ?? 'No especificado',
                 'responsable' => $act->responsable ?? $act->instructor ?? 'No asignado',
+                'instructor' => $act->instructor ?? null,
                 'estado' => $act->estado ?? 'Programada',
                 'descripcion' => $act->descripcion ?? $act->observaciones ?? '',
                 'ficha_programa' => $act->ficha_programa ?? null,
+                'participantes' => $act->participantes ?? null,
+                'numero_asistentes' => $act->numero_asistentes ?? 0,
+                'observaciones' => $act->observaciones ?? null,
             ];
         });
 
@@ -47,6 +54,7 @@ class CalendarioController extends Controller
 
         $lugares = LugarFormacion::where('estado', 'activo')->orderBy('nombre', 'asc')->get();
         $tiposActividades = TipoActividad::where('estado', 'activo')->orderBy('nombre', 'asc')->get();
+        $cursos = Course::with('program')->where('status', 'Activo')->orderBy('code', 'asc')->get();
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
@@ -57,7 +65,7 @@ class CalendarioController extends Controller
             ]);
         }
 
-        return view('sst::admin.actividades_sst.Calendario', compact('actividades', 'lugares', 'tiposActividades'));
+        return view('sst::admin.actividades_sst.Calendario', compact('actividades', 'lugares', 'tiposActividades', 'cursos'));
     }
 
     /**
@@ -379,5 +387,55 @@ class CalendarioController extends Controller
 
         return redirect()->route('SST.admin.cronograma.calendario')
             ->with('success', 'Actividad eliminada con éxito.');
+    }
+
+    /**
+     * Registra o actualiza la asistencia de una Actividad SST desde el calendario administrativo.
+     */
+    public function asistencia(StoreAsistenciaActividadRequest $request, $id)
+    {
+        $actividad = ActividadSST::findOrFail($id);
+
+        $validated = $request->validated();
+        $validated['numero_asistentes'] = ! empty($validated['numero_asistentes']) ? (int) $validated['numero_asistentes'] : 0;
+        $validated['estado'] = $validated['estado'] ?? 'Realizada';
+
+        $actividad->update($validated);
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => '¡Asistencia registrada exitosamente para la actividad: '.($actividad->titulo ?? $actividad->tipo_actividad).'!',
+            ]);
+        }
+
+        return redirect()->route('SST.admin.cronograma.calendario')
+            ->with('success', '¡Asistencia registrada exitosamente para la actividad: '.($actividad->titulo ?? $actividad->tipo_actividad).'!');
+    }
+
+    /**
+     * Retorna el listado de aprendices matriculados en una ficha/curso específico para control de asistencia.
+     */
+    public function getAprendicesPorFicha(Request $request)
+    {
+        $fichaParam = trim((string) $request->get('ficha', ''));
+        if ($fichaParam === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Ficha no especificada',
+                'aprendices' => [],
+            ]);
+        }
+
+        $result = SicaFichaService::getAprendicesPorFicha($fichaParam);
+        if (! $result) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No se encontró la ficha en el sistema SICA',
+                'aprendices' => [],
+            ]);
+        }
+
+        return response()->json(array_merge(['success' => true], $result));
     }
 }

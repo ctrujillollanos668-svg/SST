@@ -76,7 +76,9 @@ Route::prefix('Sst')->name('SST.')->group(function () {
         // Rutas de Administración - Inspecciones
         Route::prefix('admin/inspecciones')->name('admin.inspecciones.')->group(function () {
             Route::get('/historial', [HistorialController::class, 'historial'])->name('historial');
+            Route::post('/registrar', [HistorialController::class, 'store'])->name('store');
             Route::post('/historial/{id}/atender', [HistorialController::class, 'atender'])->name('atender');
+            Route::delete('/historial/{id}', [HistorialController::class, 'destroy'])->name('destroy');
             Route::redirect('/realizar', '/Sst/admin/inspecciones/historial')->name('realizar');
         });
 
@@ -84,6 +86,8 @@ Route::prefix('Sst')->name('SST.')->group(function () {
         Route::prefix('admin/cronograma')->name('admin.cronograma.')->group(function () {
             Route::get('/calendario', [CalendarioController::class, 'index'])->name('calendario');
             Route::post('/calendario', [CalendarioController::class, 'store'])->name('calendario.store');
+            Route::post('/calendario/{id}/asistencia', [CalendarioController::class, 'asistencia'])->name('calendario.asistencia');
+            Route::get('/calendario/aprendices-por-ficha', [CalendarioController::class, 'getAprendicesPorFicha'])->name('calendario.aprendices_por_ficha');
             Route::post('/calendario/tipo-actividad', [CalendarioController::class, 'storeTipoActividad'])->name('calendario.tipo_actividad.store');
             Route::delete('/calendario/tipo-actividad/{id}', [CalendarioController::class, 'destroyTipoActividad'])->name('calendario.tipo_actividad.destroy');
             Route::put('/calendario/{id}', [CalendarioController::class, 'update'])->name('calendario.update');
