@@ -202,15 +202,6 @@ Route::prefix('Sst')->name('SST.')->group(function () {
                 Route::get('/', [ActividadesSSTController::class, 'index'])->name('index');
                 Route::post('/{id}/asistencia', [ActividadesSSTController::class, 'asistencia'])->name('asistencia');
                 Route::get('/aprendices-por-ficha', [ActividadesSSTController::class, 'getAprendicesPorFicha'])->name('aprendices_por_ficha');
-
-                Route::get('/pausas-activas', [Modules\SST\Http\Controllers\Aprendiz\ActividadesSST\PausasActivasController::class, 'index'])->name('pausas_activas.index');
-                Route::post('/pausas-activas/{id}/asistencia', [Modules\SST\Http\Controllers\Aprendiz\ActividadesSST\PausasActivasController::class, 'asistencia'])->name('pausas_activas.asistencia');
-
-                Route::get('/charlas', [Modules\SST\Http\Controllers\Aprendiz\ActividadesSST\CharlasController::class, 'index'])->name('charlas.index');
-                Route::post('/charlas/{id}/asistencia', [Modules\SST\Http\Controllers\Aprendiz\ActividadesSST\CharlasController::class, 'asistencia'])->name('charlas.asistencia');
-
-                Route::get('/sensibilizacion', [Modules\SST\Http\Controllers\Aprendiz\ActividadesSST\SensibilizacionController::class, 'index'])->name('sensibilizacion.index');
-                Route::post('/sensibilizacion/{id}/asistencia', [Modules\SST\Http\Controllers\Aprendiz\ActividadesSST\SensibilizacionController::class, 'asistencia'])->name('sensibilizacion.asistencia');
             });
 
             // Módulo Central de Control de Asistencias SST

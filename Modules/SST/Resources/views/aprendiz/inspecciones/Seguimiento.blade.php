@@ -1,4 +1,9 @@
-@extends('sst::components.layouts.aprendiz')
+@php
+    $sstLayout = (auth()->check() && (auth()->user()->hasSuperAdmin() || (auth()->user()->roles && auth()->user()->roles->contains('slug', 'sst.admin'))))
+        ? 'sst::components.layouts.admin'
+        : 'sst::components.layouts.aprendiz';
+@endphp
+@extends($sstLayout)
 
 @section('title', 'Seguimiento de Inspecciones • SST')
 
@@ -184,6 +189,18 @@
                                         <span class="text-slate-400 font-semibold">Responsable:</span>
                                         <strong class="font-bold text-slate-700">{{ $responsable }}</strong>
                                     </span>
+                                    @php
+                                        $autorInsp = $item->user
+                                            ? (trim(($item->user->person->first_name ?? '').' '.($item->user->person->first_last_name ?? '')) ?: ($item->user->nickname ?? $item->user->name ?? null))
+                                            : null;
+                                    @endphp
+                                    @if(!empty($autorInsp))
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-800 shadow-2xs" title="Usuario que registró la inspección">
+                                        <i class="fa-solid fa-user-pen text-sky-600 text-[10px]"></i>
+                                        <span class="font-semibold">Registrado por:</span>
+                                        <strong class="font-bold">{{ $autorInsp }}</strong>
+                                    </span>
+                                    @endif
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-slate-200/80 shadow-2xs" title="Líder de Unidad">
                                         <i class="fa-solid fa-building-user text-[#39A900] text-[10px]"></i>
                                         <span class="text-slate-400 font-semibold">Líder de Unidad:</span>

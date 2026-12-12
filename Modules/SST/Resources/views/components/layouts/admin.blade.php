@@ -1061,12 +1061,15 @@
             const text = options.text || 'Esta acción no se puede deshacer y el registro será eliminado permanentemente.';
             const confirmButtonText = options.confirmButtonText || '<i class="fa-solid fa-trash-can text-xs"></i><span>Sí, eliminar</span>';
             const cancelButtonText = options.cancelButtonText || '<span>Cancelar</span>';
+            const icon = options.icon || 'warning';
+            const iconColor = options.iconColor || '#e11d48';
+            const confirmBtnClass = options.confirmButtonClass || 'sst-swal-confirm-btn';
 
             return Swal.fire({
                 title: title,
                 text: text,
-                icon: 'warning',
-                iconColor: '#e11d48',
+                icon: icon,
+                iconColor: iconColor,
                 showCancelButton: true,
                 confirmButtonText: confirmButtonText,
                 cancelButtonText: cancelButtonText,
@@ -1079,7 +1082,7 @@
                     title: 'sst-swal-title',
                     htmlContainer: 'sst-swal-text',
                     actions: 'sst-swal-actions',
-                    confirmButton: 'sst-swal-confirm-btn',
+                    confirmButton: confirmBtnClass,
                     cancelButton: 'sst-swal-cancel-btn'
                 }
             });
@@ -1104,13 +1107,23 @@
 
                 let msg = '¿Estás seguro de que deseas eliminar este registro? Esta acción no se puede deshacer.';
                 let title = '¿Eliminar registro?';
+                let confirmButtonText = '<i class="fa-solid fa-trash-can text-xs"></i><span>Sí, eliminar</span>';
+                let icon = 'warning';
+                let iconColor = '#e11d48';
+                let confirmButtonClass = 'sst-swal-confirm-btn';
 
                 const match = onsubmitAttr.match(/confirm\s*\(\s*['"`](.*?)['"`]\s*\)/);
                 if (match && match[1]) {
                     msg = match[1];
                 }
 
-                if (msg.toLowerCase().includes('pausa') || (form.action || '').includes('pausas')) {
+                if (msg.toLowerCase().includes('finalizar') || (form.action || '').toLowerCase().includes('finalizar')) {
+                    title = '¿Finalizar caso?';
+                    confirmButtonText = '<i class="fa-solid fa-check text-xs"></i><span>Sí, finalizar</span>';
+                    icon = 'question';
+                    iconColor = '#15803d';
+                    confirmButtonClass = 'inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition cursor-pointer';
+                } else if (msg.toLowerCase().includes('pausa') || (form.action || '').includes('pausas')) {
                     title = '¿Eliminar Pausa Activa?';
                 } else if (msg.toLowerCase().includes('charla') || (form.action || '').includes('charlas')) {
                     title = '¿Eliminar Charla?';
@@ -1126,7 +1139,11 @@
 
                 sstConfirmDelete({
                     title: title,
-                    text: msg
+                    text: msg,
+                    confirmButtonText: confirmButtonText,
+                    icon: icon,
+                    iconColor: iconColor,
+                    confirmButtonClass: confirmButtonClass
                 }).then((result) => {
                     if (result.isConfirmed) {
                         form.dataset.confirmed = 'true';
@@ -1139,6 +1156,70 @@
                 });
             }
         }, true);
+
+        // =========================================================================
+        // VALIDACIÓN EN LÍNEA DE EVIDENCIAS FOTOGRÁFICAS (Solo imágenes JPG/PNG/WEBP)
+        // =========================================================================
+        window.sstFiltrarImagenesEvidencia = function(fileList, dropZoneId) {
+            const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            const allowedExts = ['jpg', 'jpeg', 'png', 'webp'];
+            const maxBytes = 10 * 1024 * 1024; // 10 MB
+
+            const validos = [];
+            const invalidosFormato = [];
+            const invalidosTamano = [];
+
+            Array.from(fileList || []).forEach(function(file) {
+                const ext = (file.name.split('.').pop() || '').toLowerCase();
+                const mime = (file.type || '').toLowerCase();
+                const formatoValido = allowedExts.includes(ext) && (mime === '' || allowedMimes.includes(mime));
+
+                if (!formatoValido) {
+                    invalidosFormato.push(file.name);
+                } else if (file.size > maxBytes) {
+                    invalidosTamano.push(file.name);
+                } else {
+                    validos.push(file);
+                }
+            });
+
+            const dropZone = dropZoneId ? document.getElementById(dropZoneId) : null;
+            if (dropZone && dropZone.parentElement) {
+                let errorBox = dropZone.parentElement.querySelector('[data-evidencia-error]');
+                const mensajes = [];
+
+                if (invalidosFormato.length > 0) {
+                    mensajes.push('Formato no permitido (' + invalidosFormato.join(', ') + '). Solo se permiten imágenes JPG, JPEG, PNG o WEBP.');
+                }
+                if (invalidosTamano.length > 0) {
+                    mensajes.push('Archivo demasiado grande (' + invalidosTamano.join(', ') + '). El tamaño máximo permitido es 10 MB.');
+                }
+
+                if (mensajes.length > 0) {
+                    if (!errorBox) {
+                        errorBox = document.createElement('div');
+                        errorBox.setAttribute('data-evidencia-error', 'true');
+                        errorBox.className = 'mt-2 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-start justify-between gap-2';
+                        dropZone.insertAdjacentElement('afterend', errorBox);
+                    }
+                    errorBox.innerHTML =
+                        '<div class="flex items-start gap-2">' +
+                            '<i class="fa-solid fa-circle-exclamation text-rose-500 mt-0.5 shrink-0"></i>' +
+                            '<span>' + mensajes.join(' ') + '</span>' +
+                        '</div>' +
+                        '<button type="button" onclick="this.parentElement.remove()" class="text-rose-400 hover:text-rose-600 cursor-pointer shrink-0"><i class="fa-solid fa-xmark"></i></button>';
+
+                    dropZone.classList.add('border-rose-400', 'bg-rose-50/30');
+                    setTimeout(function() {
+                        dropZone.classList.remove('border-rose-400', 'bg-rose-50/30');
+                    }, 2200);
+                } else if (errorBox) {
+                    errorBox.remove();
+                }
+            }
+
+            return validos;
+        };
     </script>
 
     @stack('scripts')

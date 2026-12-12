@@ -25,7 +25,12 @@ class SeguimientoController extends Controller
 
         $user = Auth::user();
         if ($user && ! $user->hasSuperAdmin() && ! ($user->roles && $user->roles->contains('slug', 'sst.admin'))) {
-            $query->where('user_id', $user->id);
+            $query->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                    ->orWhereHas('user.roles', function ($rq) {
+                        $rq->where('slug', 'sst.admin');
+                    });
+            });
         }
 
         $todasInspecciones = $query->get();

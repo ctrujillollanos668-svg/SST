@@ -1,4 +1,9 @@
-@extends('sst::components.layouts.aprendiz')
+@php
+    $sstLayout = (auth()->check() && (auth()->user()->hasSuperAdmin() || (auth()->user()->roles && auth()->user()->roles->contains('slug', 'sst.admin'))))
+        ? 'sst::components.layouts.admin'
+        : 'sst::components.layouts.aprendiz';
+@endphp
+@extends($sstLayout)
 
 @section('title', 'Actos Inseguros • SST')
 
@@ -37,21 +42,6 @@
             <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 p-1 cursor-pointer">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
-        </div>
-    @endif
-
-    <!-- Alerta de Errores de Validación -->
-    @if($errors->any())
-        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-800 shadow-xs">
-            <div class="flex items-center gap-2 mb-1.5">
-                <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
-                <span class="text-xs font-bold">Por favor verifica los siguientes campos:</span>
-            </div>
-            <ul class="list-disc list-inside text-xs space-y-0.5 text-rose-700">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
         </div>
     @endif
 
@@ -229,6 +219,12 @@
                                                 <span>Instructor: {{ $data['instructor_responsable'] }}</span>
                                             </span>
                                         @endif
+                                        @if(!empty($data['reportado_por_nombre']))
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-sky-50 text-sky-800 border border-sky-200/80 font-bold">
+                                                <i class="fa-solid fa-user-pen text-sky-600"></i>
+                                                <span>Registrado por: {{ $data['reportado_por_nombre'] }}</span>
+                                            </span>
+                                        @endif
                                     </div>
 
                                     <!-- Fila 3: Descripción & Botones de Acción -->
@@ -246,10 +242,6 @@
                                             @endcan
                                             @can('delete', $item)
 
-                                            <!-- Botón Eliminar -->
-                                            <button type="button" onclick="event.stopPropagation(); confirmDeleteActo(this)" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold border border-rose-200 shadow-2xs transition cursor-pointer" title="Eliminar reporte">
-                                                <i class="fa-solid fa-trash-can"></i>
-                                            </button>
                                             @endcan
                                         </div>
                                     </div>
@@ -434,7 +426,7 @@
                 </div>
                 
                 <div id="dropZoneRegistrar" class="relative border-2 border-dashed border-slate-200 rounded-2xl p-5 text-center hover:border-[#39A900] hover:bg-emerald-50/20 transition-all bg-slate-50/50 cursor-pointer group" onclick="document.getElementById('inputEvidenciaFile').click()">
-                    <input type="file" id="inputEvidenciaFile" name="evidencias[]" multiple accept="image/*" class="hidden" onchange="handleRegistrarFiles(this.files)">
+                    <input type="file" id="inputEvidenciaFile" name="evidencias[]" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" onchange="handleRegistrarFiles(this.files)">
                     <div class="flex flex-col items-center justify-center space-y-2">
                         <div class="w-11 h-11 rounded-2xl bg-white text-slate-400 group-hover:text-[#39A900] group-hover:scale-105 flex items-center justify-center text-xl shadow-2xs transition-all border border-slate-200/60">
                             <i class="fa-solid fa-images"></i>
@@ -630,7 +622,7 @@
                 </div>
 
                 <div id="editUploadArea" class="relative border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-[#39A900] hover:bg-emerald-50/20 transition-all bg-slate-50/50 cursor-pointer group" onclick="document.getElementById('inputEditEvidenciaFiles').click()">
-                    <input type="file" id="inputEditEvidenciaFiles" name="evidencias[]" multiple accept="image/*" class="hidden" onchange="handleEditFiles(this.files)">
+                    <input type="file" id="inputEditEvidenciaFiles" name="evidencias[]" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" onchange="handleEditFiles(this.files)">
                     <div class="flex items-center justify-center gap-3">
                         <div class="w-9 h-9 rounded-xl bg-white text-slate-400 group-hover:text-[#39A900] flex items-center justify-center text-base shadow-2xs transition-all border border-slate-200/60">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -662,38 +654,6 @@
     </div>
 </div>
 
-<!-- Formulario Oculto para Eliminar -->
-<form id="formDeleteActo" action="" method="POST" class="hidden">
-    @csrf
-    @method('DELETE')
-</form>
-
-<!-- Modal 4: Confirmar Eliminación -->
-<div id="modalEliminarOverlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200" onclick="closeDeleteModal()">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-md w-full p-6 text-center transform transition-transform duration-200 scale-95 overflow-hidden space-y-4" onclick="event.stopPropagation()">
-        
-        <div class="w-16 h-16 rounded-3xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center text-2xl mx-auto shadow-sm">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-        </div>
-
-        <div>
-            <h3 class="text-lg font-extrabold text-slate-800 tracking-tight">¿Eliminar Reporte?</h3>
-            <p class="text-xs text-slate-500 font-medium mt-1.5 leading-relaxed">
-                Estás a punto de eliminar el reporte de <span id="deleteModalTitulo" class="font-bold text-rose-600"></span>. Esta acción no se puede deshacer y borrará también las evidencias fotográficas asociadas.
-            </p>
-        </div>
-
-        <div class="flex items-center justify-center gap-3 pt-2">
-            <button type="button" onclick="closeDeleteModal()" class="px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
-                Cancelar
-            </button>
-            <button type="button" id="btnConfirmarEliminar" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
-                <i class="fa-solid fa-trash-can text-xs"></i>
-                <span>Sí, eliminar reporte</span>
-            </button>
-        </div>
-    </div>
-</div>
 
 <!-- Modal 3: Detalle Completo con Galería de Fotos -->
 <div id="modalDetalleOverlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200" onclick="closeDetailModal()">
@@ -939,7 +899,6 @@
     function openRegisterModal() { toggleModal('modalRegistrarOverlay', true); }
     function closeRegisterModal() { toggleModal('modalRegistrarOverlay', false); }
     function closeEditModal() { toggleModal('modalEditarOverlay', false); }
-    function closeDeleteModal() { toggleModal('modalEliminarOverlay', false); }
     function closeDetailModal() { toggleModal('modalDetalleOverlay', false); }
 
     function getCardData(el) {
@@ -962,7 +921,8 @@
 
     function handleRegistrarFiles(fileList) {
         if (!fileList) return;
-        for (const f of Array.from(fileList)) {
+        const validFiles = typeof window.sstFiltrarImagenesEvidencia === 'function' ? window.sstFiltrarImagenesEvidencia(fileList, 'dropZoneRegistrar') : Array.from(fileList);
+        for (const f of validFiles) {
             if (regFiles.length < 3 && !regFiles.some(e => e.name === f.name && e.size === f.size)) {
                 regFiles.push(f);
             }
@@ -1070,7 +1030,8 @@
 
     function handleEditFiles(fileList) {
         if (!fileList) return;
-        for (const f of Array.from(fileList)) {
+        const validFiles = typeof window.sstFiltrarImagenesEvidencia === 'function' ? window.sstFiltrarImagenesEvidencia(fileList, 'editUploadArea') : Array.from(fileList);
+        for (const f of validFiles) {
             if (editNew.length + editExisting.length < 3 && !editNew.some(e => e.name === f.name && e.size === f.size)) {
                 editNew.push(f);
             }
@@ -1157,18 +1118,6 @@
         } else {
             gridNew.classList.add('hidden');
         }
-    }
-
-    // =========================================================================
-    // ELIMINAR: Confirmación
-    // =========================================================================
-    function confirmDeleteActo(btn) {
-        const data = getCardData(btn);
-        if (!data) return;
-        document.getElementById('formDeleteActo').action = URL_BASE + '/' + data.id;
-        document.getElementById('deleteModalTitulo').textContent = '"' + (data.lugar_especifico || data.lugar_formacion || 'Acto Inseguro') + '"';
-        document.getElementById('btnConfirmarEliminar').onclick = () => document.getElementById('formDeleteActo').submit();
-        toggleModal('modalEliminarOverlay', true);
     }
 
     // =========================================================================

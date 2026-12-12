@@ -22,7 +22,7 @@ class ContactoEmergenciaController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        if ($user->roles->contains('slug', 'sst.aprendiz') || $user->roles->contains('slug', 'sst.funcionario') || $user->roles->contains('slug', 'sst.admin') || $user->hasSuperAdmin()) {
+        if ($user->roles->contains('slug', 'sst.aprendiz') || $user->roles->contains('slug', 'sst.admin') || $user->hasSuperAdmin()) {
 
             $contactos = ContactoEmergencia::where('estado', 'activo')
                 ->orderBy('nombre', 'asc')

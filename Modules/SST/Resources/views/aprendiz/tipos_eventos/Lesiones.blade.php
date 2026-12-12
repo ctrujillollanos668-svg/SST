@@ -1,4 +1,9 @@
-@extends('sst::components.layouts.aprendiz')
+@php
+    $sstLayout = (auth()->check() && (auth()->user()->hasSuperAdmin() || (auth()->user()->roles && auth()->user()->roles->contains('slug', 'sst.admin'))))
+        ? 'sst::components.layouts.admin'
+        : 'sst::components.layouts.aprendiz';
+@endphp
+@extends($sstLayout)
 
 @section('title', 'Lesiones de Trabajo • SST')
 
@@ -43,21 +48,6 @@
             <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 p-1 cursor-pointer">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
-        </div>
-    @endif
-
-    <!-- Alerta de Errores de Validación -->
-    @if($errors->any())
-        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-800 shadow-xs">
-            <div class="flex items-center gap-2 mb-1.5">
-                <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
-                <span class="text-xs font-bold">Por favor verifica los siguientes campos:</span>
-            </div>
-            <ul class="list-disc list-inside text-xs space-y-0.5 text-rose-700">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
         </div>
     @endif
 
@@ -233,6 +223,12 @@
                                                 <span>Instructor: {{ $data['instructor_responsable'] }}</span>
                                             </span>
                                         @endif
+                                        @if(!empty($data['reportado_por_nombre']))
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-sky-50 text-sky-800 border border-sky-200/80 font-bold">
+                                                <i class="fa-solid fa-user-pen text-sky-600"></i>
+                                                <span>Registrado por: {{ $data['reportado_por_nombre'] }}</span>
+                                            </span>
+                                        @endif
                                     </div>
 
                                     <!-- Fila 3: Descripción & Botones de Acción -->
@@ -250,10 +246,6 @@
                                             @endcan
                                             @can('delete', $item)
 
-                                            <!-- Botón Eliminar -->
-                                            <button type="button" onclick="event.stopPropagation(); confirmDeleteLesion(this)" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 flex items-center justify-center text-xs font-bold border border-rose-200 shadow-2xs transition cursor-pointer" title="Eliminar reporte">
-                                                <i class="fa-solid fa-trash-can"></i>
-                                            </button>
                                             @endcan
                                         </div>
                                     </div>
@@ -432,7 +424,7 @@
                 </div>
                 
                 <div id="dropZoneRegistrar" class="relative border-2 border-dashed border-slate-200 rounded-2xl p-5 text-center hover:border-[#39A900] hover:bg-emerald-50/20 transition-all bg-slate-50/50 cursor-pointer group" onclick="document.getElementById('inputEvidenciaFile').click()">
-                    <input type="file" id="inputEvidenciaFile" name="evidencias[]" multiple accept="image/*" class="hidden" onchange="handleRegistrarFiles(this.files)">
+                    <input type="file" id="inputEvidenciaFile" name="evidencias[]" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" onchange="handleRegistrarFiles(this.files)">
                     <div class="flex flex-col items-center justify-center space-y-2">
                         <div class="w-11 h-11 rounded-2xl bg-white text-slate-400 group-hover:text-[#39A900] group-hover:scale-105 flex items-center justify-center text-xl shadow-2xs transition-all border border-slate-200/60">
                             <i class="fa-solid fa-images"></i>
@@ -631,7 +623,7 @@
 
                 <!-- Dropzone para añadir nuevas fotos -->
                 <div id="dropZoneEditar" class="relative border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-[#39A900] hover:bg-emerald-50/20 transition bg-slate-50/40 cursor-pointer group" onclick="document.getElementById('inputEditEvidenciaFile').click()">
-                    <input type="file" id="inputEditEvidenciaFile" name="evidencias[]" multiple accept="image/*" class="hidden" onchange="handleEditarFiles(this.files)">
+                    <input type="file" id="inputEditEvidenciaFile" name="evidencias[]" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" onchange="handleEditarFiles(this.files)">
                     <div class="flex flex-col items-center justify-center space-y-1">
                         <div class="w-9 h-9 rounded-xl bg-white text-slate-400 group-hover:text-[#39A900] flex items-center justify-center text-sm shadow-2xs border border-slate-200/60">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -666,32 +658,6 @@
 <!-- ========================================================================= -->
 <!-- MODAL 3: CONFIRMACIÓN PARA ELIMINAR LESIÓN                                -->
 <!-- ========================================================================= -->
-<div id="modalEliminarOverlay" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200" onclick="closeDeleteModal()">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-sm w-full p-6 text-center transform transition-transform duration-200 scale-95" onclick="event.stopPropagation()">
-        
-        <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-2xl mx-auto mb-4 border border-rose-100 shadow-2xs">
-            <i class="fa-solid fa-trash-can"></i>
-        </div>
-
-        <h3 class="font-extrabold text-base text-slate-900 tracking-tight">¿Eliminar reporte?</h3>
-        <p class="text-xs text-slate-500 mt-1 mb-4 leading-relaxed">
-            Estás a punto de eliminar el reporte de <span id="deleteModalTitulo" class="font-bold text-slate-800"></span>. Esta acción no se puede deshacer.
-        </p>
-
-        <form id="formDeleteLesion" action="" method="POST" class="flex items-center justify-center gap-2.5">
-            @csrf
-            @method('DELETE')
-            <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
-                Cancelar
-            </button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs font-bold shadow-xs transition cursor-pointer">
-                Sí, eliminar
-            </button>
-        </form>
-
-    </div>
-</div>
-
 <!-- ========================================================================= -->
 <!-- MODAL 4: DETALLE COMPLETO DE LA LESIÓN CON GALERÍA Y RESPUESTA SST         -->
 <!-- ========================================================================= -->
@@ -924,7 +890,6 @@
     function openRegisterModal() { toggleModal('modalRegistrarOverlay', true); }
     function closeRegisterModal() { toggleModal('modalRegistrarOverlay', false); }
     function closeEditModal() { toggleModal('modalEditarOverlay', false); }
-    function closeDeleteModal() { toggleModal('modalEliminarOverlay', false); }
     function closeDetailModal() { toggleModal('modalDetalleOverlay', false); }
 
     function getCardData(el) {
@@ -947,7 +912,8 @@
 
     function handleRegistrarFiles(fileList) {
         if (!fileList) return;
-        for (const f of Array.from(fileList)) {
+        const validFiles = typeof window.sstFiltrarImagenesEvidencia === 'function' ? window.sstFiltrarImagenesEvidencia(fileList, 'dropZoneRegistrar') : Array.from(fileList);
+        for (const f of validFiles) {
             if (regFiles.length < 3 && !regFiles.some(e => e.name === f.name && e.size === f.size)) {
                 regFiles.push(f);
             }
@@ -1050,7 +1016,8 @@
 
     function handleEditarFiles(fileList) {
         if (!fileList) return;
-        for (const f of Array.from(fileList)) {
+        const validFiles = typeof window.sstFiltrarImagenesEvidencia === 'function' ? window.sstFiltrarImagenesEvidencia(fileList, 'dropZoneEditar') : Array.from(fileList);
+        for (const f of validFiles) {
             if (editNew.length + editExisting.length < 3 && !editNew.some(e => e.name === f.name && e.size === f.size)) {
                 editNew.push(f);
             }
@@ -1146,17 +1113,6 @@
         } else {
             gridNew.classList.add('hidden');
         }
-    }
-
-    // =========================================================================
-    // ELIMINAR: Confirmación
-    // =========================================================================
-    function confirmDeleteLesion(btn) {
-        const data = getCardData(btn);
-        if (!data) return;
-        document.getElementById('formDeleteLesion').action = URL_BASE + '/' + data.id;
-        document.getElementById('deleteModalTitulo').textContent = '"' + (data.tipo_lesion || 'Lesión') + '"';
-        toggleModal('modalEliminarOverlay', true);
     }
 
     // =========================================================================
