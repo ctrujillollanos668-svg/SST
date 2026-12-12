@@ -15,11 +15,17 @@ class DashboardStatsService
      *
      * @return array{actividadesStats: array<string, mixed>, eventosStats: array<string, mixed>, inspeccionesStats: array<string, mixed>}
      */
-    public function getDashboardStats(): array
+    public function getDashboardStats(string $periodo = 'todo'): array
     {
+        $rango = $this->resolverRango($periodo);
+
         // 1. Actividades SST
-        $actRows = ActividadSST::query()
-            ->select('estado', 'tipo_actividad', DB::raw('COUNT(*) as total'))
+        $actQuery = ActividadSST::query()
+            ->select('estado', 'tipo_actividad', DB::raw('COUNT(*) as total'));
+        if ($rango) {
+            $actQuery->whereBetween('fecha', [$rango[0]->toDateString(), $rango[1]->toDateString()]);
+        }
+        $actRows = $actQuery
             ->groupBy('estado', 'tipo_actividad')
             ->get();
 
@@ -27,21 +33,45 @@ class DashboardStatsService
         $actividadesRealizadas = 0;
         $actividadesProgramadas = 0;
         $actividadesCanceladas = 0;
-        $actividadesPorTipo = [];
+        $tiposBase = ['Pausa Activa', 'Charla', 'Sensibilización'];
+        $actividadesPorTipo = array_fill_keys($tiposBase, 0);
+        $actividadesPorTipoEstado = [];
+        foreach ($tiposBase as $tb) {
+            $actividadesPorTipoEstado[$tb] = [
+                'total' => 0,
+                'realizadas' => 0,
+                'programadas' => 0,
+                'canceladas' => 0,
+            ];
+        }
 
         foreach ($actRows as $row) {
             $count = (int) $row->total;
             $totalActividades += $count;
+            $tipo = $row->tipo_actividad ?: 'Otras';
+
+            if (! isset($actividadesPorTipoEstado[$tipo])) {
+                $actividadesPorTipoEstado[$tipo] = [
+                    'total' => 0,
+                    'realizadas' => 0,
+                    'programadas' => 0,
+                    'canceladas' => 0,
+                ];
+            }
+
+            $actividadesPorTipoEstado[$tipo]['total'] += $count;
 
             if (in_array($row->estado, ['Realizada', 'Completada'], true)) {
                 $actividadesRealizadas += $count;
+                $actividadesPorTipoEstado[$tipo]['realizadas'] += $count;
             } elseif ($row->estado === 'Programada') {
                 $actividadesProgramadas += $count;
+                $actividadesPorTipoEstado[$tipo]['programadas'] += $count;
             } elseif ($row->estado === 'Cancelada') {
                 $actividadesCanceladas += $count;
+                $actividadesPorTipoEstado[$tipo]['canceladas'] += $count;
             }
 
-            $tipo = $row->tipo_actividad ?: 'Otras';
             $actividadesPorTipo[$tipo] = ($actividadesPorTipo[$tipo] ?? 0) + $count;
         }
 
@@ -52,11 +82,16 @@ class DashboardStatsService
             'canceladas' => $actividadesCanceladas,
             'cumplimiento_pct' => $totalActividades > 0 ? round(($actividadesRealizadas / $totalActividades) * 100, 1) : 0,
             'por_tipo' => $actividadesPorTipo,
+            'por_tipo_estado' => $actividadesPorTipoEstado,
         ];
 
         // 2. Tipos de Eventos
-        $evRows = TipoEvento::query()
-            ->select('tipo_categoria', 'estado', DB::raw('COUNT(*) as total'))
+        $evQuery = TipoEvento::query()
+            ->select('tipo_categoria', 'estado', DB::raw('COUNT(*) as total'));
+        if ($rango) {
+            $evQuery->whereBetween('created_at', [$rango[0], $rango[1]]);
+        }
+        $evRows = $evQuery
             ->groupBy('tipo_categoria', 'estado')
             ->get();
 
@@ -98,8 +133,12 @@ class DashboardStatsService
         ];
 
         // 3. Inspecciones y Hallazgos SST
-        $inspRows = InspeccionSST::query()
-            ->select('estado', 'tipo_inspeccion', DB::raw('COUNT(*) as total'))
+        $inspQuery = InspeccionSST::query()
+            ->select('estado', 'tipo_inspeccion', DB::raw('COUNT(*) as total'));
+        if ($rango) {
+            $inspQuery->whereBetween('fecha_inspeccion', [$rango[0]->toDateString(), $rango[1]->toDateString()]);
+        }
+        $inspRows = $inspQuery
             ->groupBy('estado', 'tipo_inspeccion')
             ->get();
 
@@ -122,8 +161,12 @@ class DashboardStatsService
             $inspeccionesPorTipo[$tipoInsp] = ($inspeccionesPorTipo[$tipoInsp] ?? 0) + $count;
         }
 
-        $hallazgoRows = HallazgoInspeccion::query()
-            ->select('estado', DB::raw('COUNT(*) as total'))
+        $hallazgoQuery = HallazgoInspeccion::query()
+            ->select('estado', DB::raw('COUNT(*) as total'));
+        if ($rango) {
+            $hallazgoQuery->whereBetween('created_at', [$rango[0], $rango[1]]);
+        }
+        $hallazgoRows = $hallazgoQuery
             ->groupBy('estado')
             ->get();
 
@@ -155,5 +198,16 @@ class DashboardStatsService
         ];
 
         return compact('actividadesStats', 'eventosStats', 'inspeccionesStats');
+    }
+
+    private function resolverRango(string $periodo): ?array
+    {
+        return match ($periodo) {
+            'dia' => [now()->startOfDay(), now()->endOfDay()],
+            'semana' => [now()->startOfWeek(), now()->endOfWeek()],
+            'mes' => [now()->startOfMonth(), now()->endOfMonth()],
+            'anio' => [now()->startOfYear(), now()->endOfYear()],
+            default => null,
+        };
     }
 }
