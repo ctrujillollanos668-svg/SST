@@ -160,7 +160,8 @@
                                 'seguimiento' => $esSeguimiento,
                                 'fecha_seguimiento' => !empty($meta['fecha_seguimiento']) ? \Carbon\Carbon::parse($meta['fecha_seguimiento'])->format('Y-m-d') : ($esSeguimiento ? \Carbon\Carbon::parse($item->fecha_inspeccion ?? now())->addDays(7)->format('Y-m-d') : ''),
                                 'fecha_seguimiento_formato' => $fechaSeguimientoPlazo,
-                                'evidencias' => $evidencias
+                                'evidencias' => $evidencias,
+                                'seguimientos' => $meta['seguimientos'] ?? []
                             ];
                             $encodedItem = base64_encode(json_encode($payloadItem, JSON_UNESCAPED_UNICODE));
                         @endphp
@@ -767,6 +768,15 @@
                 </div>
             </div>
 
+            <!-- Fila 6: Historial de Seguimientos Paso a Paso -->
+            <div id="detalleHistorialSeguimientos" class="space-y-2 hidden pt-2 border-t border-slate-100">
+                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left text-sky-600"></i> Historial de Seguimientos
+                </label>
+                <div id="detalleHistorialLista" class="space-y-2.5">
+                </div>
+            </div>
+
         </div>
 
         <!-- Footer con botones -->
@@ -1037,6 +1047,58 @@
             closeModalDetalle();
             abrirModalEdicion(currentCardElementForEdit);
         };
+
+        // Renderizar historial de seguimientos en el modal de detalle
+        const contHist = document.getElementById('detalleHistorialSeguimientos');
+        const listaHist = document.getElementById('detalleHistorialLista');
+        const seguimientos = Array.isArray(data.seguimientos) ? data.seguimientos : [];
+        if (contHist && listaHist) {
+            if (seguimientos.length > 0) {
+                contHist.classList.remove('hidden');
+                listaHist.innerHTML = '';
+                seguimientos.forEach((seg, sIdx) => {
+                    const card = document.createElement('div');
+                    card.className = 'p-3 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2 text-xs';
+                    const pasoNum = seg.paso || (sIdx + 1);
+                    const esFinal = seg.estado === 'completada';
+                    const badgeHtml = esFinal
+                        ? '<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">Finalizado</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-sky-100 text-sky-800 border border-sky-200">En Seguimiento</span>';
+
+                    card.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-extrabold text-slate-900">Paso ${pasoNum} • ${seg.usuario || 'Aprendiz SST'}</span>
+                            <div class="flex items-center gap-1.5">
+                                ${badgeHtml}
+                                <span class="text-[10px] text-slate-400 font-semibold">${seg.fecha || ''}</span>
+                            </div>
+                        </div>
+                        <p class="text-slate-700 whitespace-pre-line leading-relaxed">${seg.observacion || ''}</p>
+                    `;
+
+                    const segFotos = Array.isArray(seg.evidencias) ? seg.evidencias : [];
+                    if (segFotos.length > 0) {
+                        const grid = document.createElement('div');
+                        grid.className = 'grid grid-cols-3 gap-2 pt-1';
+                        segFotos.forEach((url, fIdx) => {
+                            const thumb = document.createElement('div');
+                            thumb.className = 'relative rounded-xl overflow-hidden border border-slate-200 aspect-video cursor-pointer group';
+                            thumb.innerHTML = `<img src="${url}" class="w-full h-full object-cover group-hover:scale-105 transition" alt="Evidencia paso ${pasoNum}">`;
+                            thumb.onclick = (ev) => {
+                                ev.stopPropagation();
+                                abrirVisorImagen(url, segFotos, fIdx);
+                            };
+                            grid.appendChild(thumb);
+                        });
+                        card.appendChild(grid);
+                    }
+                    listaHist.appendChild(card);
+                });
+            } else {
+                contHist.classList.add('hidden');
+                listaHist.innerHTML = '';
+            }
+        }
 
         // Mostrar modal
         document.getElementById('modalDetalle').classList.remove('hidden');

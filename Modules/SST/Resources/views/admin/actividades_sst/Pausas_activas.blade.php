@@ -289,7 +289,7 @@
             </button>
         </div>
 
-        <form action="{{ route('SST.admin.pausas_activas.store') }}" method="POST" class="space-y-4">
+        <form action="{{ route('SST.admin.pausas_activas.store') }}" method="POST" class="space-y-4" onsubmit="return validarFormularioPausa('register')">
             @csrf
 
             <!-- Actividad en Realizar / Dinámica -->
@@ -313,17 +313,21 @@
             <div class="grid grid-cols-3 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Fecha *</label>
-                    <input type="date" name="fecha" id="register_fecha" value="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
+                    <input type="date" name="fecha" id="register_fecha" min="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" value="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Hora Inicio *</label>
-                    <input type="time" name="hora_inicio" value="10:00" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
+                    <input type="time" name="hora_inicio" id="register_hora_inicio" min="08:00" max="15:00" value="08:00" required oninput="actualizarHoraFinPausa(this, 'register_hora_fin', 'register')" onchange="actualizarHoraFinPausa(this, 'register_hora_fin', 'register')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Hora Fin</label>
-                    <input type="time" name="hora_fin" value="10:15" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Hora Fin (máx 30m)</label>
+                    <input type="time" name="hora_fin" id="register_hora_fin" min="08:01" max="15:30" value="08:30" oninput="validarHoraFinPausa('register', true)" onchange="validarHoraFinPausa('register', true)" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
                 </div>
             </div>
+            <p id="error_register_hora" class="hidden text-[11px] font-bold text-rose-600 -mt-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span></span>
+            </p>
 
             <!-- Ambiente / Unidad -->
             <div>
@@ -356,11 +360,11 @@
                 </div>
             </div>
 
-            <!-- Ficha o Programa y Estado -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Ficha o Programa</label>
-                    <div class="relative" id="create_ficha_combo_container">
+            <!-- Ficha o Programa (Estado automático: Programada) -->
+            <input type="hidden" name="estado" value="Programada">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Ficha o Programa</label>
+                <div class="relative" id="create_ficha_combo_container">
                         <input type="text" 
                                name="ficha_programa" 
                                id="create_ficha_programa"
@@ -403,15 +407,6 @@
                         </div>
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Estado *</label>
-                    <select name="estado" required class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold cursor-pointer">
-                        <option value="Programada" selected>Programada</option>
-                        <option value="Realizada">Realizada</option>
-                        <option value="Cancelada">Cancelada</option>
-                    </select>
-                </div>
-            </div>
 
             <!-- Observación -->
             <div>
@@ -446,7 +441,7 @@
             </button>
         </div>
 
-        <form id="formEdit" method="POST" class="space-y-4">
+        <form id="formEdit" method="POST" class="space-y-4" onsubmit="return validarFormularioPausa('edit')">
             @csrf
             @method('PUT')
 
@@ -467,17 +462,21 @@
             <div class="grid grid-cols-3 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Fecha *</label>
-                    <input type="date" name="fecha" id="edit_fecha" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
+                    <input type="date" name="fecha" id="edit_fecha" min="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Hora Inicio *</label>
-                    <input type="time" name="hora_inicio" id="edit_hora_inicio" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
+                    <input type="time" name="hora_inicio" id="edit_hora_inicio" min="08:00" max="15:00" required oninput="actualizarHoraFinPausa(this, 'edit_hora_fin', 'edit')" onchange="actualizarHoraFinPausa(this, 'edit_hora_fin', 'edit')" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Hora Fin</label>
-                    <input type="time" name="hora_fin" id="edit_hora_fin" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Hora Fin (máx 30m)</label>
+                    <input type="time" name="hora_fin" id="edit_hora_fin" min="08:01" max="15:30" oninput="validarHoraFinPausa('edit', true)" onchange="validarHoraFinPausa('edit', true)" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
                 </div>
             </div>
+            <p id="error_edit_hora" class="hidden text-[11px] font-bold text-rose-600 -mt-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span></span>
+            </p>
 
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Ambiente / Unidad *</label>
@@ -763,6 +762,138 @@
         });
     }
 
+    function mostrarErrorHoraPausa(prefix, msg, showNative) {
+        const errEl = document.getElementById(`error_${prefix}_hora`);
+        const finEl = document.getElementById(`${prefix}_hora_fin`);
+        const inicioEl = document.getElementById(`${prefix}_hora_inicio`);
+        const visibleFin = finEl?._flatpickr?.altInput || finEl;
+
+        if (errEl) {
+            if (msg) {
+                errEl.querySelector('span').textContent = msg;
+                errEl.classList.remove('hidden');
+            } else {
+                errEl.classList.add('hidden');
+            }
+        }
+
+        [finEl, inicioEl].forEach(el => {
+            const vis = el?._flatpickr?.altInput || el;
+            if (!vis) return;
+            if (msg) {
+                vis.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+            } else {
+                vis.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+            }
+        });
+
+        if (visibleFin && typeof visibleFin.setCustomValidity === 'function') {
+            visibleFin.setCustomValidity(msg || '');
+            if (msg && showNative) {
+                visibleFin.reportValidity();
+            }
+        }
+    }
+
+    function minutosAHora(totalMin) {
+        const clamped = Math.max(0, Math.min(23 * 60 + 59, totalMin));
+        const hh = String(Math.floor(clamped / 60)).padStart(2, '0');
+        const mm = String(clamped % 60).padStart(2, '0');
+        return `${hh}:${mm}`;
+    }
+
+    function horaAMinutos(hhmm) {
+        const partes = String(hhmm || '').substring(0, 5).split(':');
+        if (partes.length !== 2) return null;
+        const h = parseInt(partes[0], 10);
+        const m = parseInt(partes[1], 10);
+        if (isNaN(h) || isNaN(m)) return null;
+        return h * 60 + m;
+    }
+
+    function actualizarRangoHoraFinPausa(prefix, setDefault30) {
+        const inicioEl = document.getElementById(`${prefix}_hora_inicio`);
+        const finEl = document.getElementById(`${prefix}_hora_fin`);
+        if (!inicioEl || !finEl) return;
+
+        const minInicio = horaAMinutos(inicioEl.value);
+        if (minInicio === null) return;
+
+        const minAllowed = minInicio + 5;
+        const maxAllowed = Math.min(minInicio + 30, 15 * 60 + 30);
+        const minStr = minutosAHora(minAllowed);
+        const maxStr = minutosAHora(maxAllowed);
+
+        finEl.setAttribute('min', minStr);
+        finEl.setAttribute('max', maxStr);
+
+        if (setDefault30) {
+            finEl.value = maxStr;
+        }
+    }
+
+    function actualizarHoraFinPausa(inputInicio, idFin, prefix) {
+        if (!inputInicio) return;
+        const val = (inputInicio.value || '').substring(0, 5);
+        if (!val) {
+            mostrarErrorHoraPausa(prefix, '', false);
+            return;
+        }
+        if (val < '08:00') {
+            inputInicio.value = '08:00';
+        } else if (val > '15:00') {
+            inputInicio.value = '15:00';
+        }
+
+        actualizarRangoHoraFinPausa(prefix, true);
+        validarHoraFinPausa(prefix, false);
+    }
+
+    function validarHoraFinPausa(prefix, showNative) {
+        const inicioEl = document.getElementById(`${prefix}_hora_inicio`);
+        const finEl = document.getElementById(`${prefix}_hora_fin`);
+        if (!inicioEl || !finEl) return true;
+
+        const inicio = (inicioEl.value || '').substring(0, 5);
+        let fin = (finEl.value || '').substring(0, 5);
+
+        if (inicio && (inicio < '08:00' || inicio > '15:00')) {
+            mostrarErrorHoraPausa(prefix, 'La hora de inicio debe estar entre 8:00 AM y 3:00 PM.', showNative);
+            return false;
+        }
+
+        const minInicio = horaAMinutos(inicio);
+        const minFin = horaAMinutos(fin);
+
+        if (minInicio !== null && minFin !== null) {
+            const minAllowed = minInicio + 5;
+            const maxAllowed = Math.min(minInicio + 30, 15 * 60 + 30);
+
+            if (minFin < minAllowed) {
+                const minStr = minutosAHora(minAllowed);
+                finEl.value = minStr;
+                mostrarErrorHoraPausa(prefix, 'La pausa activa debe durar mínimo 5 minutos.', showNative);
+                return false;
+            }
+            if (minFin > maxAllowed) {
+                const maxStr = minutosAHora(maxAllowed);
+                finEl.value = maxStr;
+                mostrarErrorHoraPausa(prefix, 'La duración máxima de una pausa activa es de 30 minutos (máx. 3:30 PM).', showNative);
+                return false;
+            }
+        }
+        mostrarErrorHoraPausa(prefix, '', false);
+        return true;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        actualizarRangoHoraFinPausa('register', true);
+    });
+
+    function validarFormularioPausa(prefix) {
+        return validarHoraFinPausa(prefix, true);
+    }
+
     function openRegisterModal() {
         document.getElementById('modalRegister').classList.remove('hidden');
     }
@@ -781,6 +912,7 @@
         document.getElementById('edit_descripcion').value = item.descripcion || '';
         document.getElementById('edit_fecha').value = item.fecha || '';
         document.getElementById('edit_hora_inicio').value = item.hora_inicio ? item.hora_inicio.substring(0, 5) : '';
+        actualizarRangoHoraFinPausa('edit', false);
         document.getElementById('edit_hora_fin').value = item.hora_fin ? item.hora_fin.substring(0, 5) : '';
         const editLugar = document.getElementById('edit_lugar');
         if (editLugar) {

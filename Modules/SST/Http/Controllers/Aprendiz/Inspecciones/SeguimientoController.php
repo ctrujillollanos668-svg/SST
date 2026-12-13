@@ -134,6 +134,7 @@ class SeguimientoController extends Controller
             'descripcion' => $request->input('descripcion') ?? '',
             'seguimiento' => $isSeguimiento,
             'evidencias' => array_slice($rutasFotos, 0, 3),
+            'seguimientos' => $metaExistente['seguimientos'] ?? [],
         ];
 
         $inspeccion->update([
@@ -155,7 +156,7 @@ class SeguimientoController extends Controller
         }
         $hallazgo->save();
 
-        if ($request->wantsJson() || $request->ajax()) {
+        if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'message' => 'Inspección actualizada exitosamente.',
@@ -169,6 +170,84 @@ class SeguimientoController extends Controller
     }
 
     /**
+     * Registra un nuevo avance de seguimiento (con observación y evidencias) o finaliza la inspección.
+     */
+    public function atender(Request $request, $id)
+    {
+        $inspeccion = InspeccionSST::findOrFail($id);
+        Gate::authorize('update', $inspeccion);
+
+        $request->validate([
+            'observacion' => 'required|string|max:1000',
+            'fecha_seguimiento' => 'nullable|date',
+            'fotos.*' => 'nullable|image|max:5120',
+        ], [
+            'observacion.required' => 'Debe ingresar una observación o avance del seguimiento.',
+        ]);
+
+        $meta = json_decode($inspeccion->observaciones, true) ?? [];
+        $seguimientos = is_array($meta['seguimientos'] ?? null) ? $meta['seguimientos'] : [];
+
+        // Procesar evidencias de este paso de seguimiento
+        $rutasFotosPaso = [];
+        if ($request->hasFile('fotos')) {
+            foreach ($request->file('fotos') as $foto) {
+                $path = $foto->store('inspecciones', 'public');
+                $rutasFotosPaso[] = asset('storage/'.$path);
+            }
+        }
+        if ($request->has('fotos_base64')) {
+            $base64List = json_decode($request->input('fotos_base64'), true);
+            if (is_array($base64List)) {
+                $rutasFotosPaso = array_merge($rutasFotosPaso, Base64ImageHelper::storeSafeList($base64List, 'inspecciones', 3));
+            }
+        }
+        $rutasFotosPaso = array_slice($rutasFotosPaso, 0, 3);
+
+        $mantenerSeguimiento = $request->boolean('mantener_seguimiento');
+        $user = Auth::user();
+        $nombreUsuario = $user
+            ? (trim(($user->person->first_name ?? '').' '.($user->person->first_last_name ?? '')) ?: ($user->nickname ?? $user->name ?? 'Aprendiz SST'))
+            : 'Aprendiz SST';
+
+        $seguimientos[] = [
+            'paso' => count($seguimientos) + 1,
+            'fecha' => now('America/Bogota')->format('d/m/Y h:i A'),
+            'usuario' => $nombreUsuario,
+            'observacion' => $request->input('observacion'),
+            'estado' => $mantenerSeguimiento ? 'en_proceso' : 'completada',
+            'evidencias' => $rutasFotosPaso,
+        ];
+
+        $meta['seguimiento'] = $mantenerSeguimiento;
+        if ($mantenerSeguimiento && $request->filled('fecha_seguimiento')) {
+            $meta['fecha_seguimiento'] = $request->input('fecha_seguimiento');
+        }
+        $meta['seguimientos'] = $seguimientos;
+
+        $nuevoEstado = $mantenerSeguimiento ? 'en_proceso' : 'completada';
+
+        $inspeccion->update([
+            'estado' => $nuevoEstado,
+            'observaciones' => json_encode($meta, JSON_UNESCAPED_UNICODE),
+        ]);
+
+        $hallazgo = HallazgoInspeccion::firstOrNew(['id_inspeccion' => $inspeccion->id_inspeccion]);
+        $hallazgo->descripcion_hallazgo = $meta['descripcion'] ?? ($hallazgo->descripcion_hallazgo ?: 'Inspección de seguridad.');
+        $hallazgo->responsable = $meta['responsable'] ?? ($hallazgo->responsable ?: $nombreUsuario);
+        $hallazgo->fecha_compromiso = $meta['fecha_seguimiento'] ?? null;
+        $hallazgo->estado = $mantenerSeguimiento ? 'en_proceso' : 'cerrado';
+        $hallazgo->accion_correctiva = $request->input('observacion');
+        $hallazgo->save();
+
+        $mensaje = $mantenerSeguimiento
+            ? 'Avance de seguimiento (Paso '.count($seguimientos).') registrado correctamente.'
+            : 'Seguimiento finalizado. La inspección pasó a estado Finalizada.';
+
+        return redirect()->back()->with('success', $mensaje);
+    }
+
+    /**
      * Elimina una inspección de la base de datos.
      */
     public function destroy($id)
@@ -179,7 +258,7 @@ class SeguimientoController extends Controller
         HallazgoInspeccion::where('id_inspeccion', $id)->delete();
         $inspeccion->delete();
 
-        if (request()->wantsJson() || request()->ajax()) {
+        if (request()->wantsJson()) {
             return response()->json(['success' => true, 'message' => 'Inspección eliminada exitosamente.']);
         }
 

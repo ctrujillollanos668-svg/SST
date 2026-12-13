@@ -16,13 +16,59 @@ class StoreUpdateActividadRequest extends FormRequest
      */
     public function rules(): array
     {
+        $routeName = (string) ($this->route()?->getName() ?? '');
+        $esPausaActiva = str_contains($routeName, 'pausas_activas');
+        $esCharlaOSensibilizacion = str_contains($routeName, 'charlas') || str_contains($routeName, 'sensibilizacion');
+        $hoy = \Carbon\Carbon::now('America/Bogota')->format('Y-m-d');
+
         return [
             'titulo' => ['required', 'string', 'max:150', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
             'descripcion' => 'nullable|string|max:500',
             'actividad_a_realizar' => 'nullable|string|max:500',
-            'fecha' => 'required|date',
-            'hora_inicio' => 'required',
-            'hora_fin' => 'nullable',
+            'fecha' => array_values(array_filter([
+                'required',
+                'date',
+                ($esPausaActiva || $esCharlaOSensibilizacion) ? "after_or_equal:{$hoy}" : null,
+            ])),
+            'hora_inicio' => array_values(array_filter([
+                'required',
+                $esPausaActiva ? function ($attribute, $value, $fail) {
+                    $hora = substr((string) $value, 0, 5);
+                    if ($hora < '08:00' || $hora > '15:00') {
+                        $fail('La hora de inicio para Pausas Activas debe estar entre 8:00 AM y 3:00 PM.');
+                    }
+                } : null,
+                $esCharlaOSensibilizacion ? function ($attribute, $value, $fail) {
+                    $hora = substr((string) $value, 0, 5);
+                    if ($hora < '07:30' || $hora > '15:00') {
+                        $fail('La hora de inicio debe estar entre 7:30 AM y 3:00 PM.');
+                    }
+                } : null,
+            ])),
+            'hora_fin' => array_values(array_filter([
+                'nullable',
+                $esPausaActiva ? function ($attribute, $value, $fail) {
+                    if (empty($value)) {
+                        return;
+                    }
+                    $fin = substr((string) $value, 0, 5);
+                    $inicio = substr((string) $this->input('hora_inicio', ''), 0, 5);
+                    if ($fin > '15:30') {
+                        $fail('La hora fin no puede superar las 3:30 PM.');
+                        return;
+                    }
+                    if (preg_match('/^\d{2}:\d{2}$/', $inicio) && preg_match('/^\d{2}:\d{2}$/', $fin)) {
+                        [$hi, $mi] = array_map('intval', explode(':', $inicio));
+                        [$hf, $mf] = array_map('intval', explode(':', $fin));
+                        $diff = ($hf * 60 + $mf) - ($hi * 60 + $mi);
+                        if ($diff < 5) {
+                            $fail('La pausa activa debe durar mínimo 5 minutos.');
+                        } elseif ($diff > 30) {
+                            $fail('La duración máxima de una pausa activa es de 30 minutos.');
+                        }
+                    }
+                } : null,
+            ])),
             'lugar' => 'required|string|max:150',
             'instructor' => ['nullable', 'string', 'max:150', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
             'responsable' => ['nullable', 'string', 'max:150', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
@@ -30,7 +76,7 @@ class StoreUpdateActividadRequest extends FormRequest
             'participantes' => 'nullable|string|max:255',
             'numero_asistentes' => 'nullable|integer|min:0|max:10000',
             'observaciones' => 'nullable|string|max:500',
-            'estado' => 'required|in:Programada,Realizada,Cancelada',
+            'estado' => ($this->isMethod('POST') ? 'nullable' : 'required').'|in:Programada,Realizada,Cancelada',
         ];
     }
 
@@ -46,6 +92,7 @@ class StoreUpdateActividadRequest extends FormRequest
             'responsable.regex' => 'El campo Responsable SST solo debe contener letras y espacios.',
             'ficha_programa.regex' => 'El campo Ficha o Programa solo debe contener números.',
             'fecha.required' => 'La fecha es obligatoria.',
+            'fecha.after_or_equal' => 'La fecha debe ser de hoy en adelante.',
             'hora_inicio.required' => 'La hora de inicio es obligatoria.',
             'lugar.required' => 'Debe seleccionar un ambiente o unidad.',
             'estado.required' => 'Debe seleccionar un estado válido.',

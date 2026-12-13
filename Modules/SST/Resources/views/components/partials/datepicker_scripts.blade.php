@@ -49,7 +49,16 @@
                 leftBtn.textContent = isRequired ? 'Ahora' : 'Limpiar';
                 leftBtn.addEventListener('click', function () {
                     if (isRequired) {
-                        fp.setDate(new Date(), true);
+                        const now = new Date();
+                        const minD = fp.config.minDate;
+                        const maxD = fp.config.maxDate;
+                        if (maxD && now > maxD) {
+                            fp.setDate(maxD, true);
+                        } else if (minD && now < minD) {
+                            fp.setDate(minD, true);
+                        } else {
+                            fp.setDate(now, true);
+                        }
                     } else {
                         fp.clear();
                     }
@@ -258,6 +267,33 @@
                     return;
                 }
             }
+        }, true);
+
+        // Reposicionar o cerrar popups Flatpickr al hacer scroll dentro de modales o la página
+        document.addEventListener('scroll', function (e) {
+            const target = e.target;
+            if (target && target.closest && target.closest('.flatpickr-calendar')) return;
+
+            document.querySelectorAll('input[data-fp-init="true"]').forEach(function (inp) {
+                const inst = inp._flatpickr;
+                if (!inst || !inst.isOpen) return;
+
+                const anchor = inst.altInput || inst._positionElement || inp;
+                if (!anchor || !document.body.contains(anchor)) {
+                    inst.close();
+                    return;
+                }
+
+                const rect = anchor.getBoundingClientRect();
+                if (rect.bottom < 0 || rect.top > window.innerHeight) {
+                    inst.close();
+                    return;
+                }
+
+                if (typeof inst._positionCalendar === 'function') {
+                    inst._positionCalendar();
+                }
+            });
         }, true);
 
         if (document.readyState === 'loading') {

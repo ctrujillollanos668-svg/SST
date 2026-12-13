@@ -203,6 +203,29 @@
             pointer-events: auto;
         }
 
+        /* Ajuste seguro para descripciones largas en tarjetas, tablas y modales */
+        .item-card,
+        .item-card .flex-1,
+        .line-clamp-1,
+        .line-clamp-2,
+        .whitespace-pre-line {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .line-clamp-1 {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
         /* Estilos globales de impresión para reportes limpios sin sidebar ni navbar */
         @media print {
             * {

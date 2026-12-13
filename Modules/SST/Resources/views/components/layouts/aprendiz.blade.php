@@ -208,6 +208,29 @@
         .modal { display: none !important; }
         .modal.active { display: flex !important; }
 
+        /* Ajuste seguro para descripciones largas en tarjetas, tablas y modales */
+        .item-card,
+        .item-card .flex-1,
+        .line-clamp-1,
+        .line-clamp-2,
+        .whitespace-pre-line {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .line-clamp-1 {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
         /* Estilos globales de impresión para reportes y planillas limpias */
         @media print {
             * {
@@ -381,6 +404,9 @@
         </main>
     </div>
 
+    <!-- Barra de progreso para carga dinámica SPA -->
+    <div id="spaProgressBar" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-[#0A2333] via-[#39A900] to-[#62E31D] z-50 transition-all duration-300 w-0 opacity-0 pointer-events-none"></div>
+
     <!-- Scripts de Interacción -->
     @include('sst::components.partials.datepicker_scripts')
 
@@ -469,7 +495,335 @@
                 });
             }
 
-            // --- 3. Abrir calendario automáticamente al hacer clic en inputs de fecha/hora ---
+            // --- 3. NAVEGACIÓN DINÁMICA SPA APRENDIZ (SIN RECARGAR NI PANTALLAZO BLANCO) ---
+            const progressBar = document.getElementById('spaProgressBar');
+            const mainEl = document.querySelector('main');
+            const headerTitle = document.querySelector('header h2');
+            const pageScriptsEl = document.getElementById('sstPageScripts');
+
+            function startProgress() {
+                if (!progressBar) return;
+                progressBar.style.width = '0%';
+                progressBar.style.opacity = '1';
+                setTimeout(() => { progressBar.style.width = '45%'; }, 50);
+                setTimeout(() => { progressBar.style.width = '75%'; }, 180);
+            }
+
+            function finishProgress() {
+                if (!progressBar) return;
+                progressBar.style.width = '100%';
+                setTimeout(() => {
+                    progressBar.style.opacity = '0';
+                    setTimeout(() => { progressBar.style.width = '0%'; }, 300);
+                }, 150);
+            }
+
+            function executeScripts(container) {
+                if (!container) return;
+                const scripts = container.querySelectorAll('script');
+                const origAddListener = document.addEventListener.bind(document);
+                const domReadyCbs = [];
+                document.addEventListener = function(type, fn, opts) {
+                    if (type === 'DOMContentLoaded' && typeof fn === 'function') {
+                        domReadyCbs.push(fn);
+                        return;
+                    }
+                    return origAddListener(type, fn, opts);
+                };
+                try {
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+                        oldScript.parentNode.replaceChild(newScript, oldScript);
+                    });
+                } finally {
+                    document.addEventListener = origAddListener;
+                }
+                domReadyCbs.forEach(fn => {
+                    try { fn(); } catch (err) { console.error(err); }
+                });
+            }
+
+            function updateSidebarActive(targetUrl) {
+                const urlPath = new URL(targetUrl, window.location.origin).pathname.toLowerCase().replace(/\/+$/, '');
+                document.querySelectorAll('.menu-wrapper').forEach(w => w.classList.remove('flyout-open'));
+
+                document.querySelectorAll('.logo-full, .logo-mini').forEach(logo => {
+                    logo.classList.remove('bg-white', 'text-[#39A900]', 'shadow-xs', 'font-bold');
+                });
+
+                document.querySelectorAll('#sidebarMenu a').forEach(a => {
+                    if (a.classList.contains('logo-full') || a.classList.contains('logo-mini') || a.closest('.logo-full') || a.closest('.logo-mini')) {
+                        a.classList.remove('bg-white', 'text-[#39A900]', 'shadow-xs', 'font-bold');
+                        return;
+                    }
+
+                    const href = a.getAttribute('href');
+                    if (!href || href === '#' || href.startsWith('javascript:')) return;
+
+                    const linkPath = new URL(href, window.location.origin).pathname.toLowerCase().replace(/\/+$/, '');
+                    const isMatch = (urlPath === linkPath) || (urlPath.startsWith(linkPath) && linkPath !== '/sst' && linkPath !== '/sst/aprendiz/dashboard');
+
+                    if (a.closest('.sidebar-flyout')) {
+                        if (isMatch) {
+                            a.classList.add('bg-white/15', 'text-white', 'font-bold');
+                        } else {
+                            a.classList.remove('bg-white/15', 'text-white', 'font-bold');
+                        }
+                    } else if (a.classList.contains('submenu-item')) {
+                        if (isMatch) {
+                            a.classList.add('active-sub');
+                        } else {
+                            a.classList.remove('active-sub');
+                        }
+                    } else if (a.classList.contains('menu-btn-item')) {
+                        const iconBox = a.querySelector('span.w-8');
+                        if (isMatch) {
+                            a.classList.add('bg-white/10', 'font-bold', 'border', 'border-white/10', 'shadow-xs');
+                            if (iconBox) {
+                                iconBox.classList.remove('bg-white/10');
+                                iconBox.classList.add('bg-[#39A900]', 'shadow-md', 'shadow-[#39A900]/30');
+                            }
+                        } else {
+                            a.classList.remove('bg-white/10', 'font-bold', 'border', 'border-white/10', 'shadow-xs');
+                            if (iconBox) {
+                                iconBox.classList.remove('bg-[#39A900]', 'shadow-md', 'shadow-[#39A900]/30');
+                                iconBox.classList.add('bg-white/10');
+                            }
+                        }
+                    }
+                });
+            }
+
+            function applySpaDocument(doc, finalUrl, push = true, scrollToTop = true, replaceInstead = false) {
+                if (doc.title) {
+                    document.title = doc.title;
+                }
+
+                const newHeaderTitle = doc.querySelector('header h2');
+                if (headerTitle && newHeaderTitle) {
+                    headerTitle.innerHTML = newHeaderTitle.innerHTML;
+                }
+
+                const newMain = doc.querySelector('main');
+                if (!mainEl || !newMain) {
+                    return false;
+                }
+
+                mainEl.style.opacity = '1';
+                mainEl.innerHTML = newMain.innerHTML;
+                executeScripts(mainEl);
+
+                const newPageScripts = doc.getElementById('sstPageScripts');
+                if (pageScriptsEl) {
+                    pageScriptsEl.innerHTML = newPageScripts ? newPageScripts.innerHTML : '';
+                    executeScripts(pageScriptsEl);
+                }
+
+                setupSSTSearchableSelects(mainEl);
+                if (typeof window.setupSSTDateTimePickers === 'function') {
+                    window.setupSSTDateTimePickers(mainEl);
+                }
+                initSSTAutoDismissAlerts(mainEl);
+                if (typeof window.initSSTCharts === 'function') {
+                    setTimeout(window.initSSTCharts, 20);
+                }
+
+                if (scrollToTop || mainEl.querySelector('.bg-rose-50')) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+
+                updateSidebarActive(finalUrl);
+
+                if (push) {
+                    window.history.pushState({ spa: true, url: finalUrl }, '', finalUrl);
+                } else if (replaceInstead) {
+                    window.history.replaceState({ spa: true, url: finalUrl }, '', finalUrl);
+                }
+
+                if (typeof window.refreshSSTNotifications === 'function') {
+                    window.refreshSSTNotifications(true);
+                }
+
+                return true;
+            }
+
+            async function loadSpaPage(url, push = true) {
+                try {
+                    startProgress();
+                    const response = await fetch(url, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        credentials: 'same-origin'
+                    });
+
+                    if (!response.ok) {
+                        window.location.href = url;
+                        return;
+                    }
+
+                    const finalUrl = response.url || url;
+                    const resolved = new URL(finalUrl, window.location.origin);
+                    if (resolved.origin !== window.location.origin || !resolved.pathname.toLowerCase().includes('/sst/aprendiz')) {
+                        window.location.href = finalUrl;
+                        return;
+                    }
+
+                    const htmlText = await response.text();
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(htmlText, 'text/html');
+
+                    if (!applySpaDocument(doc, finalUrl, push, true)) {
+                        window.location.href = finalUrl;
+                        return;
+                    }
+
+                    finishProgress();
+                } catch (error) {
+                    window.location.href = url;
+                }
+            }
+
+            function isSpaEligibleForm(form) {
+                if (!form || !(form instanceof HTMLFormElement)) return false;
+                if (!mainEl || !mainEl.contains(form)) return false;
+                if (form.hasAttribute('data-no-spa') || form.dataset.nativeSubmit === 'true') return false;
+                if (form.target && form.target !== '_self') return false;
+                const onsubmitAttr = form.getAttribute('onsubmit') || '';
+                if (onsubmitAttr.includes('handle')) return false;
+
+                try {
+                    const action = form.getAttribute('action') || window.location.href;
+                    const resolved = new URL(action, window.location.href);
+                    return resolved.origin === window.location.origin &&
+                        resolved.pathname.toLowerCase().includes('/sst/aprendiz');
+                } catch (err) {
+                    return false;
+                }
+            }
+
+            async function submitSpaForm(form, submitter = null) {
+                const action = form.getAttribute('action') || window.location.href;
+                const method = (form.getAttribute('method') || 'GET').toUpperCase();
+
+                if (method === 'GET') {
+                    const targetUrl = new URL(action, window.location.href);
+                    const params = new URLSearchParams(new FormData(form));
+                    targetUrl.search = params.toString();
+                    loadSpaPage(targetUrl.toString(), true);
+                    return;
+                }
+
+                if (form.dataset.spaSubmitting === 'true') return;
+                form.dataset.spaSubmitting = 'true';
+
+                const activeBtn = submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+                if (activeBtn) {
+                    activeBtn.disabled = true;
+                    activeBtn.classList.add('opacity-70', 'cursor-wait');
+                }
+
+                try {
+                    startProgress();
+                    const formData = new FormData(form);
+                    if (submitter && submitter.name) {
+                        formData.append(submitter.name, submitter.value);
+                    }
+
+                    const response = await fetch(action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'text/html,application/xhtml+xml'
+                        },
+                        credentials: 'same-origin'
+                    });
+
+                    const finalUrl = response.url || action;
+                    const resolved = new URL(finalUrl, window.location.origin);
+
+                    if (response.status >= 500 || resolved.origin !== window.location.origin || !resolved.pathname.toLowerCase().includes('/sst/aprendiz')) {
+                        window.location.href = finalUrl;
+                        return;
+                    }
+
+                    const htmlText = await response.text();
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(htmlText, 'text/html');
+
+                    const samePath = finalUrl === window.location.href;
+                    if (!applySpaDocument(doc, finalUrl, !samePath, false, samePath)) {
+                        window.location.href = finalUrl;
+                        return;
+                    }
+
+                    finishProgress();
+                } catch (error) {
+                    form.dataset.nativeSubmit = 'true';
+                    HTMLFormElement.prototype.submit.call(form);
+                } finally {
+                    form.dataset.spaSubmitting = 'false';
+                    if (activeBtn && document.body.contains(activeBtn)) {
+                        activeBtn.disabled = false;
+                        activeBtn.classList.remove('opacity-70', 'cursor-wait');
+                    }
+                }
+            }
+
+            window.submitAprendizSpaForm = submitSpaForm;
+            window.isAprendizSpaEligibleForm = isSpaEligibleForm;
+
+            const nativeFormSubmit = HTMLFormElement.prototype.submit;
+            HTMLFormElement.prototype.submit = function() {
+                if (isSpaEligibleForm(this)) {
+                    submitSpaForm(this);
+                    return;
+                }
+                return nativeFormSubmit.call(this);
+            };
+
+            // Interceptar clics en sidebar, header y enlaces internos de main
+            document.addEventListener('click', function(e) {
+                if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                const link = e.target.closest('#sidebarMenu a, header a, main a');
+                if (!link) return;
+
+                if (link.hasAttribute('download') || link.hasAttribute('data-no-spa') || link.closest('[data-no-spa]')) {
+                    return;
+                }
+
+                const href = link.getAttribute('href');
+                if (!href || href === '#' || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('tel:') || href.startsWith('mailto:') || link.target === '_blank') {
+                    return;
+                }
+
+                try {
+                    const resolved = new URL(href, window.location.href);
+                    if (resolved.origin === window.location.origin && resolved.pathname.toLowerCase().includes('/sst/aprendiz')) {
+                        e.preventDefault();
+                        loadSpaPage(resolved.toString(), true);
+                    }
+                } catch (err) {}
+            });
+
+            // Interceptar formularios dentro de Aprendiz SST sin recargar la página
+            document.addEventListener('submit', function(e) {
+                if (e.defaultPrevented) return;
+                const form = e.target;
+                if (isSpaEligibleForm(form)) {
+                    e.preventDefault();
+                    submitSpaForm(form, e.submitter || null);
+                }
+            });
+
+            window.addEventListener('popstate', function() {
+                if (window.location.pathname.toLowerCase().includes('/sst/aprendiz')) {
+                    loadSpaPage(window.location.href, false);
+                }
+            });
+
+            // Abrir calendario automáticamente al hacer clic en inputs de fecha/hora
             document.addEventListener('click', function (e) {
                 const target = e.target;
                 if (target && (target.type === 'date' || target.type === 'datetime-local')) {
@@ -825,7 +1179,11 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         form.dataset.confirmed = 'true';
-                        form.submit();
+                        if (typeof window.submitAprendizSpaForm === 'function' && typeof window.isAprendizSpaEligibleForm === 'function' && window.isAprendizSpaEligibleForm(form)) {
+                            window.submitAprendizSpaForm(form, e.submitter || null);
+                        } else {
+                            form.submit();
+                        }
                     }
                 });
             }
@@ -896,6 +1254,8 @@
         };
     </script>
 
-    @stack('scripts')
+    <div id="sstPageScripts">
+        @stack('scripts')
+    </div>
 </body>
 </html>

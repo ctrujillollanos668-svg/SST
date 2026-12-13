@@ -19,6 +19,8 @@ class ActividadesSSTController extends Controller
      */
     public function index(Request $request)
     {
+        ActividadSST::cancelarVencidas();
+
         // 1. Obtener solo las actividades pendientes de asistencia para el Aprendiz.
         // Apenas el aprendiz registre la asistencia (estado 'Realizada' o con asistentes registrados),
         // la actividad desaparece automáticamente de este módulo y queda archivada en Control de Asistencias.
@@ -90,25 +92,55 @@ class ActividadesSSTController extends Controller
         $actividad = ActividadSST::findOrFail($id);
 
         $validated = $request->validated();
-        $validated['numero_asistentes'] = ! empty($validated['numero_asistentes']) ? (int) $validated['numero_asistentes'] : 0;
-        // Al registrar la asistencia, se marca como 'Realizada' para que desaparezca de este módulo
-        $validated['estado'] = 'Realizada';
+        $participantesRaw = trim((string) ($validated['participantes'] ?? ''));
+        $participantesLista = $participantesRaw !== ''
+            ? array_values(array_filter(array_map('trim', preg_split('/\r?\n|,/', $participantesRaw) ?: [])))
+            : [];
 
-        $actividad->update($validated);
+        $numeroAsistentes = ! empty($validated['numero_asistentes']) ? (int) $validated['numero_asistentes'] : 0;
+        if ($numeroAsistentes <= 0 && count($participantesLista) > 0) {
+            $numeroAsistentes = count($participantesLista);
+        }
 
-        // Notificar por correo real al Administrador SST
-        SSTNotificationMailService::enviarNotificacionAdmin([
-            'tipo_evento' => 'Asistencia Registrada: '.($actividad->titulo ?? $actividad->tipo_actividad),
-            'categoria' => 'actividad',
-            'afectado' => 'Ficha: '.($validated['ficha_programa'] ?? 'General')." ({$validated['numero_asistentes']} asistentes)",
-            'lugar' => $actividad->lugar ?? 'Ambiente SENA',
-            'fecha' => now()->format('d/m/Y - h:i A'),
-            'gravedad' => 'Informativa',
-            'descripcion' => "Se registró la planilla de asistencia con {$validated['numero_asistentes']} participantes. Responsable: ".($validated['responsable'] ?? ($validated['instructor'] ?? 'Aprendiz')),
+        if ($numeroAsistentes > 0) {
+            $estado = 'Realizada';
+        } elseif ($actividad->estaVencida()) {
+            $estado = 'Cancelada';
+        } else {
+            $estado = 'Programada';
+        }
+
+        // No permitir editar ficha_programa, instructor ni responsable desde la toma de asistencia
+        $actividad->update([
+            'participantes' => $participantesRaw !== '' ? $participantesRaw : null,
+            'numero_asistentes' => $numeroAsistentes,
+            'observaciones' => $validated['observaciones'] ?? $actividad->observaciones,
+            'estado' => $estado,
         ]);
 
+        if ($estado === 'Realizada') {
+            // Notificar por correo real al Administrador SST
+            SSTNotificationMailService::enviarNotificacionAdmin([
+                'tipo_evento' => 'Asistencia Registrada: '.($actividad->titulo ?? $actividad->tipo_actividad),
+                'categoria' => 'actividad',
+                'afectado' => 'Ficha: '.($actividad->ficha_programa ?: 'General')." ({$numeroAsistentes} asistentes)",
+                'lugar' => $actividad->lugar ?? 'Ambiente SENA',
+                'fecha' => now()->format('d/m/Y - h:i A'),
+                'gravedad' => 'Informativa',
+                'descripcion' => "Se registró la planilla de asistencia con {$numeroAsistentes} participantes. Responsable: ".($actividad->responsable ?? ($actividad->instructor ?? 'Aprendiz')),
+            ]);
+
+            return redirect()->route('SST.aprendiz.actividades_sst.index')
+                ->with('success', '¡Asistencia registrada exitosamente para la actividad: '.($actividad->titulo ?? $actividad->tipo_actividad).'! Ha sido marcada como Realizada y trasladada al módulo de Asistencia.');
+        }
+
+        if ($estado === 'Cancelada') {
+            return redirect()->route('SST.aprendiz.actividades_sst.index')
+                ->with('warning', 'La actividad "'.($actividad->titulo ?? $actividad->tipo_actividad).'" superó su horario asignado sin asistentes registrados y pasó a estado Cancelada.');
+        }
+
         return redirect()->route('SST.aprendiz.actividades_sst.index')
-            ->with('success', '¡Asistencia registrada exitosamente para la actividad: '.($actividad->titulo ?? $actividad->tipo_actividad).'! Ha sido completada y trasladada al módulo de Asistencia.');
+            ->with('success', 'Observaciones guardadas. La actividad "'.($actividad->titulo ?? $actividad->tipo_actividad).'" continúa en estado Programada hasta registrar asistentes.');
     }
 
     /**

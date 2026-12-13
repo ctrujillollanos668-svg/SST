@@ -192,6 +192,7 @@ Route::prefix('Sst')->name('SST.')->group(function () {
                 Route::get('/realizar', [RegistrarInspeccionController::class, 'realizar'])->name('realizar');
 
                 Route::get('/seguimiento', [SeguimientoController::class, 'seguimiento'])->name('seguimiento');
+                Route::post('/atender/{id}', [SeguimientoController::class, 'atender'])->name('atender');
                 Route::put('/actualizar/{id}', [SeguimientoController::class, 'update'])->name('update');
                 Route::delete('/eliminar/{id}', [SeguimientoController::class, 'destroy'])->name('destroy');
                 Route::get('/historial', [SeguimientoController::class, 'historial'])->name('historial');

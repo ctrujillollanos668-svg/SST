@@ -294,94 +294,60 @@
                     </div>
                 </div>
 
-                <!-- Campo 1: Ficha y Programa Formativo (Llamado a lista con Flecha y Desplegable) -->
+                <!-- Campo 1: Ficha y Programa Formativo (Solo lectura, asignada desde programación) -->
                 <div class="space-y-1 relative" id="ficha_combo_container">
-                    <label for="asistencia_ficha_programa" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                        <i class="fa-solid fa-users-rectangle text-[#39A900] text-xs"></i>
-                        Ficha y Programa Formativo <span class="text-rose-500">*</span>
+                    <label for="asistencia_ficha_programa" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center justify-between gap-1.5">
+                        <span class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-users-rectangle text-[#39A900] text-xs"></i>
+                            Ficha y Programa Formativo
+                        </span>
+                        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200">
+                            <i class="fa-solid fa-lock text-[8px] mr-0.5"></i> Solo lectura
+                        </span>
                     </label>
-                    
-                    <div class="relative">
-                        <input type="text" 
-                               name="ficha_programa" 
-                               id="asistencia_ficha_programa" 
-                               required 
-                               autocomplete="off"
-                               placeholder="Selecciona o escribe la ficha (solo números, Ej: 2711894)" 
-                               inputmode="numeric"
-                               maxlength="20"
-                               pattern="^[0-9]+$"
-                               title="Solo números sin espacios ni caracteres especiales"
-                               oninput="this.value = this.value.replace(/[^0-9]/g, '')"
-                               class="w-full pl-3.5 pr-10 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] transition" value="{{ old('ficha_programa') }}">
-                        
-                        <button type="button" 
-                                id="btnToggleFichas" 
-                                onclick="toggleFichasDropdown(event)"
-                                class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-[#39A900] transition cursor-pointer"
-                                title="Desplegar lista de fichas">
-                            <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" id="iconArrowFicha"></i>
-                        </button>
-                    </div>
-                    
-                    <p class="text-[10px] text-slate-400">Presiona la flecha para desplegar las fichas o escribe el número.</p>
-
-                    <!-- Menú Desplegable de Fichas -->
-                    <div id="fichas_dropdown_menu" class="absolute z-50 left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white rounded-2xl border border-slate-200 shadow-xl divide-y divide-slate-100 hidden">
-                        @if(isset($cursos) && count($cursos) > 0)
-                            @foreach($cursos as $c)
-                                @php
-                                    $fichaTexto = $c->code . ' - ' . ($c->program->name ?? 'Programa de Formación');
-                                @endphp
-                                <div class="ficha-option px-3.5 py-2.5 hover:bg-emerald-50 cursor-pointer flex items-center justify-between text-xs transition group"
-                                     data-text="{{ strtolower($fichaTexto) }}"
-                                     data-value="{{ $c->code }}"
-                                     onclick="selectFichaOption(this.getAttribute('data-value'))">
-                                    <div class="truncate">
-                                        <strong class="font-extrabold text-slate-800 group-hover:text-[#39A900]">{{ $c->code }}</strong>
-                                        <span class="text-slate-500 text-[11px] ml-1.5">{{ $c->program->name ?? '' }}</span>
-                                    </div>
-                                    <span class="text-[10px] font-bold text-[#39A900] opacity-0 group-hover:opacity-100 transition shrink-0 ml-2">Seleccionar</span>
-                                </div>
-                            @endforeach
-                            <div id="no_fichas_match" class="px-4 py-3 text-xs text-slate-400 text-center hidden">No se encontraron fichas coincidentes</div>
-                        @else
-                            <div class="px-4 py-3 text-xs text-slate-400 text-center">No hay fichas activas registradas en SICA</div>
-                        @endif
-                    </div>
+                    <input type="text"
+                           name="ficha_programa"
+                           id="asistencia_ficha_programa"
+                           readonly
+                           placeholder="Sin ficha asignada (General)"
+                           class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-600 rounded-2xl bg-slate-100 border border-slate-200 cursor-not-allowed focus:outline-none" value="{{ old('ficha_programa') }}">
                 </div>
 
-                <!-- Campo 2 y 3: La Instructora y La Encargada de SST -->
+                <!-- Campo 2 y 3: La Instructora y La Encargada de SST (Solo lectura) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="space-y-1">
                         <label for="asistencia_instructor" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                             <i class="fa-solid fa-chalkboard-user text-[#39A900] text-xs"></i>
-                            Instructora a Cargo <span class="text-rose-500">*</span>
+                            Instructora a Cargo
                         </label>
-                        <input type="text" name="instructor" id="asistencia_instructor" required maxlength="150" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Nombre de la instructora" class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] transition" value="{{ old('instructor') }}">
+                        <input type="text" name="instructor" id="asistencia_instructor" readonly placeholder="Sin instructor asignado" class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-600 rounded-2xl bg-slate-100 border border-slate-200 cursor-not-allowed focus:outline-none" value="{{ old('instructor') }}">
                     </div>
 
                     <div class="space-y-1">
                         <label for="asistencia_responsable" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                             <i class="fa-solid fa-shield-heart text-[#39A900] text-xs"></i>
-                            Encargada de SST <span class="text-rose-500">*</span>
+                            Encargada de SST
                         </label>
-                        <input type="text" name="responsable" id="asistencia_responsable" required maxlength="150" pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$" title="Solo letras y espacios" oninput="this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '')" placeholder="Responsable / Aprendiz SST" class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-800 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] transition" value="{{ old('responsable') }}">
+                        <input type="text" name="responsable" id="asistencia_responsable" readonly placeholder="Sin encargado asignado" class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-600 rounded-2xl bg-slate-100 border border-slate-200 cursor-not-allowed focus:outline-none" value="{{ old('responsable') }}">
                     </div>
                 </div>
 
-                <!-- Estado de la Actividad (número de asistentes se calcula automáticamente desde la lista) -->
+                <!-- Estado Automático de la Actividad (calculado según llamado a lista y horario) -->
                 <input type="hidden" name="numero_asistentes" id="asistencia_numero_asistentes" value="0">
+                <input type="hidden" name="estado" id="asistencia_estado" value="Programada">
                 <div class="space-y-1">
-                    <label for="asistencia_estado" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                         <i class="fa-solid fa-tag text-[#39A900] text-xs"></i>
-                        Estado de la Actividad
+                        Estado de la Actividad (Automático)
                     </label>
-                    <select name="estado" id="asistencia_estado" class="w-full px-3.5 py-2.5 text-xs font-bold text-slate-700 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-[#39A900] cursor-pointer">
-                        <option value="Realizada" selected>Realizada (Asistencia Completada)</option>
-                        <option value="Programada">Programada</option>
-                        <option value="Cancelada">Cancelada</option>
-                    </select>
+                    <div id="asistencia_estado_display" class="w-full px-3.5 py-2.5 text-xs font-bold rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-between gap-2">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-clock text-xs" id="asistencia_estado_icon"></i>
+                            <span id="asistencia_estado_texto">Programada (Sin asistentes registrados)</span>
+                        </span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/80 border border-current/20" id="asistencia_estado_badge">Programada</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400">Cambia automáticamente a <strong>Realizada</strong> al seleccionar asistentes, o a <strong>Cancelada</strong> si supera el horario asignado sin asistencia.</p>
                 </div>
 
                 <!-- Sección Dinámica: Llamado a Lista con Checkboxes de Aprendices -->
@@ -553,13 +519,13 @@
 <!-- SCRIPT DEL CRONOGRAMA INTERACTIVO Y ASISTENCIA -->
 <script>
     // Estado del Calendario
-    let currentDate = new Date();
-    let selectedDate = new Date();
-    let currentView = 'month';
-    let currentStatusFilter = 'all';
+    var currentDate = new Date();
+    var selectedDate = new Date();
+    var currentView = 'month';
+    var currentStatusFilter = 'all';
 
     // Eventos cargados desde la base de datos (solo actividades pendientes sin asistencia)
-    let events = [
+    var events = [
         @foreach($actividades as $act)
         @if($act->estado !== 'Realizada' && (empty($act->numero_asistentes) || $act->numero_asistentes <= 0))
         {
@@ -584,13 +550,13 @@
         @endforeach
     ];
 
-    const monthNames = [
+    var monthNames = [
         'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
         'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
     ];
 
-    const dayNamesNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-    const shortDayNames = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+    var dayNamesNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    var shortDayNames = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 
     document.addEventListener('DOMContentLoaded', function() {
         renderCurrentView();
@@ -1150,9 +1116,9 @@
     // ----------------------------------------------------
     // 5. MODAL DE ASISTENCIA Y LLAMADO A LISTA
     // ----------------------------------------------------
-    let currentActivityForAttendance = null;
-    let aprendicesCache = [];
-    let isModoManual = false;
+    var currentActivityForAttendance = null;
+    var aprendicesCache = [];
+    var isModoManual = false;
 
     function openAsistenciaModal(id) {
         const data = events.find(e => e.id == id);
@@ -1180,7 +1146,7 @@
         document.getElementById('asistencia_numero_asistentes').value = data.numero_asistentes || 0;
         document.getElementById('asistencia_observaciones').value = data.observaciones || '';
         document.getElementById('asistencia_participantes').value = data.participantes || '';
-        document.getElementById('asistencia_estado').value = data.estado === 'Cancelada' ? 'Cancelada' : 'Realizada';
+        actualizarEstadoAsistenciaAuto();
 
         const overlay = document.getElementById('modalAsistenciaOverlay');
         overlay.classList.remove('hidden');
@@ -1378,6 +1344,49 @@
         sincronizarAsistentes();
     }
 
+    function esActividadVencida(data) {
+        if (!data || !data.date) return false;
+        const horaRef = (data.time_end && data.time_end.trim() !== '') ? data.time_end.trim() : ((data.time && data.time.trim() !== '') ? data.time.trim() : '23:59');
+        const horaNorm = horaRef.length === 5 ? horaRef + ':00' : horaRef;
+        const fechaFin = new Date(data.date + 'T' + horaNorm);
+        if (isNaN(fechaFin.getTime())) return false;
+        return new Date() > fechaFin;
+    }
+
+    function actualizarEstadoAsistenciaAuto() {
+        const count = parseInt(document.getElementById('asistencia_numero_asistentes').value || '0', 10) || 0;
+        const hiddenInput = document.getElementById('asistencia_estado');
+        const displayBox = document.getElementById('asistencia_estado_display');
+        const iconEl = document.getElementById('asistencia_estado_icon');
+        const textoEl = document.getElementById('asistencia_estado_texto');
+        const badgeEl = document.getElementById('asistencia_estado_badge');
+        if (!hiddenInput || !displayBox) return;
+
+        let estado = 'Programada';
+        if (count > 0) {
+            estado = 'Realizada';
+        } else if (currentActivityForAttendance && esActividadVencida(currentActivityForAttendance)) {
+            estado = 'Cancelada';
+        }
+
+        hiddenInput.value = estado;
+        badgeEl.textContent = estado;
+
+        if (estado === 'Realizada') {
+            displayBox.className = 'w-full px-3.5 py-2.5 text-xs font-bold rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-between gap-2';
+            iconEl.className = 'fa-solid fa-circle-check text-xs';
+            textoEl.textContent = `Realizada (${count} ${count === 1 ? 'asistente seleccionado' : 'asistentes seleccionados'})`;
+        } else if (estado === 'Cancelada') {
+            displayBox.className = 'w-full px-3.5 py-2.5 text-xs font-bold rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-between gap-2';
+            iconEl.className = 'fa-solid fa-ban text-xs';
+            textoEl.textContent = 'Cancelada (Superó el horario asignado sin asistentes)';
+        } else {
+            displayBox.className = 'w-full px-3.5 py-2.5 text-xs font-bold rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-between gap-2';
+            iconEl.className = 'fa-solid fa-clock text-xs';
+            textoEl.textContent = 'Programada (Selecciona asistentes para marcar Realizada)';
+        }
+    }
+
     function sincronizarAsistentes() {
         const checkboxes = document.querySelectorAll('.chk-aprendiz:checked');
         const nombres = [];
@@ -1390,6 +1399,7 @@
         const count = checkboxes.length;
         document.getElementById('asistencia_numero_asistentes').value = count;
         document.getElementById('txt_asistentes_count').textContent = count;
+        actualizarEstadoAsistenciaAuto();
     }
 
     function toggleModoManual() {
@@ -1443,19 +1453,15 @@
             });
         }
 
-        const inputFicha = document.getElementById('asistencia_ficha_programa');
-        let debounceTimer;
-        if (inputFicha) {
-            inputFicha.addEventListener('input', function() {
-                clearTimeout(debounceTimer);
-                const val = this.value.trim();
-                debounceTimer = setTimeout(() => {
-                    if (val.length >= 4) {
-                        consultarAprendicesPorFicha(val);
-                    } else {
-                        resetSeccionAprendices();
-                    }
-                }, 500);
+        const textareaParticipantes = document.getElementById('asistencia_participantes');
+        if (textareaParticipantes) {
+            textareaParticipantes.addEventListener('input', function() {
+                const items = this.value.split(/\r?\n|,/).map(s => s.trim()).filter(Boolean);
+                const count = items.length;
+                document.getElementById('asistencia_numero_asistentes').value = count;
+                const txtCount = document.getElementById('txt_asistentes_count');
+                if (txtCount) txtCount.textContent = count;
+                actualizarEstadoAsistenciaAuto();
             });
         }
 

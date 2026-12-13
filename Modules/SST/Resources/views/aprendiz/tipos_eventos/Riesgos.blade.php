@@ -788,11 +788,11 @@
 
 @push('scripts')
 <script>
-    const URL_BASE = "{{ url('Sst/aprendiz/tipos-eventos/riesgos') }}";
+    var URL_BASE = "{{ url('Sst/aprendiz/tipos-eventos/riesgos') }}";
 
     // Visor de Imágenes en Modal Mediano (Lightbox interno)
-    let visorGaleria = [];
-    let visorIndiceActual = 0;
+    var visorGaleria = [];
+    var visorIndiceActual = 0;
 
     function abrirVisorImagen(src, galeria = [], idx = 0) {
         if (Array.isArray(galeria) && galeria.length > 0) {
@@ -897,7 +897,7 @@
     // =========================================================================
     // REGISTRAR: Gestor de Fotos
     // =========================================================================
-    let regFiles = [];
+    var regFiles = [];
 
     function handleRegistrarFiles(fileList) {
         if (!fileList) return;
@@ -955,7 +955,7 @@
     }
 
     // Drag & Drop Registrar
-    const dropZoneReg = document.getElementById('dropZoneRegistrar');
+    var dropZoneReg = document.getElementById('dropZoneRegistrar');
     if (dropZoneReg) {
         ['dragenter', 'dragover'].forEach(evt => {
             dropZoneReg.addEventListener(evt, e => {
@@ -977,8 +977,8 @@
     // =========================================================================
     // EDITAR: Cargar datos y Gestor de Fotos
     // =========================================================================
-    let editExisting = [];
-    let editNew = [];
+    var editExisting = [];
+    var editNew = [];
 
     function openEditModal(btn) {
         const data = getCardData(btn);

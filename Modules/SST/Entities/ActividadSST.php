@@ -55,4 +55,57 @@ class ActividadSST extends Model
             return false;
         }
     }
+
+    /**
+     * Indica si la actividad ya superó su fecha y horario asignado.
+     */
+    public function estaVencida(): bool
+    {
+        if (empty($this->fecha)) {
+            return false;
+        }
+
+        try {
+            $fecha = Carbon::parse($this->fecha)->format('Y-m-d');
+            $hora = trim((string) ($this->hora_fin ?: $this->hora_inicio ?: '23:59:59'));
+            if (strlen($hora) === 5) {
+                $hora .= ':00';
+            }
+            $fin = Carbon::parse("{$fecha} {$hora}", 'America/Bogota');
+
+            return Carbon::now('America/Bogota')->greaterThan($fin);
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Marca automáticamente como 'Cancelada' las actividades Programadas sin asistentes
+     * cuyo horario asignado ya pasó.
+     */
+    public static function cancelarVencidas(): int
+    {
+        $hoy = Carbon::now('America/Bogota')->format('Y-m-d');
+
+        $candidatas = static::where(function ($q) {
+            $q->whereNull('estado')->orWhere('estado', 'Programada');
+        })
+            ->where(function ($q) {
+                $q->whereNull('numero_asistentes')->orWhere('numero_asistentes', '<=', 0);
+            })
+            ->whereNotNull('fecha')
+            ->whereDate('fecha', '<=', $hoy)
+            ->get();
+
+        $canceladas = 0;
+        foreach ($candidatas as $act) {
+            if ($act->estaVencida()) {
+                $act->estado = 'Cancelada';
+                $act->save();
+                $canceladas++;
+            }
+        }
+
+        return $canceladas;
+    }
 }

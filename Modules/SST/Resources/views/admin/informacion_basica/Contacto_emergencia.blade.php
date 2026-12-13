@@ -52,14 +52,8 @@
         </div>
     @endif
 
-    <!-- 1. Encabezado de la Sección y Breadcrumbs -->
+    <!-- 1. Encabezado de la Sección -->
     <div class="flex flex-col gap-2">
-        <div class="flex items-center gap-2 text-xs font-semibold text-slate-400">
-            <span class="text-slate-500">Información Básica</span>
-            <i class="fa-solid fa-chevron-right text-[9px]"></i>
-            <span class="text-[#39A900] font-bold">Contacto de Emergencia</span>
-        </div>
-
         <div class="bg-gradient-to-r from-[#00131E] via-[#001A29] to-[#002D44] p-6 sm:p-7 rounded-2xl border-l-4 border-l-[#39A900] text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="flex items-center gap-4">
                 <div class="w-12 h-12 rounded-2xl bg-white/10 text-[#62E31D] flex items-center justify-center border border-white/20 shadow-inner shrink-0">

@@ -177,7 +177,7 @@ class RegistrarInspeccionController extends Controller
             'descripcion' => $request->input('descripcion') ?: 'Inspección de seguridad realizada.',
         ]);
 
-        if ($request->wantsJson() || $request->ajax()) {
+        if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'message' => 'Inspección registrada exitosamente en la base de datos.',

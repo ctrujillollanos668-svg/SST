@@ -755,11 +755,11 @@
 
 @push('scripts')
 <script>
-    const URL_BASE = "{{ url('Sst/aprendiz/tipos-eventos/tipos-emergencias') }}";
+    var URL_BASE = "{{ url('Sst/aprendiz/tipos-eventos/tipos-emergencias') }}";
 
     // Visor de Imágenes en Modal Mediano (Lightbox interno)
-    let visorGaleria = [];
-    let visorIndiceActual = 0;
+    var visorGaleria = [];
+    var visorIndiceActual = 0;
 
     function abrirVisorImagen(src, galeria = [], idx = 0) {
         if (Array.isArray(galeria) && galeria.length > 0) {
@@ -862,7 +862,7 @@
     // =========================================================================
     // REGISTRAR: IMÁGENES
     // =========================================================================
-    let registrarFiles = [];
+    var registrarFiles = [];
 
     function handleRegistrarFiles(fileList) {
         if (!fileList || fileList.length === 0) return;
@@ -937,8 +937,8 @@
     // =========================================================================
     // EDITAR: IMÁGENES
     // =========================================================================
-    let editExistingPhotos = [];
-    let editNewFiles = [];
+    var editExistingPhotos = [];
+    var editNewFiles = [];
 
     function openEditModal(btn) {
         const card = btn.closest('.item-card');

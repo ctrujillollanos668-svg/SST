@@ -779,8 +779,8 @@
 
 @push('scripts')
 <script>
-    const URL_BASE = "{{ url('Sst/aprendiz/tipos-eventos/accidentes') }}";
-    const tiposAccidenteCatalogo = @json($catalogoAccidentes->pluck('nombre')->values());
+    var URL_BASE = "{{ url('Sst/aprendiz/tipos-eventos/accidentes') }}";
+    var tiposAccidenteCatalogo = @json($catalogoAccidentes->pluck('nombre')->values());
 
     function normalizarTipoAccidente(valor) {
         return String(valor).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
@@ -845,8 +845,8 @@
     });
 
     // Visor de Imágenes en Modal Mediano (Lightbox interno)
-    let visorGaleria = [];
-    let visorIndiceActual = 0;
+    var visorGaleria = [];
+    var visorIndiceActual = 0;
 
     function abrirVisorImagen(src, galeria = [], idx = 0) {
         if (Array.isArray(galeria) && galeria.length > 0) {
@@ -951,7 +951,7 @@
     // =========================================================================
     // REGISTRAR: Gestor de Fotos
     // =========================================================================
-    let regFiles = [];
+    var regFiles = [];
 
     function handleRegistrarFiles(fileList) {
         if (!fileList) return;
@@ -1008,7 +1008,7 @@
         });
     }
 
-    const dropZoneReg = document.getElementById('dropZoneRegistrar');
+    var dropZoneReg = document.getElementById('dropZoneRegistrar');
     if (dropZoneReg) {
         ['dragenter', 'dragover'].forEach(evt => {
             dropZoneReg.addEventListener(evt, e => {
@@ -1030,8 +1030,8 @@
     // =========================================================================
     // EDITAR: Cargar datos y Gestor de Fotos
     // =========================================================================
-    let editExisting = [];
-    let editNew = [];
+    var editExisting = [];
+    var editNew = [];
 
     function openEditModal(btn) {
         const data = getCardData(btn);

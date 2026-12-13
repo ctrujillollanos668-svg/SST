@@ -15,6 +15,8 @@ class CalendarioController extends Controller
      */
     public function index(Request $request)
     {
+        ActividadSST::cancelarVencidas();
+
         // 1. Obtener todas las actividades registradas en Actividades SST (Pausas Activas, Charlas, Sensibilización, etc.)
         $actividadesSst = ActividadSST::orderBy('fecha', 'asc')
             ->orderBy('hora_inicio', 'asc')

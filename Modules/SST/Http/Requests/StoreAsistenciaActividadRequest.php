@@ -17,13 +17,13 @@ class StoreAsistenciaActividadRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'ficha_programa' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
-            'instructor' => ['nullable', 'string', 'max:150', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
-            'responsable' => ['nullable', 'string', 'max:150', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
+            'ficha_programa' => ['nullable', 'string', 'max:20'],
+            'instructor' => ['nullable', 'string', 'max:150'],
+            'responsable' => ['nullable', 'string', 'max:150'],
             'numero_asistentes' => 'nullable|integer|min:0|max:10000',
             'participantes' => 'nullable|string|max:2000',
             'observaciones' => 'nullable|string|max:500',
-            'estado' => 'required|in:Programada,Realizada,Cancelada',
+            'estado' => 'nullable|in:Programada,Realizada,Cancelada',
         ];
     }
 

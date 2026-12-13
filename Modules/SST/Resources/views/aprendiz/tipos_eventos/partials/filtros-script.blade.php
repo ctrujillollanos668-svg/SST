@@ -3,10 +3,10 @@
         return String(valor).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
     }
 
-    let paginaActualEvento = 1;
-    const itemsPorPaginaEvento = 10;
-    const hoyFiltroEventos = @json($hoyFiltro);
-    const etiquetasFiltroEventos = @json($filtroEventos);
+    var paginaActualEvento = 1;
+    var itemsPorPaginaEvento = 10;
+    var hoyFiltroEventos = @json($hoyFiltro);
+    var etiquetasFiltroEventos = @json($filtroEventos);
 
     function fechaLocalEvento(fecha) {
         return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`;

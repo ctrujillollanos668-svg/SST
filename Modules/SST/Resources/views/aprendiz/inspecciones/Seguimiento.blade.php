@@ -121,7 +121,8 @@
                                 'seguimiento' => $esSeguimiento,
                                 'fecha_seguimiento' => !empty($meta['fecha_seguimiento']) ? \Carbon\Carbon::parse($meta['fecha_seguimiento'])->format('Y-m-d') : ($esSeguimiento ? \Carbon\Carbon::parse($item->fecha_inspeccion ?? now())->addDays(7)->format('Y-m-d') : ''),
                                 'fecha_seguimiento_formato' => $fechaSeguimientoPlazo,
-                                'evidencias' => $evidencias
+                                'evidencias' => $evidencias,
+                                'seguimientos' => $meta['seguimientos'] ?? []
                             ];
                             $encodedItem = base64_encode(json_encode($payloadItem, JSON_UNESCAPED_UNICODE));
                         @endphp
@@ -165,6 +166,13 @@
                                     </h3>
 
                                     <div class="flex items-center gap-2">
+                                        @php $totalPasos = count($meta['seguimientos'] ?? []); @endphp
+                                        @if($totalPasos > 0)
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200 shadow-2xs select-none">
+                                                <i class="fa-solid fa-list-check text-[9px]"></i>
+                                                <span>{{ $totalPasos }} {{ $totalPasos === 1 ? 'avance' : 'avances' }}</span>
+                                            </span>
+                                        @endif
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-300 shadow-2xs select-none">
                                             <i class="fa-regular fa-clock text-[9px] text-amber-600"></i> 
                                             <span>Seguimiento @if($fechaSeguimientoPlazo)<span class="text-amber-900 font-extrabold">({{ $fechaSeguimientoPlazo }})</span>@endif</span>
@@ -221,6 +229,10 @@
                                     
                                     <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
                                         @can('update', $item)
+                                            <button type="button" onclick="event.stopPropagation(); abrirModalAvance(this.closest('.item-card'))" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold transition cursor-pointer shadow-2xs" title="Registrar avance o finalizar seguimiento">
+                                                <i class="fa-solid fa-comment-medical text-xs"></i>
+                                                <span>Seguimiento</span>
+                                            </button>
                                             <button type="button" onclick="event.stopPropagation(); abrirModalEdicion(this.closest('.item-card'))" class="w-8 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#39A900] border border-emerald-200/80 flex items-center justify-center transition cursor-pointer shadow-2xs" title="Editar reporte">
                                                 <i class="fa-solid fa-pen-to-square text-xs"></i>
                                             </button>
@@ -372,6 +384,15 @@
                 </div>
             </div>
 
+            <!-- Fila 6: Historial de Seguimientos Paso a Paso -->
+            <div id="detalleHistorialSeguimientos" class="space-y-2 hidden pt-2 border-t border-slate-100">
+                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left text-sky-600"></i> Historial de Seguimientos
+                </label>
+                <div id="detalleHistorialLista" class="space-y-2.5">
+                </div>
+            </div>
+
         </div>
 
         <!-- Footer con botones -->
@@ -390,7 +411,87 @@
 </div>
 
 <!-- ============================================================== -->
-<!-- MODAL: VISOR DE IMÁGENES / LIGHTBOX (MEDIANO Y ELEGANTE)       -->
+<!-- MODAL: REGISTRAR AVANCE DE SEGUIMIENTO / FINALIZAR             -->
+<!-- ============================================================== -->
+<div id="modalAvanceSeguimiento" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 hidden" onclick="if(event.target === this) closeModalAvance()">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-2xl w-full p-6 space-y-4 animate-modal-pop max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 border border-sky-200 flex items-center justify-center">
+                    <i class="fa-solid fa-comment-medical text-sm"></i>
+                </span>
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">Registrar Avance de Seguimiento</h3>
+                    <p id="avanceSubtitulo" class="text-[11px] text-slate-400 font-semibold"></p>
+                </div>
+            </div>
+            <button type="button" onclick="closeModalAvance()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+
+        <!-- Historial previo de seguimientos -->
+        <div id="avanceHistorialBox" class="hidden space-y-2 bg-slate-50/90 p-3.5 rounded-2xl border border-slate-200/80 max-h-52 overflow-y-auto">
+            <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <i class="fa-solid fa-clock-rotate-left text-sky-600"></i> Seguimientos Registrados
+            </span>
+            <div id="avanceHistorialLista" class="space-y-2"></div>
+        </div>
+
+        <form id="formAvanceSeguimiento" action="" method="POST" enctype="multipart/form-data" class="space-y-3.5 text-xs">
+            @csrf
+
+            <div class="space-y-1">
+                <label class="block text-[11px] font-bold text-slate-700">Nueva Observación / Avance *</label>
+                <textarea name="observacion" id="avanceObservacion" rows="3" required maxlength="1000" placeholder="Ej: Se realizó la corrección de la condición insegura, se cambió el cableado..." class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 transition text-xs font-medium text-slate-800 resize-none"></textarea>
+            </div>
+
+            <!-- Evidencias del Avance (Máx. 3) -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <label class="block text-[11px] font-bold text-slate-700">Evidencia Fotográfica del Avance (Máx. 3)</label>
+                    <span id="avanceContadorFotos" class="text-[10px] font-bold text-slate-400">0/3 fotos</span>
+                </div>
+                <input type="hidden" name="fotos_base64" id="avanceFotosBase64Input" value="[]">
+                <label class="flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-emerald-50/50 hover:border-emerald-300 transition cursor-pointer text-slate-600 font-bold text-xs">
+                    <i class="fa-solid fa-camera text-[#39A900]"></i>
+                    <span>Adjuntar fotografías de este avance</span>
+                    <input type="file" id="avanceInputFotos" accept="image/*" multiple class="hidden" onchange="procesarFotosAvance(this)">
+                </label>
+                <div id="avancePreviewFotos" class="grid grid-cols-3 gap-2 hidden"></div>
+            </div>
+
+            <!-- Toggle Mantener Seguimiento / Finalizar -->
+            <div class="p-3 rounded-2xl border border-amber-200/80 bg-amber-50/50 space-y-2.5">
+                <label class="flex items-center justify-between cursor-pointer select-none">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-regular fa-clock text-amber-600"></i>
+                        <div>
+                            <span class="block text-xs font-extrabold text-slate-800">Mantener en Seguimiento</span>
+                            <span id="avanceEstadoHint" class="block text-[10.5px] text-amber-800 font-medium">Si lo desmarcas, esta inspección quedará Finalizada.</span>
+                        </div>
+                    </div>
+                    <input type="checkbox" name="mantener_seguimiento" id="checkMantenerSeguimiento" value="1" checked onchange="toggleMantenerSeguimientoAvance(this)" class="w-4 h-4 rounded text-[#39A900] border-slate-300 accent-[#39A900] cursor-pointer">
+                </label>
+
+                <div id="avanceSeccionFecha" class="pt-2 border-t border-amber-200/60">
+                    <label class="block text-[10.5px] font-bold text-amber-900 mb-1">Próxima Fecha Límite de Seguimiento</label>
+                    <input type="date" name="fecha_seguimiento" id="avanceFechaSeguimiento" min="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" class="w-full px-3 py-1.5 rounded-xl border border-amber-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#39A900]">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModalAvance()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="submit" id="btnGuardarAvance" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#39A900] hover:bg-[#2d8500] text-white text-xs font-bold shadow-md shadow-[#39A900]/25 transition cursor-pointer">
+                    <i class="fa-solid fa-check text-xs"></i>
+                    <span>Guardar Avance</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 <!-- ============================================================== -->
 <div id="modalVisorImagen" class="fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden transition-opacity duration-200" onclick="cerrarVisorImagen()">
     <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-lg sm:max-w-xl w-full overflow-hidden transform transition-all duration-200 scale-95 flex flex-col my-auto relative" onclick="event.stopPropagation()">
@@ -612,13 +713,13 @@
 </div>
 
 <script>
-    let editImagenesCargadas = [];
-    let currentCardElementForEdit = null;
-    const urlActualizarBase = "{{ url('Sst/aprendiz/inspecciones/actualizar') }}";
+    var editImagenesCargadas = [];
+    var currentCardElementForEdit = null;
+    var urlActualizarBase = "{{ url('Sst/aprendiz/inspecciones/actualizar') }}";
 
     // Visor de Imágenes en Modal Mediano (Lightbox interno)
-    let visorGaleria = [];
-    let visorIndiceActual = 0;
+    var visorGaleria = [];
+    var visorIndiceActual = 0;
 
     function abrirVisorImagen(src, galeria = [], idx = 0) {
         if (Array.isArray(galeria) && galeria.length > 0) {
@@ -794,6 +895,58 @@
             `;
         }
 
+        // Renderizar historial de seguimientos en el modal de detalle
+        const contHist = document.getElementById('detalleHistorialSeguimientos');
+        const listaHist = document.getElementById('detalleHistorialLista');
+        const seguimientos = Array.isArray(data.seguimientos) ? data.seguimientos : [];
+        if (contHist && listaHist) {
+            if (seguimientos.length > 0) {
+                contHist.classList.remove('hidden');
+                listaHist.innerHTML = '';
+                seguimientos.forEach((seg, sIdx) => {
+                    const card = document.createElement('div');
+                    card.className = 'p-3 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2 text-xs';
+                    const pasoNum = seg.paso || (sIdx + 1);
+                    const esFinal = seg.estado === 'completada';
+                    const badgeHtml = esFinal
+                        ? '<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">Finalizado</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-sky-100 text-sky-800 border border-sky-200">En Seguimiento</span>';
+
+                    card.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-extrabold text-slate-900">Paso ${pasoNum} • ${seg.usuario || 'Aprendiz SST'}</span>
+                            <div class="flex items-center gap-1.5">
+                                ${badgeHtml}
+                                <span class="text-[10px] text-slate-400 font-semibold">${seg.fecha || ''}</span>
+                            </div>
+                        </div>
+                        <p class="text-slate-700 whitespace-pre-line leading-relaxed">${seg.observacion || ''}</p>
+                    `;
+
+                    const segFotos = Array.isArray(seg.evidencias) ? seg.evidencias : [];
+                    if (segFotos.length > 0) {
+                        const grid = document.createElement('div');
+                        grid.className = 'grid grid-cols-3 gap-2 pt-1';
+                        segFotos.forEach((url, fIdx) => {
+                            const thumb = document.createElement('div');
+                            thumb.className = 'relative rounded-xl overflow-hidden border border-slate-200 aspect-video cursor-pointer group';
+                            thumb.innerHTML = `<img src="${url}" class="w-full h-full object-cover group-hover:scale-105 transition" alt="Evidencia paso ${pasoNum}">`;
+                            thumb.onclick = (ev) => {
+                                ev.stopPropagation();
+                                abrirVisorImagen(url, segFotos, fIdx);
+                            };
+                            grid.appendChild(thumb);
+                        });
+                        card.appendChild(grid);
+                    }
+                    listaHist.appendChild(card);
+                });
+            } else {
+                contHist.classList.add('hidden');
+                listaHist.innerHTML = '';
+            }
+        }
+
         // Botón editar desde detalle
         const btnEdit = document.getElementById('btnEditarDesdeDetalle');
         btnEdit.onclick = function() {
@@ -803,6 +956,137 @@
 
         // Mostrar modal
         document.getElementById('modalDetalle').classList.remove('hidden');
+    }
+
+    var fotosAvanceBase64 = [];
+
+    function abrirModalAvance(cardElement) {
+        if (!cardElement) return;
+        let data;
+        const rawBase64 = cardElement.getAttribute('data-raw');
+        if (rawBase64) {
+            try { data = JSON.parse(decodeURIComponent(escape(atob(rawBase64)))); } catch(e) {}
+        }
+        if (!data) {
+            try { data = JSON.parse(cardElement.getAttribute('data-item')); } catch(e) { return; }
+        }
+
+        document.getElementById('formAvanceSeguimiento').action = "{{ url('Sst/aprendiz/inspecciones/atender') }}/" + data.id;
+        document.getElementById('avanceSubtitulo').textContent = `${data.tipo_inspeccion || 'Inspección'} • ${data.lugar_nombre || ''}`;
+        document.getElementById('avanceObservacion').value = '';
+        document.getElementById('avanceFechaSeguimiento').value = data.fecha_seguimiento || '';
+
+        const chk = document.getElementById('checkMantenerSeguimiento');
+        chk.checked = true;
+        toggleMantenerSeguimientoAvance(chk);
+
+        fotosAvanceBase64 = [];
+        renderPreviewFotosAvance();
+
+        // Renderizar historial previo dentro del modal de avance
+        const histBox = document.getElementById('avanceHistorialBox');
+        const histList = document.getElementById('avanceHistorialLista');
+        const seguimientos = Array.isArray(data.seguimientos) ? data.seguimientos : [];
+        if (seguimientos.length > 0) {
+            histBox.classList.remove('hidden');
+            histList.innerHTML = '';
+            seguimientos.forEach((seg, sIdx) => {
+                const div = document.createElement('div');
+                div.className = 'p-2.5 rounded-xl bg-white border border-slate-200/80 space-y-1.5 text-[11px]';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <strong class="text-slate-900">Paso ${seg.paso || (sIdx + 1)} • ${seg.usuario || 'Aprendiz SST'}</strong>
+                        <span class="text-[10px] text-slate-400 font-semibold">${seg.fecha || ''}</span>
+                    </div>
+                    <p class="text-slate-700 whitespace-pre-line">${seg.observacion || ''}</p>
+                `;
+                const segFotos = Array.isArray(seg.evidencias) ? seg.evidencias : [];
+                if (segFotos.length > 0) {
+                    const g = document.createElement('div');
+                    g.className = 'flex items-center gap-1.5 flex-wrap pt-0.5';
+                    segFotos.forEach((url, fIdx) => {
+                        const imgWrap = document.createElement('img');
+                        imgWrap.src = url;
+                        imgWrap.className = 'w-12 h-12 rounded-lg object-cover border border-slate-200 cursor-pointer hover:opacity-80';
+                        imgWrap.onclick = () => abrirVisorImagen(url, segFotos, fIdx);
+                        g.appendChild(imgWrap);
+                    });
+                    div.appendChild(g);
+                }
+                histList.appendChild(div);
+            });
+        } else {
+            histBox.classList.add('hidden');
+            histList.innerHTML = '';
+        }
+
+        document.getElementById('modalAvanceSeguimiento').classList.remove('hidden');
+    }
+
+    function closeModalAvance() {
+        document.getElementById('modalAvanceSeguimiento').classList.add('hidden');
+    }
+
+    function toggleMantenerSeguimientoAvance(checkbox) {
+        const secFecha = document.getElementById('avanceSeccionFecha');
+        const hint = document.getElementById('avanceEstadoHint');
+        const btn = document.getElementById('btnGuardarAvance');
+        if (checkbox.checked) {
+            secFecha.classList.remove('hidden');
+            hint.textContent = 'Si lo desmarcas, esta inspección quedará Finalizada.';
+            btn.querySelector('span').textContent = 'Guardar Avance';
+        } else {
+            secFecha.classList.add('hidden');
+            hint.textContent = 'Al guardar, la inspección se marcará como Finalizada.';
+            btn.querySelector('span').textContent = 'Finalizar Inspección';
+        }
+    }
+
+    function procesarFotosAvance(input) {
+        const files = Array.from(input.files || []);
+        files.forEach(file => {
+            if (fotosAvanceBase64.length >= 3) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (fotosAvanceBase64.length < 3) {
+                    fotosAvanceBase64.push(e.target.result);
+                    renderPreviewFotosAvance();
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+        input.value = '';
+    }
+
+    function eliminarFotoAvance(idx) {
+        fotosAvanceBase64.splice(idx, 1);
+        renderPreviewFotosAvance();
+    }
+
+    function renderPreviewFotosAvance() {
+        const container = document.getElementById('avancePreviewFotos');
+        const hiddenInput = document.getElementById('avanceFotosBase64Input');
+        const counter = document.getElementById('avanceContadorFotos');
+        if (!container || !hiddenInput) return;
+
+        hiddenInput.value = JSON.stringify(fotosAvanceBase64);
+        if (counter) counter.textContent = `${fotosAvanceBase64.length}/3 fotos`;
+
+        if (fotosAvanceBase64.length === 0) {
+            container.classList.add('hidden');
+            container.innerHTML = '';
+            return;
+        }
+
+        container.classList.remove('hidden');
+        container.innerHTML = fotosAvanceBase64.map((src, idx) => `
+            <div class="relative rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-50">
+                <img src="${src}" class="w-full h-full object-cover" alt="Preview ${idx + 1}">
+                <button type="button" onclick="eliminarFotoAvance(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow-xs cursor-pointer hover:bg-rose-700">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        `).join('');
     }
 
     // Abre el modal con los campos del formulario llenos para la inspección seleccionada
@@ -977,8 +1261,8 @@
         renderizarPrevisualizacionesEdit();
     }
 
-    let paginaActualInspeccion = 1;
-    const itemsPorPaginaInspeccion = 10;
+    var paginaActualInspeccion = 1;
+    var itemsPorPaginaInspeccion = 10;
 
     function renderPaginacionInspecciones(matchingCards) {
         const total = matchingCards.length;

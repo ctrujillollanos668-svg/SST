@@ -15,6 +15,8 @@ class ControlAsistenciasController extends Controller
      */
     public function index(Request $request)
     {
+        ActividadSST::cancelarVencidas();
+
         $query = ActividadSST::query();
 
         // Filtro por Estado: por defecto mostramos Realizadas (con asistencia completada), pero permitimos ver todas
