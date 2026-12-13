@@ -102,12 +102,14 @@ class ActividadesSSTController extends Controller
             $numeroAsistentes = count($participantesLista);
         }
 
+        $validated['numero_asistentes'] = $numeroAsistentes;
+
         if ($numeroAsistentes > 0) {
-            $estado = 'Realizada';
+            $validated['estado'] = 'Realizada';
         } elseif ($actividad->estaVencida()) {
-            $estado = 'Cancelada';
+            $validated['estado'] = 'Cancelada';
         } else {
-            $estado = 'Programada';
+            $validated['estado'] = 'Programada';
         }
 
         // No permitir editar ficha_programa, instructor ni responsable desde la toma de asistencia
@@ -115,10 +117,10 @@ class ActividadesSSTController extends Controller
             'participantes' => $participantesRaw !== '' ? $participantesRaw : null,
             'numero_asistentes' => $numeroAsistentes,
             'observaciones' => $validated['observaciones'] ?? $actividad->observaciones,
-            'estado' => $estado,
+            'estado' => $validated['estado'],
         ]);
 
-        if ($estado === 'Realizada') {
+        if ($validated['estado'] === 'Realizada') {
             // Notificar por correo real al Administrador SST
             SSTNotificationMailService::enviarNotificacionAdmin([
                 'tipo_evento' => 'Asistencia Registrada: '.($actividad->titulo ?? $actividad->tipo_actividad),
@@ -131,16 +133,16 @@ class ActividadesSSTController extends Controller
             ]);
 
             return redirect()->route('SST.aprendiz.actividades_sst.index')
-                ->with('success', '¡Asistencia registrada exitosamente para la actividad: '.($actividad->titulo ?? $actividad->tipo_actividad).'! Ha sido marcada como Realizada y trasladada al módulo de Asistencia.');
+                ->with('success', '¡Asistencia registrada exitosamente para la actividad: '.($actividad->titulo ?? $actividad->tipo_actividad).'! Ha sido completada y trasladada al módulo de Asistencia.');
         }
 
-        if ($estado === 'Cancelada') {
+        if ($validated['estado'] === 'Cancelada') {
             return redirect()->route('SST.aprendiz.actividades_sst.index')
                 ->with('warning', 'La actividad "'.($actividad->titulo ?? $actividad->tipo_actividad).'" superó su horario asignado sin asistentes registrados y pasó a estado Cancelada.');
         }
 
         return redirect()->route('SST.aprendiz.actividades_sst.index')
-            ->with('success', 'Observaciones guardadas. La actividad "'.($actividad->titulo ?? $actividad->tipo_actividad).'" continúa en estado Programada hasta registrar asistentes.');
+            ->with('success', 'Cambios guardados. La actividad "'.($actividad->titulo ?? $actividad->tipo_actividad).'" continúa en estado Programada hasta registrar asistentes.');
     }
 
     /**

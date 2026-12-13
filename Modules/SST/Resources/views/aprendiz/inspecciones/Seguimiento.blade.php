@@ -446,19 +446,19 @@
                 <textarea name="observacion" id="avanceObservacion" rows="3" required maxlength="1000" placeholder="Ej: Se realizó la corrección de la condición insegura, se cambió el cableado..." class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 transition text-xs font-medium text-slate-800 resize-none"></textarea>
             </div>
 
-            <!-- Evidencias del Avance (Máx. 3) -->
+            <!-- Evidencias del Avance (Máx. 1) -->
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
-                    <label class="block text-[11px] font-bold text-slate-700">Evidencia Fotográfica del Avance (Máx. 3)</label>
-                    <span id="avanceContadorFotos" class="text-[10px] font-bold text-slate-400">0/3 fotos</span>
+                    <label class="block text-[11px] font-bold text-slate-700">Evidencia Fotográfica del Avance (Máx. 1)</label>
+                    <span id="avanceContadorFotos" class="text-[10px] font-bold text-slate-400">0/1 foto</span>
                 </div>
                 <input type="hidden" name="fotos_base64" id="avanceFotosBase64Input" value="[]">
                 <label class="flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-emerald-50/50 hover:border-emerald-300 transition cursor-pointer text-slate-600 font-bold text-xs">
                     <i class="fa-solid fa-camera text-[#39A900]"></i>
-                    <span>Adjuntar fotografías de este avance</span>
-                    <input type="file" id="avanceInputFotos" accept="image/*" multiple class="hidden" onchange="procesarFotosAvance(this)">
+                    <span>Adjuntar fotografía de este avance</span>
+                    <input type="file" id="avanceInputFotos" accept="image/*" class="hidden" onchange="procesarFotosAvance(this)">
                 </label>
-                <div id="avancePreviewFotos" class="grid grid-cols-3 gap-2 hidden"></div>
+                <div id="avancePreviewFotos" class="grid grid-cols-1 max-w-xs gap-2 hidden"></div>
             </div>
 
             <!-- Toggle Mantener Seguimiento / Finalizar -->
@@ -1045,10 +1045,10 @@
     function procesarFotosAvance(input) {
         const files = Array.from(input.files || []);
         files.forEach(file => {
-            if (fotosAvanceBase64.length >= 3) return;
+            if (fotosAvanceBase64.length >= 1) return;
             const reader = new FileReader();
             reader.onload = function(e) {
-                if (fotosAvanceBase64.length < 3) {
+                if (fotosAvanceBase64.length < 1) {
                     fotosAvanceBase64.push(e.target.result);
                     renderPreviewFotosAvance();
                 }
@@ -1070,7 +1070,7 @@
         if (!container || !hiddenInput) return;
 
         hiddenInput.value = JSON.stringify(fotosAvanceBase64);
-        if (counter) counter.textContent = `${fotosAvanceBase64.length}/3 fotos`;
+        if (counter) counter.textContent = `${fotosAvanceBase64.length}/1 foto`;
 
         if (fotosAvanceBase64.length === 0) {
             container.classList.add('hidden');

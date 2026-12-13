@@ -849,13 +849,29 @@
         validarHoraFinPausa(prefix, false);
     }
 
+    function esHoraPasadaHoy(fechaStr, horaStr) {
+        if (!fechaStr || !horaStr) return false;
+        const ahora = new Date();
+        const hoyStr = ahora.getFullYear() + '-' + String(ahora.getMonth() + 1).padStart(2, '0') + '-' + String(ahora.getDate()).padStart(2, '0');
+        if (fechaStr !== hoyStr) return false;
+        const horaActual = String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0');
+        return horaStr < horaActual;
+    }
+
     function validarHoraFinPausa(prefix, showNative) {
+        const fechaEl = document.getElementById(`${prefix}_fecha`);
         const inicioEl = document.getElementById(`${prefix}_hora_inicio`);
         const finEl = document.getElementById(`${prefix}_hora_fin`);
         if (!inicioEl || !finEl) return true;
 
+        const fechaVal = (fechaEl ? fechaEl.value : '').trim();
         const inicio = (inicioEl.value || '').substring(0, 5);
         let fin = (finEl.value || '').substring(0, 5);
+
+        if (inicio && esHoraPasadaHoy(fechaVal, inicio)) {
+            mostrarErrorHoraPausa(prefix, 'No puedes programar una pausa activa en una hora que ya pasó para el día de hoy.', showNative);
+            return false;
+        }
 
         if (inicio && (inicio < '08:00' || inicio > '15:00')) {
             mostrarErrorHoraPausa(prefix, 'La hora de inicio debe estar entre 8:00 AM y 3:00 PM.', showNative);
@@ -888,6 +904,10 @@
 
     document.addEventListener('DOMContentLoaded', function() {
         actualizarRangoHoraFinPausa('register', true);
+        const regFecha = document.getElementById('register_fecha');
+        const editFecha = document.getElementById('edit_fecha');
+        if (regFecha) regFecha.addEventListener('change', () => validarHoraFinPausa('register', false));
+        if (editFecha) editFecha.addEventListener('change', () => validarHoraFinPausa('edit', false));
     });
 
     function validarFormularioPausa(prefix) {

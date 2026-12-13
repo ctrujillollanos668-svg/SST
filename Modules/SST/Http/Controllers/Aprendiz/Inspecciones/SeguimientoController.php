@@ -199,10 +199,10 @@ class SeguimientoController extends Controller
         if ($request->has('fotos_base64')) {
             $base64List = json_decode($request->input('fotos_base64'), true);
             if (is_array($base64List)) {
-                $rutasFotosPaso = array_merge($rutasFotosPaso, Base64ImageHelper::storeSafeList($base64List, 'inspecciones', 3));
+                $rutasFotosPaso = array_merge($rutasFotosPaso, Base64ImageHelper::storeSafeList($base64List, 'inspecciones', 1));
             }
         }
-        $rutasFotosPaso = array_slice($rutasFotosPaso, 0, 3);
+        $rutasFotosPaso = array_slice($rutasFotosPaso, 0, 1);
 
         $mantenerSeguimiento = $request->boolean('mantener_seguimiento');
         $user = Auth::user();

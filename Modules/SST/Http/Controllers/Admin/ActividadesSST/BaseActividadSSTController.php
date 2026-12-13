@@ -71,7 +71,6 @@ abstract class BaseActividadSSTController extends Controller
     {
         $validated = $request->validated();
         $validated['tipo_actividad'] = $this->tipoActividad();
-        $validated['estado'] = $validated['estado'] ?? 'Programada';
         $validated['numero_asistentes'] = $validated['numero_asistentes'] ?? 0;
         $validated['actividad_a_realizar'] = $validated['actividad_a_realizar'] ?? $validated['titulo'];
 

@@ -76,12 +76,14 @@ class RegistrarInspeccionController extends Controller
      */
     public function store(Request $request)
     {
+        $hoy = \Carbon\Carbon::now('America/Bogota')->format('Y-m-d');
+
         $request->validate([
             'lugar_id' => 'required|exists:environments,id',
             'responsable' => ['required', 'string', 'max:100', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
             'lider_unidad' => ['nullable', 'string', 'max:100', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
-            'fecha_inspeccion' => 'nullable|date',
-            'fecha_seguimiento' => 'nullable|date',
+            'fecha_inspeccion' => "nullable|date|after_or_equal:{$hoy}",
+            'fecha_seguimiento' => "nullable|date|after_or_equal:{$hoy}",
             'descripcion' => 'nullable|string|max:1000',
             'fotos.*' => 'nullable|image|max:5120',
         ], [
@@ -90,6 +92,8 @@ class RegistrarInspeccionController extends Controller
             'responsable.required' => 'El nombre del responsable es obligatorio.',
             'responsable.regex' => 'El nombre del responsable solo debe contener letras y espacios.',
             'lider_unidad.regex' => 'El nombre del líder de unidad solo debe contener letras y espacios.',
+            'fecha_inspeccion.after_or_equal' => 'La fecha de inspección debe ser de hoy en adelante.',
+            'fecha_seguimiento.after_or_equal' => 'La fecha de seguimiento debe ser de hoy en adelante.',
         ]);
 
         $lugarId = $request->input('lugar_id');
@@ -149,7 +153,7 @@ class RegistrarInspeccionController extends Controller
             'lugar_id' => $lugarId,
             'user_id' => Auth::id() ?? (User::first()?->id ?? null),
             'tipo_inspeccion' => $tipoInspeccion,
-            'fecha_inspeccion' => $request->input('fecha_inspeccion') ?? now()->format('Y-m-d'),
+            'fecha_inspeccion' => $request->input('fecha_inspeccion') ?? \Carbon\Carbon::now('America/Bogota')->format('Y-m-d'),
             'hora_inspeccion' => now()->format('H:i:s'),
             'estado' => $estado,
             'observaciones' => json_encode($metadata, JSON_UNESCAPED_UNICODE),

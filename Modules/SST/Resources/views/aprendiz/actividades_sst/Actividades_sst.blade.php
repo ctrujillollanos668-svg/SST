@@ -294,26 +294,21 @@
                     </div>
                 </div>
 
-                <!-- Campo 1: Ficha y Programa Formativo (Solo lectura, asignada desde programación) -->
+                <!-- Campo 1: Ficha y Programa Formativo (Bloqueada, asignada desde programación) -->
                 <div class="space-y-1 relative" id="ficha_combo_container">
-                    <label for="asistencia_ficha_programa" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center justify-between gap-1.5">
-                        <span class="flex items-center gap-1.5">
-                            <i class="fa-solid fa-users-rectangle text-[#39A900] text-xs"></i>
-                            Ficha y Programa Formativo
-                        </span>
-                        <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200">
-                            <i class="fa-solid fa-lock text-[8px] mr-0.5"></i> Solo lectura
-                        </span>
+                    <label for="asistencia_ficha_programa" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                        <i class="fa-solid fa-users-rectangle text-[#39A900] text-xs"></i>
+                        Ficha y Programa Formativo
                     </label>
                     <input type="text"
                            name="ficha_programa"
                            id="asistencia_ficha_programa"
                            readonly
-                           placeholder="Sin ficha asignada (General)"
+                           placeholder="Sin ficha asignada"
                            class="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-600 rounded-2xl bg-slate-100 border border-slate-200 cursor-not-allowed focus:outline-none" value="{{ old('ficha_programa') }}">
                 </div>
 
-                <!-- Campo 2 y 3: La Instructora y La Encargada de SST (Solo lectura) -->
+                <!-- Campo 2 y 3: La Instructora y La Encargada de SST (Bloqueados) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="space-y-1">
                         <label for="asistencia_instructor" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
@@ -332,23 +327,9 @@
                     </div>
                 </div>
 
-                <!-- Estado Automático de la Actividad (calculado según llamado a lista y horario) -->
+                <!-- Estado de la Actividad (oculto; se asigna automáticamente según el llamado a asistencia) -->
                 <input type="hidden" name="numero_asistentes" id="asistencia_numero_asistentes" value="0">
                 <input type="hidden" name="estado" id="asistencia_estado" value="Programada">
-                <div class="space-y-1">
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                        <i class="fa-solid fa-tag text-[#39A900] text-xs"></i>
-                        Estado de la Actividad (Automático)
-                    </label>
-                    <div id="asistencia_estado_display" class="w-full px-3.5 py-2.5 text-xs font-bold rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-between gap-2">
-                        <span class="flex items-center gap-2">
-                            <i class="fa-solid fa-clock text-xs" id="asistencia_estado_icon"></i>
-                            <span id="asistencia_estado_texto">Programada (Sin asistentes registrados)</span>
-                        </span>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/80 border border-current/20" id="asistencia_estado_badge">Programada</span>
-                    </div>
-                    <p class="text-[10px] text-slate-400">Cambia automáticamente a <strong>Realizada</strong> al seleccionar asistentes, o a <strong>Cancelada</strong> si supera el horario asignado sin asistencia.</p>
-                </div>
 
                 <!-- Sección Dinámica: Llamado a Lista con Checkboxes de Aprendices -->
                 <div class="space-y-2 pt-1" id="seccion_llamado_asistencia">
@@ -519,13 +500,13 @@
 <!-- SCRIPT DEL CRONOGRAMA INTERACTIVO Y ASISTENCIA -->
 <script>
     // Estado del Calendario
-    var currentDate = new Date();
-    var selectedDate = new Date();
-    var currentView = 'month';
-    var currentStatusFilter = 'all';
+    let currentDate = new Date();
+    let selectedDate = new Date();
+    let currentView = 'month';
+    let currentStatusFilter = 'all';
 
     // Eventos cargados desde la base de datos (solo actividades pendientes sin asistencia)
-    var events = [
+    let events = [
         @foreach($actividades as $act)
         @if($act->estado !== 'Realizada' && (empty($act->numero_asistentes) || $act->numero_asistentes <= 0))
         {
@@ -550,13 +531,13 @@
         @endforeach
     ];
 
-    var monthNames = [
+    const monthNames = [
         'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
         'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
     ];
 
-    var dayNamesNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-    var shortDayNames = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+    const dayNamesNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const shortDayNames = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
 
     document.addEventListener('DOMContentLoaded', function() {
         renderCurrentView();
@@ -1116,9 +1097,9 @@
     // ----------------------------------------------------
     // 5. MODAL DE ASISTENCIA Y LLAMADO A LISTA
     // ----------------------------------------------------
-    var currentActivityForAttendance = null;
-    var aprendicesCache = [];
-    var isModoManual = false;
+    let currentActivityForAttendance = null;
+    let aprendicesCache = [];
+    let isModoManual = false;
 
     function openAsistenciaModal(id) {
         const data = events.find(e => e.id == id);
@@ -1146,7 +1127,7 @@
         document.getElementById('asistencia_numero_asistentes').value = data.numero_asistentes || 0;
         document.getElementById('asistencia_observaciones').value = data.observaciones || '';
         document.getElementById('asistencia_participantes').value = data.participantes || '';
-        actualizarEstadoAsistenciaAuto();
+        document.getElementById('asistencia_estado').value = data.estado === 'Cancelada' ? 'Cancelada' : 'Realizada';
 
         const overlay = document.getElementById('modalAsistenciaOverlay');
         overlay.classList.remove('hidden');
@@ -1344,49 +1325,6 @@
         sincronizarAsistentes();
     }
 
-    function esActividadVencida(data) {
-        if (!data || !data.date) return false;
-        const horaRef = (data.time_end && data.time_end.trim() !== '') ? data.time_end.trim() : ((data.time && data.time.trim() !== '') ? data.time.trim() : '23:59');
-        const horaNorm = horaRef.length === 5 ? horaRef + ':00' : horaRef;
-        const fechaFin = new Date(data.date + 'T' + horaNorm);
-        if (isNaN(fechaFin.getTime())) return false;
-        return new Date() > fechaFin;
-    }
-
-    function actualizarEstadoAsistenciaAuto() {
-        const count = parseInt(document.getElementById('asistencia_numero_asistentes').value || '0', 10) || 0;
-        const hiddenInput = document.getElementById('asistencia_estado');
-        const displayBox = document.getElementById('asistencia_estado_display');
-        const iconEl = document.getElementById('asistencia_estado_icon');
-        const textoEl = document.getElementById('asistencia_estado_texto');
-        const badgeEl = document.getElementById('asistencia_estado_badge');
-        if (!hiddenInput || !displayBox) return;
-
-        let estado = 'Programada';
-        if (count > 0) {
-            estado = 'Realizada';
-        } else if (currentActivityForAttendance && esActividadVencida(currentActivityForAttendance)) {
-            estado = 'Cancelada';
-        }
-
-        hiddenInput.value = estado;
-        badgeEl.textContent = estado;
-
-        if (estado === 'Realizada') {
-            displayBox.className = 'w-full px-3.5 py-2.5 text-xs font-bold rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-between gap-2';
-            iconEl.className = 'fa-solid fa-circle-check text-xs';
-            textoEl.textContent = `Realizada (${count} ${count === 1 ? 'asistente seleccionado' : 'asistentes seleccionados'})`;
-        } else if (estado === 'Cancelada') {
-            displayBox.className = 'w-full px-3.5 py-2.5 text-xs font-bold rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-between gap-2';
-            iconEl.className = 'fa-solid fa-ban text-xs';
-            textoEl.textContent = 'Cancelada (Superó el horario asignado sin asistentes)';
-        } else {
-            displayBox.className = 'w-full px-3.5 py-2.5 text-xs font-bold rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-between gap-2';
-            iconEl.className = 'fa-solid fa-clock text-xs';
-            textoEl.textContent = 'Programada (Selecciona asistentes para marcar Realizada)';
-        }
-    }
-
     function sincronizarAsistentes() {
         const checkboxes = document.querySelectorAll('.chk-aprendiz:checked');
         const nombres = [];
@@ -1399,7 +1337,6 @@
         const count = checkboxes.length;
         document.getElementById('asistencia_numero_asistentes').value = count;
         document.getElementById('txt_asistentes_count').textContent = count;
-        actualizarEstadoAsistenciaAuto();
     }
 
     function toggleModoManual() {
@@ -1453,15 +1390,19 @@
             });
         }
 
-        const textareaParticipantes = document.getElementById('asistencia_participantes');
-        if (textareaParticipantes) {
-            textareaParticipantes.addEventListener('input', function() {
-                const items = this.value.split(/\r?\n|,/).map(s => s.trim()).filter(Boolean);
-                const count = items.length;
-                document.getElementById('asistencia_numero_asistentes').value = count;
-                const txtCount = document.getElementById('txt_asistentes_count');
-                if (txtCount) txtCount.textContent = count;
-                actualizarEstadoAsistenciaAuto();
+        const inputFicha = document.getElementById('asistencia_ficha_programa');
+        let debounceTimer;
+        if (inputFicha) {
+            inputFicha.addEventListener('input', function() {
+                clearTimeout(debounceTimer);
+                const val = this.value.trim();
+                debounceTimer = setTimeout(() => {
+                    if (val.length >= 4) {
+                        consultarAprendicesPorFicha(val);
+                    } else {
+                        resetSeccionAprendices();
+                    }
+                }, 500);
             });
         }
 

@@ -292,7 +292,7 @@
             </button>
         </div>
 
-        <form action="{{ route('SST.admin.sensibilizacion.store') }}" method="POST" class="space-y-4">
+        <form id="formRegister" action="{{ route('SST.admin.sensibilizacion.store') }}" method="POST" onsubmit="return validarHorarioActividad('register', true)" class="space-y-4">
             @csrf
 
             <!-- Actividad en Realizar / Tema -->
@@ -316,16 +316,17 @@
             <div class="grid grid-cols-3 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Fecha *</label>
-                    <input type="date" name="fecha" id="register_fecha" min="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" value="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
+                    <input type="date" name="fecha" id="register_fecha" min="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" value="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" onchange="validarHorarioActividad('register', false)" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Hora Inicio *</label>
-                    <input type="time" name="hora_inicio" min="07:30" max="15:00" value="09:00" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
+                    <input type="time" name="hora_inicio" id="register_hora_inicio" min="07:30" max="15:00" value="09:00" oninput="validarHorarioActividad('register', false)" onchange="validarHorarioActividad('register', false)" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Hora Fin</label>
                     <input type="time" name="hora_fin" value="10:00" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
                 </div>
+                <p id="error_register_hora" class="hidden col-span-3 text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 flex items-center gap-1.5"><i class="fa-solid fa-circle-exclamation"></i><span></span></p>
             </div>
 
             <!-- Ambiente / Unidad -->
@@ -406,14 +407,6 @@
                         </div>
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Estado *</label>
-                    <select name="estado" required class="w-full px-3.5 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold cursor-pointer">
-                        <option value="Programada" selected>Programada</option>
-                        <option value="Realizada">Realizada</option>
-                        <option value="Cancelada">Cancelada</option>
-                    </select>
-                </div>
             </div>
 
             <!-- Observación -->
@@ -449,7 +442,7 @@
             </button>
         </div>
 
-        <form id="formEdit" method="POST" class="space-y-4">
+        <form id="formEdit" method="POST" onsubmit="return validarHorarioActividad('edit', true)" class="space-y-4">
             @csrf
             @method('PUT')
 
@@ -470,16 +463,17 @@
             <div class="grid grid-cols-3 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Fecha *</label>
-                    <input type="date" name="fecha" id="edit_fecha" min="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
+                    <input type="date" name="fecha" id="edit_fecha" min="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" onchange="validarHorarioActividad('edit', false)" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Hora Inicio *</label>
-                    <input type="time" name="hora_inicio" id="edit_hora_inicio" min="07:30" max="15:00" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
+                    <input type="time" name="hora_inicio" id="edit_hora_inicio" min="07:30" max="15:00" oninput="validarHorarioActividad('edit', false)" onchange="validarHorarioActividad('edit', false)" required class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Hora Fin</label>
                     <input type="time" name="hora_fin" id="edit_hora_fin" class="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-[#39A900] font-semibold">
                 </div>
+                <p id="error_edit_hora" class="hidden col-span-3 text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 flex items-center gap-1.5"><i class="fa-solid fa-circle-exclamation"></i><span></span></p>
             </div>
 
             <div>
@@ -847,6 +841,54 @@
 
     function validateActivityDate(inputElem) {
         return true;
+    }
+
+    function validarHorarioActividad(prefix, showNative) {
+        const fechaEl = document.getElementById(`${prefix}_fecha`);
+        const inicioEl = document.getElementById(`${prefix}_hora_inicio`);
+        const errEl = document.getElementById(`error_${prefix}_hora`);
+        if (!inicioEl) return true;
+
+        const fechaVal = (fechaEl ? fechaEl.value : '').trim();
+        const inicio = (inicioEl.value || '').substring(0, 5);
+        let msg = '';
+
+        if (inicio) {
+            const ahora = new Date();
+            const hoyStr = ahora.getFullYear() + '-' + String(ahora.getMonth() + 1).padStart(2, '0') + '-' + String(ahora.getDate()).padStart(2, '0');
+            const horaActual = String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0');
+
+            if (fechaVal === hoyStr && inicio < horaActual) {
+                msg = 'No puedes programar una actividad en una hora que ya pasó para el día de hoy.';
+            } else if (inicio < '07:30' || inicio > '15:00') {
+                msg = 'La hora de inicio debe estar entre 7:30 AM y 3:00 PM.';
+            }
+        }
+
+        if (errEl) {
+            if (msg) {
+                errEl.querySelector('span').textContent = msg;
+                errEl.classList.remove('hidden');
+            } else {
+                errEl.classList.add('hidden');
+            }
+        }
+
+        const vis = inicioEl?._flatpickr?.altInput || inicioEl;
+        if (vis) {
+            if (msg) {
+                vis.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+                if (typeof vis.setCustomValidity === 'function') {
+                    vis.setCustomValidity(msg);
+                    if (showNative) vis.reportValidity();
+                }
+            } else {
+                vis.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+                if (typeof vis.setCustomValidity === 'function') vis.setCustomValidity('');
+            }
+        }
+
+        return !msg;
     }
 
     document.addEventListener('DOMContentLoaded', function() {
