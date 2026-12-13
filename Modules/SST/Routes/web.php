@@ -120,6 +120,12 @@ Route::prefix('Sst')->name('SST.')->group(function () {
             Route::get('/calendario', [CalendarioController::class, 'index'])->name('calendario.index');
         });
 
+        // Módulo Central de Control de Asistencias SST (Admin)
+        Route::prefix('admin/asistencia')->name('admin.asistencia.')->group(function () {
+            Route::get('/', [ControlAsistenciasController::class, 'index'])->name('index');
+            Route::get('/{id}', [ControlAsistenciasController::class, 'show'])->name('show');
+        });
+
         // Compatibilidad de rutas anteriores de Indicadores hacia el Dashboard Principal
         Route::prefix('admin/indicadores')->name('admin.indicadores.')->group(function () {
             Route::get('/ver-indicadores', function () {

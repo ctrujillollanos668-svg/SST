@@ -697,7 +697,6 @@
                         method: 'POST',
                         body: formData,
                         headers: {
-                            'X-Requested-With': 'XMLHttpRequest',
                             'Accept': 'text/html,application/xhtml+xml'
                         },
                         credentials: 'same-origin'
@@ -705,9 +704,15 @@
 
                     const finalUrl = response.url || action;
                     const resolved = new URL(finalUrl, window.location.origin);
+                    const actionUrl = new URL(action, window.location.origin);
+                    const isSameAsPostAction = !response.redirected && resolved.pathname === actionUrl.pathname;
 
                     if (response.status >= 500 || resolved.origin !== window.location.origin || !resolved.pathname.toLowerCase().includes('/sst/admin')) {
-                        window.location.href = finalUrl;
+                        if (isSameAsPostAction) {
+                            window.location.reload();
+                        } else {
+                            window.location.href = finalUrl;
+                        }
                         return;
                     }
 
@@ -717,7 +722,11 @@
 
                     const samePath = finalUrl === window.location.href;
                     if (!applySpaDocument(doc, finalUrl, !samePath, false, samePath)) {
-                        window.location.href = finalUrl;
+                        if (isSameAsPostAction) {
+                            window.location.reload();
+                        } else {
+                            window.location.href = finalUrl;
+                        }
                         return;
                     }
 
@@ -1243,6 +1252,213 @@
 
             return validos;
         };
+
+        // Guardia global en fase de captura para TODOS los inputs de imagen (evita subir documentos y evita cerrar modales)
+        (function() {
+            if (window.__sstGlobalImageGuardInit) return;
+            window.__sstGlobalImageGuardInit = true;
+
+            const allowedExts = ['jpg', 'jpeg', 'png', 'webp'];
+            const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            const maxBytes = 10 * 1024 * 1024;
+
+            function isValidImageFile(file) {
+                const ext = ((file.name || '').split('.').pop() || '').toLowerCase();
+                const mime = (file.type || '').toLowerCase();
+                return allowedExts.includes(ext) && (mime === '' || allowedMimes.includes(mime));
+            }
+
+            function showInlineFileError(targetEl, mensaje) {
+                const box = targetEl.closest('label, [id*="dropZone"], [id*="Upload"], [id*="drop"]') || targetEl;
+                const parent = box.parentElement;
+                if (!parent) return;
+
+                let err = parent.querySelector(':scope > [data-evidencia-error]');
+                if (!err) {
+                    err = document.createElement('div');
+                    err.setAttribute('data-evidencia-error', 'true');
+                    err.className = 'mt-2 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold flex items-start justify-between gap-2';
+                    box.insertAdjacentElement('afterend', err);
+                }
+                err.innerHTML =
+                    '<div class="flex items-start gap-2">' +
+                        '<i class="fa-solid fa-circle-exclamation text-rose-500 mt-0.5 shrink-0"></i>' +
+                        '<span>' + mensaje + '</span>' +
+                    '</div>' +
+                    '<button type="button" onclick="this.parentElement.remove()" class="text-rose-400 hover:text-rose-600 cursor-pointer shrink-0"><i class="fa-solid fa-xmark"></i></button>';
+            }
+
+            function clearInlineFileError(targetEl) {
+                const box = targetEl.closest('label, [id*="dropZone"], [id*="Upload"], [id*="drop"]') || targetEl;
+                const err = box.parentElement && box.parentElement.querySelector(':scope > [data-evidencia-error]');
+                if (err) err.remove();
+            }
+
+            document.addEventListener('change', function(e) {
+                const input = e.target;
+                if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
+                const files = Array.from(input.files || []);
+                if (files.length === 0) return;
+
+                const validos = [];
+                const invalidos = [];
+                const muyGrandes = [];
+
+                files.forEach(function(f) {
+                    if (!isValidImageFile(f)) invalidos.push(f.name);
+                    else if (f.size > maxBytes) muyGrandes.push(f.name);
+                    else validos.push(f);
+                });
+
+                if (invalidos.length > 0 || muyGrandes.length > 0) {
+                    const dt = new DataTransfer();
+                    validos.forEach(f => dt.items.add(f));
+                    input.files = dt.files;
+
+                    const msgs = [];
+                    if (invalidos.length > 0) {
+                        msgs.push('No se permiten documentos ni archivos de este tipo (' + invalidos.join(', ') + '). Solo se permiten imágenes JPG, JPEG, PNG o WEBP.');
+                    }
+                    if (muyGrandes.length > 0) {
+                        msgs.push('La imagen (' + muyGrandes.join(', ') + ') supera el máximo permitido de 10 MB.');
+                    }
+                    showInlineFileError(input, msgs.join(' '));
+
+                    if (validos.length === 0) {
+                        e.stopImmediatePropagation();
+                    }
+                } else {
+                    clearInlineFileError(input);
+                }
+            }, true);
+
+            document.addEventListener('submit', function(e) {
+                const form = e.target;
+                if (!form || form.tagName !== 'FORM') return;
+                const fileInputs = form.querySelectorAll('input[type="file"]');
+                for (const inp of fileInputs) {
+                    const invalidos = Array.from(inp.files || []).filter(f => !isValidImageFile(f));
+                    if (invalidos.length > 0) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        inp.value = '';
+                        showInlineFileError(inp, 'No se permiten documentos (' + invalidos.map(f => f.name).join(', ') + '). Solo se permiten imágenes JPG, JPEG, PNG o WEBP.');
+                        return;
+                    }
+                }
+            }, true);
+        })();
+
+        // =========================================================================
+        // AVISO VISUAL EN LÍNEA PARA CAMPOS CON RESTRICCIÓN (Solo letras / números)
+        // =========================================================================
+        (function() {
+            if (window.__sstInputRestrictionHintInit) return;
+            window.__sstInputRestrictionHintInit = true;
+
+            function getRestriction(el) {
+                if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return null;
+                const oninput = el.getAttribute('oninput') || '';
+                const pattern = el.getAttribute('pattern') || '';
+
+                const mOninput = oninput.match(/replace\s*\(\s*\/\[\^([^\]]+)\]\//);
+                if (mOninput) {
+                    const allowed = mOninput[1];
+                    const hasLetters = /a-z/i.test(allowed);
+                    const hasDigits = allowed.includes('0-9');
+                    const hasSpace = allowed.includes('\\s') || allowed.includes(' ');
+                    const hasComma = allowed.includes(',');
+                    const hasDot = allowed.includes('.');
+                    const hasSlash = allowed.includes('\\/') || allowed.includes('/');
+
+                    if (hasDigits && !hasLetters) {
+                        return {
+                            invalidRe: new RegExp('[^' + allowed + ']'),
+                            msg: 'No se permiten letras ni caracteres especiales (solo números).'
+                        };
+                    }
+
+                    if (hasLetters && !hasDigits) {
+                        const extras = [];
+                        if (hasSpace) extras.push('espacios');
+                        if (hasComma) extras.push('comas');
+                        if (hasDot) extras.push('puntos');
+                        if (hasSlash) extras.push('barras');
+
+                        let permitidos = 'solo letras';
+                        if (extras.length === 1) {
+                            permitidos = 'solo letras y ' + extras[0];
+                        } else if (extras.length > 1) {
+                            permitidos = 'solo letras, ' + extras.slice(0, -1).join(', ') + ' y ' + extras[extras.length - 1];
+                        }
+                        return {
+                            invalidRe: new RegExp('[^' + allowed + ']'),
+                            msg: 'No se permiten números ni caracteres especiales (' + permitidos + ').'
+                        };
+                    }
+                }
+
+                if (oninput.includes('\\D') || /^\^?\[0-9\]/.test(pattern)) {
+                    return {
+                        invalidRe: /[^0-9]/,
+                        msg: 'No se permiten letras ni caracteres especiales (solo números).'
+                    };
+                }
+
+                const mPattern = pattern.match(/^\^?\[([^\]]+)\]/);
+                if (mPattern && /a-z/i.test(mPattern[1]) && !mPattern[1].includes('0-9')) {
+                    const allowed = mPattern[1];
+                    const hasComma = allowed.includes(',');
+                    return {
+                        invalidRe: new RegExp('[^' + allowed + ']'),
+                        msg: hasComma
+                            ? 'No se permiten números ni caracteres especiales (solo letras, espacios y comas).'
+                            : 'No se permiten números ni caracteres especiales (solo letras y espacios).'
+                    };
+                }
+
+                return null;
+            }
+
+            function showRestrictionHint(el, msg) {
+                const anchor = (el.parentElement && el.parentElement.classList.contains('relative')) ? el.parentElement : el;
+                const parent = anchor.parentElement;
+                if (!parent) return;
+
+                let hint = parent.querySelector(':scope > [data-sst-input-hint]');
+                if (!hint) {
+                    hint = document.createElement('p');
+                    hint.setAttribute('data-sst-input-hint', 'true');
+                    hint.className = 'mt-1 text-[11px] font-semibold text-rose-600 flex items-center gap-1';
+                    anchor.insertAdjacentElement('afterend', hint);
+                }
+                hint.innerHTML = '<i class="fa-solid fa-circle-exclamation text-[10px] shrink-0"></i><span>' + msg + '</span>';
+
+                el.classList.add('border-rose-400', 'ring-2', 'ring-rose-200');
+                clearTimeout(el.__sstHintTimer);
+                el.__sstHintTimer = setTimeout(function() {
+                    el.classList.remove('border-rose-400', 'ring-2', 'ring-rose-200');
+                    if (hint && hint.parentElement) hint.remove();
+                }, 3200);
+            }
+
+            document.addEventListener('beforeinput', function(e) {
+                if (!e.data) return;
+                const rule = getRestriction(e.target);
+                if (rule && rule.invalidRe.test(e.data)) {
+                    showRestrictionHint(e.target, rule.msg);
+                }
+            }, true);
+
+            document.addEventListener('paste', function(e) {
+                const rule = getRestriction(e.target);
+                if (!rule) return;
+                const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+                if (pasted && rule.invalidRe.test(pasted)) {
+                    showRestrictionHint(e.target, rule.msg);
+                }
+            }, true);
+        })();
     </script>
 
     @stack('scripts')

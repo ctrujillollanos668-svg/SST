@@ -586,71 +586,116 @@
 </div>
 
 <!-- Modal 3: Ver Detalle Completo -->
-<div id="modalDetail" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-modal-pop">
-        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
-            <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
-                <i class="fa-solid fa-circle-info text-[#39A900]"></i>
-                <span>Detalle de la Sensibilización</span>
-            </h3>
-            <button onclick="closeDetailModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
-                <i class="fa-solid fa-xmark text-xs"></i>
+<div id="modalDetail" onclick="closeDetailModal()" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200/80 overflow-hidden animate-modal-pop">
+        <!-- Encabezado Institucional SENA SST -->
+        <div class="bg-gradient-to-r from-[#00131E] via-[#001A29] to-[#002D44] px-6 py-4 border-b-2 border-[#39A900] flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-white/10 text-[#62E31D] border border-white/15 flex items-center justify-center text-base shadow-inner shrink-0">
+                    <i class="fa-solid fa-hand-holding-heart"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-white text-base leading-tight">Detalle de la Sensibilización</h3>
+                    <p class="text-[11px] text-white/70 font-medium">Información completa de la jornada programada</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeDetailModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark text-sm"></i>
             </button>
         </div>
 
-        <div class="space-y-3.5 text-xs">
-            <div>
-                <span class="text-[#39A900] font-bold uppercase tracking-wider text-[10px] block">Actividad en Realizar / Tema</span>
-                <p id="detail_titulo" class="text-base font-extrabold text-slate-900 mt-0.5"></p>
-            </div>
-
-            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <span class="text-slate-400 font-bold uppercase tracking-wider text-[10px] block mb-1">Descripción</span>
-                <p id="detail_descripcion" class="text-slate-700 font-medium"></p>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
-                    <span class="text-slate-400 font-bold uppercase tracking-wider text-[10px] block">Fecha y Horario</span>
-                    <p id="detail_fecha_hora" class="font-bold text-slate-800 mt-0.5"></p>
+        <!-- Contenido -->
+        <div class="p-6 space-y-4 text-xs max-h-[75vh] overflow-y-auto">
+            <!-- Tarjeta Título + Estado -->
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50/90 to-white border border-emerald-200/80 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <span class="inline-flex items-center gap-1 text-[#2d8500] font-extrabold uppercase tracking-wider text-[10px]">
+                        <i class="fa-solid fa-sparkles text-[9px]"></i> Actividad a Realizar / Tema
+                    </span>
+                    <p id="detail_titulo" class="text-base font-black text-slate-900 mt-1 break-words"></p>
                 </div>
-                <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
-                    <span class="text-slate-400 font-bold uppercase tracking-wider text-[10px] block">Ambiente / Unidad</span>
-                    <p id="detail_lugar" class="font-bold text-slate-800 mt-0.5"></p>
+                <div class="shrink-0 text-right">
+                    <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Estado</span>
+                    <span id="detail_estado" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-white border border-slate-200 shadow-2xs"></span>
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
-                <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
-                    <span class="text-slate-400 font-bold uppercase tracking-wider text-[10px] block">Instructor o Instructora</span>
-                    <p id="detail_instructor" class="font-bold text-slate-800 mt-0.5"></p>
+            <!-- Descripción -->
+            <div class="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200/70 border-l-4 border-l-[#39A900]">
+                <span class="text-slate-500 font-extrabold uppercase tracking-wider text-[10px] flex items-center gap-1.5 mb-1">
+                    <i class="fa-regular fa-file-lines text-[#39A900]"></i> Descripción
+                </span>
+                <p id="detail_descripcion" class="text-slate-700 font-medium leading-relaxed"></p>
+            </div>
+
+            <!-- Grid de Metadatos con Íconos -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3 bg-white rounded-2xl border border-slate-200/80 shadow-2xs flex items-start gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0">
+                        <i class="fa-regular fa-calendar-clock text-xs"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <span class="text-slate-400 font-bold uppercase tracking-wider text-[9px] block">Fecha y Horario</span>
+                        <p id="detail_fecha_hora" class="font-extrabold text-slate-800 mt-0.5 text-xs"></p>
+                    </div>
                 </div>
-                <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
-                    <span class="text-slate-400 font-bold uppercase tracking-wider text-[10px] block">Responsable SST</span>
-                    <p id="detail_responsable" class="font-bold text-slate-800 mt-0.5"></p>
+
+                <div class="p-3 bg-white rounded-2xl border border-slate-200/80 shadow-2xs flex items-start gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-50 text-[#39A900] border border-emerald-100 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-location-dot text-xs"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <span class="text-slate-400 font-bold uppercase tracking-wider text-[9px] block">Ambiente / Unidad</span>
+                        <p id="detail_lugar" class="font-extrabold text-slate-800 mt-0.5 text-xs truncate"></p>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-white rounded-2xl border border-slate-200/80 shadow-2xs flex items-start gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-chalkboard-user text-xs"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <span class="text-slate-400 font-bold uppercase tracking-wider text-[9px] block">Instructor(a)</span>
+                        <p id="detail_instructor" class="font-extrabold text-slate-800 mt-0.5 text-xs truncate"></p>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-white rounded-2xl border border-slate-200/80 shadow-2xs flex items-start gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-user-shield text-xs"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <span class="text-slate-400 font-bold uppercase tracking-wider text-[9px] block">Responsable SST</span>
+                        <p id="detail_responsable" class="font-extrabold text-slate-800 mt-0.5 text-xs truncate"></p>
+                    </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
-                <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
-                    <span class="text-slate-400 font-bold uppercase tracking-wider text-[10px] block">Ficha o Programa</span>
-                    <p id="detail_ficha_programa" class="font-bold text-slate-800 mt-0.5"></p>
-                </div>
-                <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
-                    <span class="text-slate-400 font-bold uppercase tracking-wider text-[10px] block">Estado</span>
-                    <p id="detail_estado" class="font-bold mt-0.5"></p>
+            <!-- Ficha o Programa -->
+            <div class="p-3 bg-white rounded-2xl border border-slate-200/80 shadow-2xs flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-graduation-cap text-xs"></i>
+                </span>
+                <div class="min-w-0">
+                    <span class="text-slate-400 font-bold uppercase tracking-wider text-[9px] block">Ficha o Programa</span>
+                    <p id="detail_ficha_programa" class="font-extrabold text-slate-800 mt-0.5 text-xs"></p>
                 </div>
             </div>
 
-            <div id="detail_observaciones_box" class="p-3 bg-slate-50 rounded-xl border border-slate-100 hidden">
-                <span class="text-slate-400 font-bold uppercase tracking-wider text-[10px] block mb-1">Observación</span>
-                <p id="detail_observaciones" class="text-slate-700 font-medium"></p>
+            <!-- Observación -->
+            <div id="detail_observaciones_box" class="p-3.5 bg-amber-50/50 rounded-2xl border border-amber-200/70 hidden">
+                <span class="text-amber-700 font-extrabold uppercase tracking-wider text-[10px] flex items-center gap-1.5 mb-1">
+                    <i class="fa-regular fa-comment-dots"></i> Observación
+                </span>
+                <p id="detail_observaciones" class="text-slate-700 font-medium leading-relaxed"></p>
             </div>
         </div>
 
-        <div class="flex justify-end pt-4 border-t border-slate-100 mt-4">
-            <button type="button" onclick="closeDetailModal()" class="px-5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition cursor-pointer">
-                Cerrar
+        <!-- Footer -->
+        <div class="px-6 py-3.5 bg-slate-50/80 border-t border-slate-100 flex justify-end">
+            <button type="button" onclick="closeDetailModal()" class="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl shadow-2xs transition cursor-pointer">
+                <i class="fa-solid fa-xmark text-[11px]"></i>
+                <span>Cerrar</span>
             </button>
         </div>
     </div>

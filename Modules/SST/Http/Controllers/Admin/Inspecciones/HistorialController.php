@@ -24,7 +24,7 @@ class HistorialController extends Controller
      */
     public function historial(Request $request)
     {
-        $query = InspeccionSST::with(['lugar', 'user', 'hallazgos'])->orderBy('id_inspeccion', 'desc');
+        $query = InspeccionSST::with(['lugar', 'user.person', 'hallazgos'])->orderBy('id_inspeccion', 'desc');
 
         if ($request->filled('fecha')) {
             $query->whereDate('fecha_inspeccion', $request->fecha);

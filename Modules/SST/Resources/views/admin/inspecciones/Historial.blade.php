@@ -44,10 +44,6 @@
         </div>
 
         <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-[#064e3b] text-xs font-bold border border-emerald-200">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                Conectado con Aprendices
-            </span>
         </div>
     </div>
 
@@ -268,12 +264,12 @@
                             <!-- 9. Gestión -->
                             <td class="py-3.5 px-3 text-center whitespace-nowrap">
                                 @if($estadoActual === 'completada')
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-500 font-semibold text-xs border border-slate-200 select-none">
-                                        <i class="fa-solid fa-check text-[11px] text-emerald-600"></i>
-                                        <span>Cerrada</span>
-                                    </span>
+                                    <button type="button" onclick="openManageModal({{ json_encode($insp) }}, {{ json_encode($obs) }}, true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-bold text-xs border border-slate-200 shadow-xs transition cursor-pointer hover:scale-105">
+                                        <i class="fa-regular fa-eye text-xs text-emerald-600"></i>
+                                        <span>Ver detalle</span>
+                                    </button>
                                 @else
-                                    <button onclick="openManageModal({{ json_encode($insp) }}, {{ json_encode($obs) }})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#064e3b] font-bold text-xs border border-emerald-200/90 shadow-xs transition cursor-pointer hover:scale-105">
+                                    <button type="button" onclick="openManageModal({{ json_encode($insp) }}, {{ json_encode($obs) }}, false)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#064e3b] font-bold text-xs border border-emerald-200/90 shadow-xs transition cursor-pointer hover:scale-105">
                                         <i class="fa-regular fa-comment-dots text-xs"></i>
                                         <span>Gestionar</span>
                                     </button>
@@ -304,67 +300,159 @@
 </div>
 
 <!-- ========================================================================= -->
-<!-- MODAL: GESTIONAR INSPECCIÓN (ESTADO Y OBSERVACIÓN DEL ADMINISTRADOR)      -->
+<!-- MODAL: GESTIONAR / DETALLE Y TRAZABILIDAD DE INSPECCIÓN                   -->
 <!-- ========================================================================= -->
-<div id="modalManage" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-100 w-full max-w-xl overflow-hidden animate-in fade-in zoom-in duration-200">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                <i class="fa-solid fa-clipboard-check text-[#39A900]"></i>
-                <span>Gestión y Seguimiento a Inspección</span>
-            </h3>
-            <button onclick="closeManageModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
+<div id="modalManage" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center hidden p-4" onclick="if(event.target === this) closeManageModal()">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+        <!-- Header Oscuro SENA SST -->
+        <div class="px-6 py-4 bg-gradient-to-r from-[#0B1726] to-[#13263C] text-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-[#39A900]/20 border border-[#39A900]/40 text-[#6EE748] flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-clipboard-check text-base"></i>
+                </div>
+                <div class="min-w-0">
+                    <h3 id="modalManageTitle" class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">Gestión y Seguimiento a Inspección</h3>
+                    <div class="flex flex-wrap items-center gap-2 mt-1">
+                        <span id="detailTipoBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full font-bold text-[10px] bg-white/10 text-emerald-200 border border-white/15"></span>
+                        <span id="detailEstadoBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold text-[10px] border"></span>
+                    </div>
+                </div>
+            </div>
+            <button type="button" onclick="closeManageModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white/80 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
 
         <form id="formManageInspeccion" action="" method="POST">
             @csrf
-            <div class="p-6 space-y-4 text-xs max-h-[75vh] overflow-y-auto">
-                <!-- Tarjeta Resumen -->
-                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-2">
-                    <div class="flex justify-between items-center">
-                        <span class="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Detalle del Reporte</span>
-                        <span id="detailTipoBadge" class="px-2 py-0.5 rounded font-bold text-[10px] bg-emerald-100 text-[#064e3b]"></span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3 text-slate-700">
-                        <div>
-                            <span class="text-slate-400 block text-[10px]">Lugar / Ambiente:</span>
-                            <span id="detailLugar" class="font-bold text-slate-900"></span>
-                        </div>
-                        <div>
-                            <span class="text-slate-400 block text-[10px]">Responsable (Aprendiz):</span>
-                            <span id="detailResponsable" class="font-bold text-slate-900"></span>
-                        </div>
-                        <div>
-                            <span class="text-slate-400 block text-[10px]">Líder de Unidad:</span>
-                            <span id="detailLider" class="font-bold text-slate-900"></span>
-                        </div>
-                        <div>
-                            <span class="text-slate-400 block text-[10px]">Fecha Registro:</span>
-                            <span id="detailFecha" class="font-bold text-slate-900"></span>
-                        </div>
-                    </div>
-                    <div class="pt-2 border-t border-slate-200/60">
-                        <span class="text-slate-400 block text-[10px] mb-0.5">Hallazgo / Observaciones del Aprendiz:</span>
-                        <p id="detailDesc" class="text-slate-700 italic bg-white p-2.5 rounded-lg border border-slate-200/70 text-xs"></p>
+            <div class="p-5 sm:p-6 space-y-4 text-xs max-h-[75vh] overflow-y-auto bg-slate-50/40">
+                <!-- 1. Resumen de Datos Clave -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
+                    <div class="flex items-center gap-2 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+                        <i class="fa-solid fa-circle-info text-[#39A900]"></i>
+                        <span>Información de la Inspección</span>
                     </div>
 
-                    <!-- Galería de Evidencias en Modal -->
-                    <div id="detailEvidenciasWrap" class="pt-2 border-t border-slate-200/60 hidden">
-                        <span class="text-slate-400 block text-[10px] mb-1.5 font-bold uppercase">Fotografías de Evidencia:</span>
-                        <div id="detailEvidenciasGrid" class="flex flex-wrap gap-2"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="w-7 h-7 rounded-lg bg-emerald-50 text-[#39A900] flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-location-dot text-xs"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-semibold text-slate-400 block">Lugar / Ambiente</span>
+                                <span id="detailLugar" class="font-bold text-slate-900 break-words"></span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                                <i class="fa-regular fa-calendar text-xs"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-semibold text-slate-400 block">Fecha y Hora de Registro</span>
+                                <span id="detailFecha" class="font-bold text-slate-900"></span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-emerald-50/50 border border-emerald-100">
+                            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-user-check text-xs"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-semibold text-emerald-700/80 block">Registrado por</span>
+                                <span id="detailRegistradoPor" class="font-extrabold text-slate-900 break-words"></span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-user text-xs"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-semibold text-slate-400 block">Responsable del Área</span>
+                                <span id="detailResponsable" class="font-bold text-slate-900 break-words"></span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-user-tie text-xs"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-semibold text-slate-400 block">Líder de Unidad</span>
+                                <span id="detailLider" class="font-bold text-slate-900 break-words"></span>
+                            </div>
+                        </div>
+
+                        <div id="detailPlazoWrap" class="hidden flex items-start gap-2.5 p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/70">
+                            <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                <i class="fa-regular fa-clock text-xs"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-semibold text-amber-700 block">Plazo de Seguimiento</span>
+                                <span id="detailPlazo" class="font-bold text-amber-900"></span>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Revisión Previa -->
-                    <div id="prevRevisionWrap" class="pt-2 border-t border-slate-200/60 hidden">
-                        <span class="text-emerald-700 block text-[10px] mb-0.5 font-bold">Última Gestión Registrada:</span>
-                        <p id="prevRevisionText" class="text-slate-600 bg-emerald-50/60 p-2.5 rounded-lg border border-emerald-200/60 text-xs"></p>
+                    <!-- Descripción Inicial -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <span class="text-[10.5px] font-bold text-slate-500 block mb-1.5">Descripción del Hallazgo</span>
+                        <p id="detailDesc" class="text-slate-700 bg-slate-50/90 p-3 rounded-xl border border-slate-200/70 text-xs leading-relaxed whitespace-pre-line"></p>
+                    </div>
+
+                    <!-- Galería de Evidencias Iniciales -->
+                    <div id="detailEvidenciasWrap" class="pt-2 border-t border-slate-100 hidden">
+                        <span class="text-[10.5px] font-bold text-slate-500 block mb-2">Evidencia Fotográfica Inicial <span class="font-normal text-slate-400">(clic para ampliar)</span></span>
+                        <div id="detailEvidenciasGrid" class="flex flex-wrap gap-2.5"></div>
                     </div>
                 </div>
 
-                <!-- Formulario de Atención -->
-                <div class="space-y-3 pt-2">
+                <!-- 2. Trazabilidad de Seguimientos (Pasos) -->
+                <div id="detailSeguimientosWrap" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-[#39A900]"></i>
+                            <span>Trazabilidad de Seguimientos</span>
+                        </span>
+                        <span id="detailSeguimientosCount" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full"></span>
+                    </div>
+                    <div id="detailSeguimientosList" class="space-y-2.5"></div>
+                    <div id="detailSeguimientosEmpty" class="hidden p-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-slate-500 text-[11.5px] flex items-center gap-2">
+                        <i class="fa-regular fa-circle-check text-slate-400"></i>
+                        <span id="detailSeguimientosEmptyText">Sin pasos de seguimiento adicionales.</span>
+                    </div>
+                </div>
+
+                <!-- 3. Revisión Administrativa Previa -->
+                <div id="prevRevisionWrap" class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200/80 hidden space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-shield text-emerald-600"></i>
+                            <span>Respuesta del Administrador SST</span>
+                        </span>
+                        <span id="prevRevisionMeta" class="text-[10px] font-semibold text-emerald-700"></span>
+                    </div>
+                    <p id="prevRevisionText" class="text-slate-700 bg-white/90 p-3 rounded-xl border border-emerald-200/70 text-xs leading-relaxed whitespace-pre-line"></p>
+                </div>
+
+                <!-- Aviso de solo lectura cuando está cerrada -->
+                <div id="manageReadOnlyBanner" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-check text-xs"></i>
+                    </div>
+                    <div>
+                        <span class="font-extrabold block">Inspección Finalizada</span>
+                        <span class="text-[11px] font-medium text-emerald-700">Este caso ya fue cerrado y se muestra en modo solo lectura para consulta de trazabilidad.</span>
+                    </div>
+                </div>
+
+                <!-- Formulario de Atención (solo cuando no está cerrada) -->
+                <div id="manageFormFieldsWrap" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
+                    <div class="flex items-center gap-2 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+                        <i class="fa-solid fa-pen-to-square text-[#39A900]"></i>
+                        <span>Actualizar Gestión Administrativa</span>
+                    </div>
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Estado de la Inspección *</label>
                         <select name="estado" id="manageEstadoSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-emerald-100 transition text-xs font-semibold bg-white">
@@ -382,9 +470,12 @@
                 </div>
             </div>
 
-            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex justify-end gap-2">
-                <button type="button" onclick="closeManageModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">Cerrar</button>
-                <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#39A900] hover:bg-[#1e5c00] active:bg-[#1e5c00] text-white shadow-xs transition cursor-pointer">Guardar Respuesta / Estado</button>
+            <div class="px-6 py-4 border-t border-slate-100 bg-white flex justify-end gap-2.5">
+                <button type="button" onclick="closeManageModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200/80 transition cursor-pointer">Cerrar</button>
+                <button type="submit" id="btnGuardarManage" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#39A900] hover:bg-[#1e5c00] active:bg-[#1e5c00] text-white shadow-xs transition cursor-pointer inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Guardar Respuesta / Estado</span>
+                </button>
             </div>
         </form>
     </div>
@@ -462,27 +553,82 @@
         document.getElementById('modalImage').classList.add('hidden');
     }
 
-    function openManageModal(insp, obs) {
+    function formatFechaLegible(fechaStr, horaStr) {
+        let out = fechaStr || 'Sin fecha';
+        if (fechaStr && /^\d{4}-\d{2}-\d{2}/.test(fechaStr)) {
+            const p = fechaStr.slice(0, 10).split('-');
+            out = `${p[2]}/${p[1]}/${p[0]}`;
+        }
+        if (horaStr) {
+            const hm = horaStr.match(/^(\d{1,2}):(\d{2})/);
+            if (hm) {
+                let h = parseInt(hm[1], 10);
+                const m = hm[2];
+                const ampm = h >= 12 ? 'PM' : 'AM';
+                h = h % 12 || 12;
+                out += ` • ${h}:${m} ${ampm}`;
+            } else {
+                out += ` • ${horaStr}`;
+            }
+        }
+        return out;
+    }
+
+    function openManageModal(insp, obs, readOnly = false) {
         const form = document.getElementById('formManageInspeccion');
         form.action = "{{ url('Sst/admin/inspecciones/historial') }}/" + insp.id_inspeccion + "/atender";
 
+        document.getElementById('modalManageTitle').innerText = readOnly
+            ? 'Detalle y Trazabilidad de Inspección'
+            : 'Gestión y Seguimiento a Inspección';
+
         document.getElementById('detailTipoBadge').innerText = insp.tipo_inspeccion || 'Inspección';
+
+        const estadoActual = String(insp.estado || 'pendiente').toLowerCase();
+        const estadoBadge = document.getElementById('detailEstadoBadge');
+        const estadoMap = {
+            completada: { text: 'Completada', cls: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40' },
+            en_proceso: { text: 'En Proceso', cls: 'bg-sky-500/20 text-sky-200 border-sky-400/40' },
+            con_hallazgos: { text: 'Con Hallazgos', cls: 'bg-rose-500/20 text-rose-200 border-rose-400/40' },
+            pendiente: { text: 'Pendiente', cls: 'bg-amber-500/20 text-amber-200 border-amber-400/40' },
+        };
+        const stInfo = estadoMap[estadoActual] || estadoMap.pendiente;
+        estadoBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-bold text-[10px] border ' + stInfo.cls;
+        estadoBadge.innerText = stInfo.text;
+
         document.getElementById('detailLugar').innerText = (insp.lugar && insp.lugar.nombre) ? insp.lugar.nombre : (obs.lugar_nombre || 'Ambiente SENA');
         document.getElementById('detailResponsable').innerText = obs.responsable || 'Aprendiz';
-        document.getElementById('detailLider').innerText = obs.lider_unidad || 'Coordinación SST';
-        document.getElementById('detailFecha').innerText = insp.fecha_inspeccion + (insp.hora_inspeccion ? ' (' + insp.hora_inspeccion + ')' : '');
-        document.getElementById('detailDesc').innerText = obs.descripcion || 'Sin descripción detallada registrada.';
 
+        let registradoPor = obs.responsable || 'Aprendiz SST';
+        if (insp.user) {
+            const p = insp.user.person;
+            const fullPerson = p ? [p.first_name, p.first_last_name].filter(Boolean).join(' ').trim() : '';
+            registradoPor = fullPerson || insp.user.nickname || insp.user.name || registradoPor;
+        }
+        document.getElementById('detailRegistradoPor').innerText = registradoPor;
+
+        document.getElementById('detailLider').innerText = obs.lider_unidad || 'Coordinación SST';
+        document.getElementById('detailFecha').innerText = formatFechaLegible(insp.fecha_inspeccion, insp.hora_inspeccion);
+
+        const plazoWrap = document.getElementById('detailPlazoWrap');
+        if (obs.fecha_seguimiento) {
+            document.getElementById('detailPlazo').innerText = formatFechaLegible(obs.fecha_seguimiento, null);
+            plazoWrap.classList.remove('hidden');
+        } else {
+            plazoWrap.classList.add('hidden');
+        }
+
+        document.getElementById('detailDesc').innerText = obs.descripcion || 'Sin descripción detallada registrada.';
         document.getElementById('manageEstadoSelect').value = insp.estado || 'pendiente';
 
-        // Evidencias
+        // Evidencias iniciales
         const grid = document.getElementById('detailEvidenciasGrid');
         grid.innerHTML = '';
         if (obs.evidencias && obs.evidencias.length > 0) {
             obs.evidencias.forEach(function(url) {
                 const img = document.createElement('img');
                 img.src = url;
-                img.className = 'w-14 h-14 rounded-xl object-cover border border-slate-200 cursor-pointer hover:scale-105 transition';
+                img.className = 'w-16 h-16 rounded-xl object-cover border border-slate-200 shadow-2xs cursor-pointer hover:scale-105 hover:border-[#39A900] transition';
                 img.onclick = function() { openImageModal(url); };
                 grid.appendChild(img);
             });
@@ -491,18 +637,105 @@
             document.getElementById('detailEvidenciasWrap').classList.add('hidden');
         }
 
-        // Revisión previa
+        // Trazabilidad de Seguimientos (Pasos) — siempre visible para mayor claridad
+        const segList = document.getElementById('detailSeguimientosList');
+        const segCount = document.getElementById('detailSeguimientosCount');
+        const segEmpty = document.getElementById('detailSeguimientosEmpty');
+        const segEmptyText = document.getElementById('detailSeguimientosEmptyText');
+        const seguimientos = Array.isArray(obs.seguimientos) ? obs.seguimientos : [];
+        segList.innerHTML = '';
+
+        if (seguimientos.length > 0) {
+            segEmpty.classList.add('hidden');
+            segCount.innerText = seguimientos.length + (seguimientos.length === 1 ? ' paso registrado' : ' pasos registrados');
+            segCount.className = 'text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full';
+
+            seguimientos.forEach(function(seg, idx) {
+                const pasoNum = seg.paso || (idx + 1);
+                const esFinal = seg.estado === 'completada';
+                const card = document.createElement('div');
+                card.className = 'relative pl-4 border-l-2 ' + (esFinal ? 'border-emerald-400' : 'border-sky-400') + ' py-1';
+
+                const inner = document.createElement('div');
+                inner.className = 'p-3 rounded-xl bg-slate-50/90 border border-slate-200/80 space-y-1.5 text-[11.5px]';
+
+                const header = document.createElement('div');
+                header.className = 'flex flex-wrap items-center justify-between gap-2';
+
+                const autor = document.createElement('span');
+                autor.className = 'font-extrabold text-slate-900';
+                autor.textContent = 'Paso ' + pasoNum + ' • ' + (seg.usuario || 'Aprendiz SST');
+
+                const rightMeta = document.createElement('div');
+                rightMeta.className = 'flex items-center gap-1.5';
+
+                const badge = document.createElement('span');
+                badge.className = esFinal
+                    ? 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200'
+                    : 'px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-sky-100 text-sky-800 border border-sky-200';
+                badge.textContent = esFinal ? 'Finalizado' : 'En Seguimiento';
+
+                const fechaSpan = document.createElement('span');
+                fechaSpan.className = 'text-[10px] text-slate-400 font-semibold';
+                fechaSpan.textContent = seg.fecha || '';
+
+                rightMeta.appendChild(badge);
+                rightMeta.appendChild(fechaSpan);
+                header.appendChild(autor);
+                header.appendChild(rightMeta);
+                inner.appendChild(header);
+
+                const pObs = document.createElement('p');
+                pObs.className = 'text-slate-700 whitespace-pre-line leading-relaxed';
+                pObs.textContent = seg.observacion || '';
+                inner.appendChild(pObs);
+
+                const segFotos = Array.isArray(seg.evidencias) ? seg.evidencias : [];
+                if (segFotos.length > 0) {
+                    const fotosRow = document.createElement('div');
+                    fotosRow.className = 'flex flex-wrap gap-2 pt-1';
+                    segFotos.forEach(function(url) {
+                        const img = document.createElement('img');
+                        img.src = url;
+                        img.alt = 'Evidencia paso ' + pasoNum;
+                        img.className = 'w-16 h-16 rounded-lg object-cover border border-slate-200 cursor-pointer hover:scale-105 hover:border-[#39A900] transition';
+                        img.onclick = function() { openImageModal(url); };
+                        fotosRow.appendChild(img);
+                    });
+                    inner.appendChild(fotosRow);
+                }
+
+                card.appendChild(inner);
+                segList.appendChild(card);
+            });
+        } else {
+            segCount.innerText = '0 pasos';
+            segCount.className = 'text-[10px] font-bold text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full';
+            segEmptyText.textContent = estadoActual === 'completada'
+                ? 'Esta inspección se cerró directamente sin requerir pasos de seguimiento adicionales.'
+                : 'Aún no se han registrado avances de seguimiento para esta inspección.';
+            segEmpty.classList.remove('hidden');
+        }
+
+        // Revisión administrativa previa
         const prevWrap = document.getElementById('prevRevisionWrap');
         if (obs.revision_admin) {
-            document.getElementById('prevRevisionText').innerText = 
-                (obs.revision_admin.revisado_por || 'Admin') + ' (' + (obs.revision_admin.fecha_revision || '') + '): ' + 
-                (obs.revision_admin.observacion || 'Sin nota');
+            document.getElementById('prevRevisionMeta').innerText =
+                (obs.revision_admin.revisado_por || 'Administrador SST') +
+                (obs.revision_admin.fecha_revision ? ' • ' + obs.revision_admin.fecha_revision : '');
+            document.getElementById('prevRevisionText').innerText =
+                obs.revision_admin.observacion || 'Sin observación adicional.';
             prevWrap.classList.remove('hidden');
             document.getElementById('manageObservacionInput').value = obs.revision_admin.observacion || '';
         } else {
             prevWrap.classList.add('hidden');
             document.getElementById('manageObservacionInput').value = '';
         }
+
+        // Modo solo lectura vs edición
+        document.getElementById('manageFormFieldsWrap').classList.toggle('hidden', readOnly);
+        document.getElementById('btnGuardarManage').classList.toggle('hidden', readOnly);
+        document.getElementById('manageReadOnlyBanner').classList.toggle('hidden', !readOnly);
 
         document.getElementById('modalManage').classList.remove('hidden');
     }

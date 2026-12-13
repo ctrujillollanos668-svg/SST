@@ -404,7 +404,7 @@
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                             <i class="fa-regular fa-calendar text-[11px]"></i>
                         </span>
-                        <input type="date" name="fecha_inspeccion" value="{{ \Carbon\Carbon::now()->format('Y-m-d') }}" required class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 transition text-xs font-semibold text-slate-800">
+                        <input type="date" name="fecha_inspeccion" min="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" value="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" required class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 transition text-xs font-semibold text-slate-800">
                     </div>
                 </div>
 
@@ -464,7 +464,7 @@
                         </label>
                         <span class="text-[10px] text-[#39A900] font-semibold">Plazo de verificación</span>
                     </div>
-                    <input type="date" name="fecha_seguimiento" id="inputFechaSeguimiento" value="{{ \Carbon\Carbon::now()->addDays(7)->format('Y-m-d') }}" class="w-full px-3 py-1.5 rounded-xl border border-emerald-200 bg-white focus:outline-none focus:border-[#39A900] text-xs font-semibold text-slate-800">
+                    <input type="date" name="fecha_seguimiento" id="inputFechaSeguimiento" min="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" value="{{ \Carbon\Carbon::now('America/Bogota')->addDays(7)->format('Y-m-d') }}" class="w-full px-3 py-1.5 rounded-xl border border-emerald-200 bg-white focus:outline-none focus:border-[#39A900] text-xs font-semibold text-slate-800">
                 </div>
 
                 <!-- 8. Fila Inferior: Toggle Seguimiento y Botones -->
@@ -575,7 +575,7 @@
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                             <i class="fa-regular fa-calendar text-[11px]"></i>
                         </span>
-                        <input type="date" name="fecha_inspeccion" id="editInputFechaInspeccion" required class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 transition text-xs font-semibold text-slate-800">
+                        <input type="date" name="fecha_inspeccion" id="editInputFechaInspeccion" min="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" required class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 transition text-xs font-semibold text-slate-800">
                     </div>
                 </div>
 
@@ -635,7 +635,7 @@
                         </label>
                         <span class="text-[10px] text-[#39A900] font-semibold">Plazo de verificación</span>
                     </div>
-                    <input type="date" name="fecha_seguimiento" id="editInputFechaSeguimiento" class="w-full px-3 py-1.5 rounded-xl border border-emerald-200 bg-white focus:outline-none focus:border-[#39A900] text-xs font-semibold text-slate-800">
+                    <input type="date" name="fecha_seguimiento" id="editInputFechaSeguimiento" min="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" class="w-full px-3 py-1.5 rounded-xl border border-emerald-200 bg-white focus:outline-none focus:border-[#39A900] text-xs font-semibold text-slate-800">
                 </div>
 
                 <!-- 8. Fila Inferior: Toggle Seguimiento y Botones -->

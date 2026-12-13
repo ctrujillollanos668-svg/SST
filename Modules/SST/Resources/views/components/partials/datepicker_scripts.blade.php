@@ -169,6 +169,21 @@
                             buildFooterBar(instance, inputType, isRequired, el);
                         }
                     },
+                    onOpen: function (selectedDates, dateStr, instance) {
+                        requestAnimationFrame(function () {
+                            const cal = instance.calendarContainer;
+                            if (!cal) return;
+                            const rect = cal.getBoundingClientRect();
+                            if (rect.top < 12) {
+                                const curTop = parseFloat(cal.style.top) || 0;
+                                cal.style.top = (curTop + (12 - rect.top)) + 'px';
+                            } else if (rect.bottom > window.innerHeight - 12) {
+                                const curTop = parseFloat(cal.style.top) || 0;
+                                const shift = rect.bottom - (window.innerHeight - 12);
+                                cal.style.top = Math.max(12 + window.scrollY, curTop - shift) + 'px';
+                            }
+                        });
+                    },
                     onChange: function () {
                         if (fp && fp.altInput) {
                             fp.altInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
@@ -186,6 +201,25 @@
                 }
 
                 const fp = flatpickr(el, opts);
+
+                // Ocultar ícono de calendario gris duplicado a la izquierda y conservar solo el verde a la derecha
+                if (!isTimeOnly && !isHiddenHeaderPicker && el.parentElement) {
+                    const leftIcons = el.parentElement.querySelectorAll('i[class*="fa-calendar"]');
+                    let hidDuplicate = false;
+                    leftIcons.forEach(function (icon) {
+                        if (icon.closest('button')) return;
+                        const iconWrap = icon.parentElement;
+                        if (iconWrap && iconWrap !== el.parentElement && iconWrap.children.length === 1 && !iconWrap.querySelector('input')) {
+                            iconWrap.style.display = 'none';
+                        } else {
+                            icon.style.display = 'none';
+                        }
+                        hidDuplicate = true;
+                    });
+                    if (hidDuplicate && fp.altInput) {
+                        fp.altInput.style.setProperty('padding-left', '0.85rem', 'important');
+                    }
+                }
 
                 el.showPicker = function () {
                     fp.open();
@@ -248,6 +282,16 @@
                 }
             });
         };
+
+        // Cerrar calendario flotante al hacer scroll en modales o página para evitar que quede despegado
+        document.addEventListener('scroll', function (e) {
+            if (e.target && e.target.closest && e.target.closest('.flatpickr-calendar')) return;
+            document.querySelectorAll('input[data-fp-init="true"]').forEach(function (inp) {
+                if (inp._flatpickr && inp._flatpickr.isOpen) {
+                    inp._flatpickr.close();
+                }
+            });
+        }, true);
 
         document.addEventListener('submit', function (e) {
             const form = e.target;

@@ -124,8 +124,13 @@
     </div>
 
     <!-- 3. Barra de Búsqueda y Filtros -->
+    @php
+        $asistenciaIndexUrl = request()->routeIs('SST.admin.*')
+            ? route('SST.admin.asistencia.index')
+            : route('SST.aprendiz.asistencia.index');
+    @endphp
     <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-xs">
-        <form method="GET" action="{{ route('SST.aprendiz.asistencia.index') }}" class="space-y-3">
+        <form method="GET" action="{{ $asistenciaIndexUrl }}" class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <!-- Buscador de texto -->
                 <div class="relative">
@@ -172,7 +177,7 @@
                         <span>Filtrar</span>
                     </button>
                     @if(request()->hasAny(['search', 'tipo_actividad', 'ficha', 'estado', 'fecha_desde', 'fecha_hasta']))
-                    <a href="{{ route('SST.aprendiz.asistencia.index') }}" class="py-2 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition flex items-center justify-center" title="Limpiar filtros">
+                    <a href="{{ $asistenciaIndexUrl }}" class="py-2 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition flex items-center justify-center" title="Limpiar filtros">
                         <i class="fa-solid fa-rotate-left"></i>
                     </a>
                     @endif

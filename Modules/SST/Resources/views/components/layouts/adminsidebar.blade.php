@@ -197,7 +197,7 @@
                 class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-[11px] font-extrabold tracking-wide transition cursor-pointer {{ $isOperativoMode ? 'bg-[#39A900] text-white shadow-md shadow-[#39A900]/30 border border-[#62E31D]/40' : 'text-slate-300 hover:text-white hover:bg-white/5 border border-transparent' }}"
                 aria-selected="{{ $isOperativoMode ? 'true' : 'false' }}">
                 <i class="fa-solid fa-clipboard-list text-[11px]"></i>
-                <span>Operativo</span>
+                <span>Aprendiz</span>
             </button>
         </div>
 
@@ -207,7 +207,7 @@
                 class="w-9 h-8 rounded-lg flex items-center justify-center text-xs transition cursor-pointer {{ ! $isOperativoMode ? 'bg-[#39A900] text-white shadow-sm' : 'text-slate-300 hover:text-white hover:bg-white/10' }}">
                 <i class="fa-solid fa-shield-halved"></i>
             </button>
-            <button type="button" id="btnModeOperativoMini" title="Modo Operativo (Registro)"
+            <button type="button" id="btnModeOperativoMini" title="Modo Aprendiz"
                 class="w-9 h-8 rounded-lg flex items-center justify-center text-xs transition cursor-pointer {{ $isOperativoMode ? 'bg-[#39A900] text-white shadow-sm' : 'text-slate-300 hover:text-white hover:bg-white/10' }}">
                 <i class="fa-solid fa-clipboard-list"></i>
             </button>
@@ -222,17 +222,17 @@
         <!-- ========================================================= -->
         <div id="panelModoAdmin" class="space-y-1.5 {{ $isOperativoMode ? 'hidden' : '' }}">
 
-            <!-- 1. TIPOS DE EVENTOS (Enlace Directo) -->
+            <!-- 1. CATEGORÍA (Enlace Directo) -->
             @php
                 $isTiposEventos = request()->routeIs('SST.admin.tipos_eventos.*');
             @endphp
             <div class="flex flex-col menu-wrapper relative">
-                <a href="{{ route('SST.admin.tipos_eventos.index') }}" class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isTiposEventos ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition cursor-pointer group" title="Tipos de Eventos">
+                <a href="{{ route('SST.admin.tipos_eventos.index') }}" class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isTiposEventos ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition cursor-pointer group" title="Categoría">
                     <div class="flex items-center gap-3">
                         <span class="w-8 h-8 rounded-xl {{ $isTiposEventos ? 'bg-[#39A900] text-white shadow-md shadow-[#39A900]/30 border border-[#62E31D]/40' : 'bg-white/10 text-white group-hover:bg-[#39A900] group-hover:text-white border border-white/5' }} flex items-center justify-center transition shrink-0">
                             <i class="fa-solid fa-list-check text-xs"></i>
                         </span>
-                        <span class="font-bold text-[13px] sidebar-text-full">Tipos de Eventos</span>
+                        <span class="font-bold text-[13px] sidebar-text-full">Categoría</span>
                     </div>
                 </a>
                 <!-- Tarjeta Flotante (Flyout Mini) -->
@@ -240,7 +240,7 @@
                     <div class="px-3 py-2 border-b border-[#1A4B69]">
                         <a href="{{ route('SST.admin.tipos_eventos.index') }}" class="font-extrabold text-xs text-white hover:text-[#62E31D] flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-[#62E31D]"></span>
-                            <span>Tipos de Eventos</span>
+                            <span>Categoría</span>
                         </a>
                     </div>
                 </div>
@@ -390,7 +390,7 @@
         <!-- ========================================================= -->
         <div id="panelModoOperativo" class="space-y-1.5 {{ ! $isOperativoMode ? 'hidden' : '' }}">
 
-            <!-- 1. REPORTAR EVENTOS (7 Categorías) -->
+            <!-- 1. TIPOS DE EVENTOS (7 Categorías) -->
             @php
                 $isOpEventos = request()->routeIs('SST.aprendiz.tipos_eventos.*');
                 $actAcc = request()->routeIs('SST.aprendiz.tipos_eventos.accidentes.*');
@@ -407,7 +407,7 @@
                         <span class="w-8 h-8 rounded-xl {{ $isOpEventos ? 'bg-[#39A900] text-white shadow-md shadow-[#39A900]/30 border border-[#62E31D]/40' : 'bg-white/10 text-white group-hover:bg-[#39A900] group-hover:text-white border border-white/5' }} flex items-center justify-center transition shrink-0">
                             <i class="fa-solid fa-triangle-exclamation text-xs"></i>
                         </span>
-                        <span class="font-bold text-[13px] sidebar-text-full">Reportar Eventos</span>
+                        <span class="font-bold text-[13px] sidebar-text-full">Tipos de Eventos</span>
                     </div>
                     <span class="text-[10px] {{ $isOpEventos ? 'text-[#62E31D]' : 'text-white/70 group-hover:text-white' }} arrow-icon">
                         <i class="fa-solid fa-chevron-down"></i>
@@ -428,7 +428,7 @@
                     <div class="px-3 py-2 border-b border-[#1A4B69] flex items-center justify-between">
                         <span class="font-extrabold text-xs text-white flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-[#62E31D]"></span>
-                            <span>Reportar Eventos</span>
+                            <span>Tipos de Eventos</span>
                         </span>
                         <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#1A4B69] text-[#62E31D] border border-[#39A900]/40">7</span>
                     </div>
@@ -480,43 +480,43 @@
                 </div>
             </div>
 
-            <!-- 3. TOMAR ASISTENCIA -->
+            <!-- 3. ACTIVIDADES SST -->
             @php $isOpCal = request()->routeIs('SST.aprendiz.actividades_sst.*'); @endphp
             <div class="flex flex-col menu-wrapper relative">
-                <a href="{{ route('SST.aprendiz.actividades_sst.index') }}" class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isOpCal ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition group" title="Tomar Asistencia">
+                <a href="{{ route('SST.aprendiz.actividades_sst.index') }}" class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isOpCal ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition group" title="Actividades SST">
                     <div class="flex items-center gap-3">
                         <span class="w-8 h-8 rounded-xl {{ $isOpCal ? 'bg-[#39A900] text-white shadow-md shadow-[#39A900]/30 border border-[#62E31D]/40' : 'bg-white/10 text-white group-hover:bg-[#39A900] group-hover:text-white border border-white/5' }} flex items-center justify-center transition shrink-0">
                             <i class="fa-solid fa-calendar-check text-xs"></i>
                         </span>
-                        <span class="font-bold text-[13px] sidebar-text-full">Tomar Asistencia</span>
+                        <span class="font-bold text-[13px] sidebar-text-full">Actividades SST</span>
                     </div>
                 </a>
                 <div class="sidebar-flyout">
                     <div class="px-3 py-2 border-b border-[#1A4B69]">
                         <a href="{{ route('SST.aprendiz.actividades_sst.index') }}" class="font-extrabold text-xs text-white hover:text-[#62E31D] flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-[#62E31D]"></span>
-                            <span>Tomar Asistencia</span>
+                            <span>Actividades SST</span>
                         </a>
                     </div>
                 </div>
             </div>
 
-            <!-- 4. CONTROL DE ASISTENCIAS -->
+            <!-- 4. ASISTENCIA -->
             @php $isOpAsist = request()->routeIs('SST.aprendiz.asistencia.*'); @endphp
             <div class="flex flex-col menu-wrapper relative">
-                <a href="{{ route('SST.aprendiz.asistencia.index') }}" class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isOpAsist ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition group" title="Control de Asistencias">
+                <a href="{{ route('SST.aprendiz.asistencia.index') }}" class="menu-btn-item flex items-center justify-between px-3 py-2.5 rounded-xl {{ $isOpAsist ? 'bg-white/10 text-white font-bold border border-white/10 shadow-xs' : 'text-white hover:text-white hover:bg-white/10' }} transition group" title="Asistencia">
                     <div class="flex items-center gap-3">
                         <span class="w-8 h-8 rounded-xl {{ $isOpAsist ? 'bg-[#39A900] text-white shadow-md shadow-[#39A900]/30 border border-[#62E31D]/40' : 'bg-white/10 text-white group-hover:bg-[#39A900] group-hover:text-white border border-white/5' }} flex items-center justify-center transition shrink-0">
                             <i class="fa-solid fa-clipboard-user text-xs"></i>
                         </span>
-                        <span class="font-bold text-[13px] sidebar-text-full">Control de Asistencias</span>
+                        <span class="font-bold text-[13px] sidebar-text-full">Asistencia</span>
                     </div>
                 </a>
                 <div class="sidebar-flyout">
                     <div class="px-3 py-2 border-b border-[#1A4B69]">
                         <a href="{{ route('SST.aprendiz.asistencia.index') }}" class="font-extrabold text-xs text-white hover:text-[#62E31D] flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-[#62E31D]"></span>
-                            <span>Control de Asistencias</span>
+                            <span>Asistencia</span>
                         </a>
                     </div>
                 </div>

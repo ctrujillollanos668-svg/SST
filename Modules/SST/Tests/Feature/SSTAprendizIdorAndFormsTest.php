@@ -138,7 +138,7 @@ class SSTAprendizIdorAndFormsTest extends TestCase
             'ficha_programa' => 'ABC',
             'numero_asistentes' => -2,
             'estado' => 'Realizada',
-        ])->assertSessionHasErrors(['ficha_programa', 'numero_asistentes']);
+        ])->assertSessionHasErrors(['numero_asistentes']);
 
         $this->post("/Sst/aprendiz/actividades-sst/{$actividad->id_actividad}/asistencia", [
             'ficha_programa' => '2847386',

@@ -156,11 +156,6 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-            <button type="button" id="btnAdminRegistrarEvento" onclick="openAdminRegisterEventModal()"
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#39A900] hover:bg-[#2f8b00] active:scale-[0.98] text-white text-xs font-extrabold border border-[#62E31D]/40 shadow-md shadow-[#39A900]/25 transition cursor-pointer">
-                <i class="fa-solid fa-plus text-xs"></i>
-                <span id="btnAdminRegistrarEventoText">Registrar Accidente</span>
-            </button>
         </div>
     </div>
 
@@ -230,17 +225,17 @@
                     <table class="w-full text-left border-collapse table-auto" id="tabla_{{ $slug }}">
                         <thead>
                             <tr class="bg-slate-50/90 border-b border-slate-200/80 text-slate-500 text-[10px] font-extrabold uppercase tracking-wider">
-                                <th class="py-2.5 px-2 text-center w-8">#</th>
-                                <th class="py-2.5 px-2 whitespace-nowrap"><i class="fa-regular fa-calendar mr-1"></i> FECHA / HORA</th>
-                                <th class="py-2.5 px-2"><i class="fa-solid fa-location-dot mr-1"></i> LUGAR</th>
-                                <th class="py-2.5 px-2"><i class="fa-solid {{ $cat['icon'] }} mr-1"></i> {{ $cat['tipo_label'] }}</th>
-                                <th class="py-2.5 px-1.5 text-center whitespace-nowrap"><i class="fa-solid fa-gauge-high mr-1"></i> GRAVEDAD</th>
-                                <th class="py-2.5 px-2"><i class="fa-solid fa-user-group mr-1"></i> AFECTADOS</th>
-                                <th class="py-2.5 px-1.5 text-center whitespace-nowrap"><i class="fa-solid fa-chalkboard-user mr-1"></i> INSTRUCTOR</th>
-                                <th class="py-2.5 px-2 max-w-[140px]"><i class="fa-regular fa-file-lines mr-1"></i> DESCRIPCIÓN</th>
-                                <th class="py-2.5 px-1.5 text-center whitespace-nowrap"><i class="fa-regular fa-image mr-1"></i> EVIDENCIA</th>
-                                <th class="py-2.5 px-2 text-center whitespace-nowrap"><i class="fa-solid fa-circle-check mr-1"></i> ESTADO</th>
-                                <th class="py-2.5 px-2 text-center whitespace-nowrap"><i class="fa-solid fa-comment-dots mr-1"></i> GESTIÓN</th>
+                                <th class="py-2.5 px-1.5 text-center w-7">#</th>
+                                <th class="py-2.5 px-1.5 whitespace-nowrap"><i class="fa-regular fa-calendar mr-1"></i> FECHA / HORA</th>
+                                <th class="py-2.5 px-1.5 whitespace-nowrap"><i class="fa-solid fa-location-dot mr-1"></i> LUGAR</th>
+                                <th class="py-2.5 px-1.5 whitespace-nowrap"><i class="fa-solid {{ $cat['icon'] }} mr-1"></i> {{ $cat['tipo_label'] }}</th>
+                                <th class="py-2.5 px-1 text-center whitespace-nowrap"><i class="fa-solid fa-gauge-high mr-1"></i> GRAVEDAD</th>
+                                <th class="py-2.5 px-1.5 whitespace-nowrap"><i class="fa-solid fa-user-group mr-1"></i> AFECTADOS</th>
+                                <th class="py-2.5 px-1 text-center whitespace-nowrap"><i class="fa-solid fa-chalkboard-user mr-1"></i> INSTRUCTOR</th>
+                                <th class="py-2.5 px-1.5 max-w-[125px] whitespace-nowrap"><i class="fa-regular fa-file-lines mr-1"></i> DESCRIPCIÓN</th>
+                                <th class="py-2.5 px-1 text-center whitespace-nowrap"><i class="fa-regular fa-image mr-1"></i> EVIDENCIA</th>
+                                <th class="py-2.5 px-1.5 text-center whitespace-nowrap"><i class="fa-solid fa-circle-check mr-1"></i> ESTADO</th>
+                                <th class="py-2.5 px-1.5 text-center whitespace-nowrap"><i class="fa-solid fa-comment-dots mr-1"></i> GESTIÓN</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-slate-700 text-xs font-medium">
@@ -348,12 +343,12 @@
 
                                 <tr class="event-row hover:bg-slate-50/80 transition-colors">
                                     <!-- 1. Número -->
-                                    <td class="py-2.5 px-2 text-center font-bold text-slate-400">
+                                    <td class="py-2.5 px-1.5 text-center font-bold text-slate-400">
                                         {{ $index + 1 }}
                                     </td>
 
                                     <!-- 2. Fecha / Hora -->
-                                    <td class="py-2.5 px-2 whitespace-nowrap">
+                                    <td class="py-2.5 px-1.5 whitespace-nowrap">
                                         <p class="font-bold text-slate-900 leading-tight text-xs">{{ $fechaDia }}</p>
                                         @if(!empty($fechaHora))
                                             <span class="text-[10px] text-slate-400 font-semibold block">{{ $fechaHora }}</span>
@@ -361,7 +356,7 @@
                                     </td>
 
                                     <!-- 3. Lugar -->
-                                    <td class="py-2.5 px-2 max-w-[120px]">
+                                    <td class="py-2.5 px-1.5 max-w-[105px]">
                                         <p class="font-extrabold text-slate-800 text-xs truncate" title="{{ $lugarStr }}">{{ $lugarStr }}</p>
                                         @if(!empty($lugarEspStr))
                                             <span class="text-[9px] text-amber-700 bg-amber-50 px-1 py-0.5 rounded border border-amber-200/80 inline-block font-semibold truncate max-w-full" title="{{ $lugarEspStr }}">
@@ -371,22 +366,22 @@
                                     </td>
 
                                     <!-- 4. Tipo Específico -->
-                                    <td class="py-2.5 px-2 max-w-[130px]">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-extrabold border bg-slate-50 text-slate-800 border-slate-200 truncate max-w-full" title="{{ $tipoEspecifico }}">
+                                    <td class="py-2.5 px-1.5 max-w-[110px]">
+                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-extrabold border bg-slate-50 text-slate-800 border-slate-200 truncate max-w-full" title="{{ $tipoEspecifico }}">
                                             <i class="fa-solid {{ $cat['icon'] }} text-[#39A900] text-[9px] shrink-0"></i>
                                             <span class="truncate">{{ $tipoEspecifico }}</span>
                                         </span>
                                     </td>
 
                                     <!-- 5. Gravedad / Prioridad -->
-                                    <td class="py-2.5 px-1.5 text-center whitespace-nowrap">
+                                    <td class="py-2.5 px-1 text-center whitespace-nowrap">
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black border {{ $badgeGrav }}">
                                             {{ ucfirst($data['gravedad'] ?? $data['prioridad'] ?? 'Media') }}
                                         </span>
                                     </td>
 
                                     <!-- 6. Afectados / Involucrados -->
-                                    <td class="py-2.5 px-2 max-w-[110px]">
+                                    <td class="py-2.5 px-1.5 max-w-[95px]">
                                         <p class="font-bold text-slate-800 text-xs truncate" title="{{ $afectadoStr }}">{{ $afectadoStr }}</p>
                                         @if(!empty($data['personas_involucradas']) && $data['personas_involucradas'] !== $afectadoStr)
                                             <span class="text-[10px] text-slate-400 block truncate" title="{{ $data['personas_involucradas'] }}">
@@ -396,7 +391,7 @@
                                     </td>
 
                                     <!-- 7. Instructor -->
-                                    <td class="py-2.5 px-1.5 max-w-[95px] text-center whitespace-nowrap">
+                                    <td class="py-2.5 px-1 max-w-[80px] text-center whitespace-nowrap">
                                         @if(!empty($instructor) && $instructor !== 'N/A')
                                             <span class="inline-flex items-center gap-0.5 text-[11px] text-slate-700 font-semibold truncate" title="{{ $instructor }}">
                                                 <i class="fa-solid fa-chalkboard-user text-[#39A900] text-[9px]"></i>
@@ -408,7 +403,7 @@
                                     </td>
 
                                     <!-- 8. Descripción Decodificada y Limpia -->
-                                    <td class="py-2.5 px-2 max-w-[140px]">
+                                    <td class="py-2.5 px-1.5 max-w-[125px]">
                                         <p class="line-clamp-1 text-[11px] text-slate-600 leading-snug cursor-help" title="{{ $descStr }}">
                                             {{ $descStr }}
                                         </p>
@@ -421,7 +416,7 @@
                                     </td>
 
                                     <!-- 9. Evidencias Fotográficas -->
-                                    <td class="py-2.5 px-1.5 text-center whitespace-nowrap">
+                                    <td class="py-2.5 px-1 text-center whitespace-nowrap">
                                         @if($totalFotos > 0)
                                             <button type="button" 
                                                     onclick="showEvidencePhoto({{ json_encode($evidencias) }}, '{{ addslashes($tipoEspecifico) }}')"
@@ -436,24 +431,24 @@
                                     </td>
 
                                     <!-- 10. Estado -->
-                                    <td class="py-2.5 px-2 text-center align-middle whitespace-nowrap">
+                                    <td class="py-2.5 px-1.5 text-center align-middle whitespace-nowrap">
                                         <div class="flex items-center justify-center">
                                             @if($esFinalizado)
                                                 <button type="button"
                                                         onclick="openHistorialModal({{ $item->id_respuesta }}, '{{ addslashes($tipoEspecifico) }}', '{{ addslashes(json_encode($data, JSON_UNESCAPED_UNICODE)) }}', '{{ $estadoCaso }}')"
-                                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 shadow-2xs transition cursor-pointer"
+                                                        class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 shadow-2xs transition cursor-pointer"
                                                         title="Click para ver historial de atención">
                                                     <i class="fa-solid fa-check-double text-[9px] text-emerald-600"></i> Finalizado
                                                 </button>
                                             @elseif($esEnProceso)
                                                 <button type="button"
                                                         onclick="openHistorialModal({{ $item->id_respuesta }}, '{{ addslashes($tipoEspecifico) }}', '{{ addslashes(json_encode($data, JSON_UNESCAPED_UNICODE)) }}', '{{ $estadoCaso }}')"
-                                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 shadow-2xs transition cursor-pointer"
+                                                        class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-extrabold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 shadow-2xs transition cursor-pointer"
                                                         title="Click para ver los {{ $totalSeguimientos }} seguimientos">
                                                     <i class="fa-solid fa-arrows-rotate text-[9px] text-sky-600 animate-spin-slow"></i> En Proceso ({{ $totalSeguimientos }})
                                                 </button>
                                             @else
-                                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 shadow-2xs">
+                                                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 shadow-2xs">
                                                     <i class="fa-regular fa-clock text-[9px] text-amber-500"></i> Pendiente
                                                 </span>
                                             @endif
@@ -461,12 +456,12 @@
                                     </td>
 
                                     <!-- 11. Gestión / Responder -->
-                                    <td class="py-2.5 px-2 text-center align-middle whitespace-nowrap">
-                                        <div class="w-[120px] mx-auto flex items-center justify-end gap-1.5">
+                                    <td class="py-2.5 px-1.5 text-center align-middle whitespace-nowrap">
+                                        <div class="w-[108px] mx-auto flex items-center justify-end gap-1">
                                             @if($esFinalizado)
                                                 <button type="button"
                                                         onclick="openHistorialModal({{ $item->id_respuesta }}, '{{ addslashes($tipoEspecifico) }}', '{{ addslashes(json_encode($data, JSON_UNESCAPED_UNICODE)) }}', '{{ $estadoCaso }}')" 
-                                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 shadow-2xs transition cursor-pointer"
+                                                        class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 shadow-2xs transition cursor-pointer"
                                                         title="Ver caso resuelto">
                                                     <i class="fa-solid fa-folder-open text-[10px]"></i>
                                                     <span>Ver Caso</span>
@@ -474,7 +469,7 @@
                                             @elseif($totalSeguimientos == 0)
                                                 <button type="button"
                                                         onclick="openResponseModal({{ $item->id_respuesta }}, '{{ addslashes($tipoEspecifico) }}', '{{ addslashes($afectadoStr) }}', '{{ addslashes(json_encode($data, JSON_UNESCAPED_UNICODE)) }}', '{{ $estadoCaso }}')" 
-                                                        class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200/70 text-[#064e3b] text-[11px] font-bold border border-emerald-200 shadow-2xs transition cursor-pointer"
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200/70 text-[#064e3b] text-[11px] font-bold border border-emerald-200 shadow-2xs transition cursor-pointer"
                                                         title="Atender este reporte">
                                                     <i class="fa-solid fa-reply text-[9px]"></i>
                                                     <span>Atender</span>

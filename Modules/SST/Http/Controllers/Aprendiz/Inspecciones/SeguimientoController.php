@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Modules\SST\Entities\HallazgoInspeccion;
 use Modules\SST\Entities\InspeccionSST;
 use Modules\SST\Entities\LugarFormacion;
@@ -64,12 +65,13 @@ class SeguimientoController extends Controller
         $inspeccion = InspeccionSST::findOrFail($id);
         Gate::authorize('update', $inspeccion);
 
-        $request->validate([
+        $hoyColombia = now('America/Bogota')->format('Y-m-d');
+        $validator = Validator::make($request->all(), [
             'lugar_id' => 'required|exists:environments,id',
             'responsable' => ['required', 'string', 'max:100', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
             'lider_unidad' => ['nullable', 'string', 'max:100', 'regex:/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/u'],
-            'fecha_inspeccion' => 'nullable|date',
-            'fecha_seguimiento' => 'nullable|date',
+            'fecha_inspeccion' => 'nullable|date|after_or_equal:'.$hoyColombia,
+            'fecha_seguimiento' => 'nullable|date|after_or_equal:'.$hoyColombia,
             'descripcion' => 'nullable|string|max:1000',
             'fotos.*' => 'nullable|image|max:5120',
         ], [
@@ -78,7 +80,19 @@ class SeguimientoController extends Controller
             'responsable.required' => 'El nombre del responsable es obligatorio.',
             'responsable.regex' => 'El nombre del responsable solo debe contener letras y espacios.',
             'lider_unidad.regex' => 'El nombre del líder de unidad solo debe contener letras y espacios.',
+            'fecha_inspeccion.after_or_equal' => 'La fecha de inspección debe ser hoy o una fecha futura.',
+            'fecha_seguimiento.after_or_equal' => 'La fecha de seguimiento debe ser hoy o una fecha futura.',
+            'fotos.*.image' => 'La evidencia debe ser una imagen válida (JPG, PNG o WEBP).',
+            'fotos.*.max' => 'La imagen de evidencia no debe superar los 5 MB.',
         ]);
+
+        if ($validator->fails()) {
+            if ($request->wantsJson()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
+
+            return redirect()->back()->withErrors($validator)->withInput($request->except('fotos_base64'));
+        }
 
         $lugarId = $request->input('lugar_id');
         $lugarObj = LugarFormacion::find($lugarId);
@@ -177,13 +191,30 @@ class SeguimientoController extends Controller
         $inspeccion = InspeccionSST::findOrFail($id);
         Gate::authorize('update', $inspeccion);
 
-        $request->validate([
+        $input = $request->all();
+        if (isset($input['observacion']) && is_string($input['observacion'])) {
+            $input['observacion'] = str_replace(["\r\n", "\r"], "\n", $input['observacion']);
+            $request->merge(['observacion' => $input['observacion']]);
+        }
+
+        $validator = Validator::make($input, [
             'observacion' => 'required|string|max:1000',
             'fecha_seguimiento' => 'nullable|date',
             'fotos.*' => 'nullable|image|max:5120',
         ], [
             'observacion.required' => 'Debe ingresar una observación o avance del seguimiento.',
+            'observacion.max' => 'La observación no puede superar los 1000 caracteres.',
+            'fotos.*.image' => 'La evidencia debe ser una imagen válida (JPG, PNG o WEBP).',
+            'fotos.*.max' => 'La imagen de evidencia no debe superar los 5 MB.',
         ]);
+
+        if ($validator->fails()) {
+            if ($request->wantsJson()) {
+                return response()->json(['errors' => $validator->errors()], 422);
+            }
+
+            return redirect()->back()->withErrors($validator)->withInput($request->except('fotos_base64'));
+        }
 
         $meta = json_decode($inspeccion->observaciones, true) ?? [];
         $seguimientos = is_array($meta['seguimientos'] ?? null) ? $meta['seguimientos'] : [];
@@ -199,10 +230,10 @@ class SeguimientoController extends Controller
         if ($request->has('fotos_base64')) {
             $base64List = json_decode($request->input('fotos_base64'), true);
             if (is_array($base64List)) {
-                $rutasFotosPaso = array_merge($rutasFotosPaso, Base64ImageHelper::storeSafeList($base64List, 'inspecciones', 3));
+                $rutasFotosPaso = array_merge($rutasFotosPaso, Base64ImageHelper::storeSafeList($base64List, 'inspecciones', 1));
             }
         }
-        $rutasFotosPaso = array_slice($rutasFotosPaso, 0, 3);
+        $rutasFotosPaso = array_slice($rutasFotosPaso, 0, 1);
 
         $mantenerSeguimiento = $request->boolean('mantener_seguimiento');
         $user = Auth::user();

@@ -442,23 +442,29 @@
             @csrf
 
             <div class="space-y-1">
-                <label class="block text-[11px] font-bold text-slate-700">Nueva Observación / Avance *</label>
-                <textarea name="observacion" id="avanceObservacion" rows="3" required maxlength="1000" placeholder="Ej: Se realizó la corrección de la condición insegura, se cambió el cableado..." class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 transition text-xs font-medium text-slate-800 resize-none"></textarea>
+                <div class="flex items-center justify-between">
+                    <label class="block text-[11px] font-bold text-slate-700">Nueva Observación / Avance *</label>
+                    <span id="avanceContadorCaracteres" class="text-[10px] font-bold text-slate-400">0/1000 caracteres</span>
+                </div>
+                <textarea name="observacion" id="avanceObservacion" rows="3" required maxlength="1000" oninput="actualizarContadorAvanceObservacion(this)" placeholder="Ej: Se realizó la corrección de la condición insegura, se cambió el cableado..." class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 transition text-xs font-medium text-slate-800 resize-none"></textarea>
+                <p id="avanceObservacionLimiteMsg" class="hidden text-[10.5px] font-semibold text-amber-600 flex items-center gap-1">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Solo se permiten máximo 1000 caracteres.</span>
+                </p>
             </div>
 
-            <!-- Evidencias del Avance (Máx. 3) -->
+            <!-- Evidencia del Avance (Máx. 1) -->
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
-                    <label class="block text-[11px] font-bold text-slate-700">Evidencia Fotográfica del Avance (Máx. 3)</label>
-                    <span id="avanceContadorFotos" class="text-[10px] font-bold text-slate-400">0/3 fotos</span>
+                    <label class="block text-[11px] font-bold text-slate-700">Evidencia Fotográfica del Avance (Máx. 1)</label>
+                    <span id="avanceContadorFotos" class="text-[10px] font-bold text-slate-400">0/1 foto</span>
                 </div>
-                <input type="hidden" name="fotos_base64" id="avanceFotosBase64Input" value="[]">
-                <label class="flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-emerald-50/50 hover:border-emerald-300 transition cursor-pointer text-slate-600 font-bold text-xs">
+                <label id="dropZoneAvanceFoto" class="flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-emerald-50/50 hover:border-emerald-300 transition cursor-pointer text-slate-600 font-bold text-xs">
                     <i class="fa-solid fa-camera text-[#39A900]"></i>
-                    <span>Adjuntar fotografías de este avance</span>
-                    <input type="file" id="avanceInputFotos" accept="image/*" multiple class="hidden" onchange="procesarFotosAvance(this)">
+                    <span>Adjuntar fotografía de este avance</span>
+                    <input type="file" id="avanceInputFotos" name="fotos[]" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" onchange="procesarFotosAvance(this)">
                 </label>
-                <div id="avancePreviewFotos" class="grid grid-cols-3 gap-2 hidden"></div>
+                <div id="avancePreviewFotos" class="grid grid-cols-1 max-w-[200px] gap-2 hidden"></div>
             </div>
 
             <!-- Toggle Mantener Seguimiento / Finalizar -->
@@ -627,7 +633,7 @@
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                             <i class="fa-regular fa-calendar text-[11px]"></i>
                         </span>
-                        <input type="date" name="fecha_inspeccion" id="editInputFechaInspeccion" required class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 transition text-xs font-semibold text-slate-800">
+                        <input type="date" name="fecha_inspeccion" id="editInputFechaInspeccion" min="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" required class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white focus:outline-none focus:border-[#39A900] focus:ring-2 focus:ring-[#39A900]/20 transition text-xs font-semibold text-slate-800">
                     </div>
                 </div>
 
@@ -686,7 +692,7 @@
                         </label>
                         <span class="text-[10px] text-[#39A900] font-semibold">Plazo de verificación</span>
                     </div>
-                    <input type="date" name="fecha_seguimiento" id="editInputFechaSeguimiento" class="w-full px-3 py-1.5 rounded-xl border border-emerald-200 bg-white focus:outline-none focus:border-[#39A900] text-xs font-semibold text-slate-800">
+                    <input type="date" name="fecha_seguimiento" id="editInputFechaSeguimiento" min="{{ \Carbon\Carbon::now('America/Bogota')->format('Y-m-d') }}" class="w-full px-3 py-1.5 rounded-xl border border-emerald-200 bg-white focus:outline-none focus:border-[#39A900] text-xs font-semibold text-slate-800">
                 </div>
 
                 <!-- 8. Fila Inferior: Toggle Seguimiento y Botones -->
@@ -973,7 +979,9 @@
 
         document.getElementById('formAvanceSeguimiento').action = "{{ url('Sst/aprendiz/inspecciones/atender') }}/" + data.id;
         document.getElementById('avanceSubtitulo').textContent = `${data.tipo_inspeccion || 'Inspección'} • ${data.lugar_nombre || ''}`;
-        document.getElementById('avanceObservacion').value = '';
+        const obsInput = document.getElementById('avanceObservacion');
+        obsInput.value = '';
+        actualizarContadorAvanceObservacion(obsInput, false);
         document.getElementById('avanceFechaSeguimiento').value = data.fecha_seguimiento || '';
 
         const chk = document.getElementById('checkMantenerSeguimiento');
@@ -1023,6 +1031,70 @@
         document.getElementById('modalAvanceSeguimiento').classList.remove('hidden');
     }
 
+    function actualizarContadorAvanceObservacion(textarea, fueRecortado = false) {
+        if (!textarea) return;
+        const maxLen = parseInt(textarea.getAttribute('maxlength') || '1000', 10);
+        let valor = textarea.value.replace(/\r\n?/g, '\n');
+        let recortado = Boolean(fueRecortado);
+
+        if (valor.length > maxLen) {
+            valor = valor.slice(0, maxLen);
+            recortado = true;
+        }
+        if (textarea.value !== valor) {
+            textarea.value = valor;
+        }
+
+        const len = valor.length;
+        const contador = document.getElementById('avanceContadorCaracteres');
+        const msg = document.getElementById('avanceObservacionLimiteMsg');
+
+        if (contador) {
+            contador.textContent = `${len}/${maxLen} caracteres`;
+            contador.classList.toggle('text-amber-600', len >= maxLen);
+            contador.classList.toggle('text-slate-400', len < maxLen);
+        }
+
+        if (msg) {
+            const span = msg.querySelector('span');
+            if (recortado) {
+                if (span) span.textContent = `Solo se permiten máximo ${maxLen} caracteres (el texto se recortó al límite).`;
+                msg.classList.remove('hidden');
+            } else if (len >= maxLen) {
+                if (span) span.textContent = `Solo se permiten máximo ${maxLen} caracteres.`;
+                msg.classList.remove('hidden');
+            } else {
+                msg.classList.add('hidden');
+            }
+        }
+    }
+
+    (function initAvanceObservacionLimite() {
+        const obs = document.getElementById('avanceObservacion');
+        if (!obs || obs.dataset.limiteInit) return;
+        obs.dataset.limiteInit = '1';
+
+        obs.addEventListener('paste', function(e) {
+            const maxLen = parseInt(obs.getAttribute('maxlength') || '1000', 10);
+            const clip = (e.clipboardData || window.clipboardData);
+            if (!clip) return;
+            const pasted = (clip.getData('text') || '').replace(/\r\n?/g, '\n');
+            const selLen = Math.max(0, (obs.selectionEnd || 0) - (obs.selectionStart || 0));
+            const totalEstimado = (obs.value.length - selLen) + pasted.length;
+            if (totalEstimado > maxLen) {
+                setTimeout(() => actualizarContadorAvanceObservacion(obs, true), 0);
+            }
+        });
+
+        obs.addEventListener('keydown', function(e) {
+            const maxLen = parseInt(obs.getAttribute('maxlength') || '1000', 10);
+            const selLen = Math.max(0, (obs.selectionEnd || 0) - (obs.selectionStart || 0));
+            if (obs.value.length >= maxLen && selLen === 0 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key && e.key.length === 1) {
+                actualizarContadorAvanceObservacion(obs, false);
+            }
+        });
+    })();
+
     function closeModalAvance() {
         document.getElementById('modalAvanceSeguimiento').classList.add('hidden');
     }
@@ -1042,35 +1114,52 @@
         }
     }
 
+    var avanceSelectedFiles = [];
+
+    function syncAvanceFileInput() {
+        const input = document.getElementById('avanceInputFotos');
+        if (!input) return;
+        const dt = new DataTransfer();
+        avanceSelectedFiles.forEach(f => dt.items.add(f));
+        input.files = dt.files;
+    }
+
     function procesarFotosAvance(input) {
-        const files = Array.from(input.files || []);
-        files.forEach(file => {
-            if (fotosAvanceBase64.length >= 3) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                if (fotosAvanceBase64.length < 3) {
-                    fotosAvanceBase64.push(e.target.result);
-                    renderPreviewFotosAvance();
-                }
-            };
-            reader.readAsDataURL(file);
-        });
-        input.value = '';
+        const validFiles = typeof window.sstFiltrarImagenesEvidencia === 'function'
+            ? window.sstFiltrarImagenesEvidencia(input.files, 'dropZoneAvanceFoto')
+            : Array.from(input.files || []);
+        const file = validFiles[0];
+        if (!file) {
+            syncAvanceFileInput();
+            return;
+        }
+        avanceSelectedFiles = [file];
+        syncAvanceFileInput();
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            fotosAvanceBase64 = [e.target.result];
+            renderPreviewFotosAvance();
+        };
+        reader.readAsDataURL(file);
     }
 
     function eliminarFotoAvance(idx) {
         fotosAvanceBase64.splice(idx, 1);
+        avanceSelectedFiles.splice(idx, 1);
+        syncAvanceFileInput();
         renderPreviewFotosAvance();
     }
 
     function renderPreviewFotosAvance() {
         const container = document.getElementById('avancePreviewFotos');
-        const hiddenInput = document.getElementById('avanceFotosBase64Input');
         const counter = document.getElementById('avanceContadorFotos');
-        if (!container || !hiddenInput) return;
+        if (!container) return;
 
-        hiddenInput.value = JSON.stringify(fotosAvanceBase64);
-        if (counter) counter.textContent = `${fotosAvanceBase64.length}/3 fotos`;
+        if (fotosAvanceBase64.length === 0 && avanceSelectedFiles.length > 0) {
+            avanceSelectedFiles = [];
+            syncAvanceFileInput();
+        }
+        if (counter) counter.textContent = `${fotosAvanceBase64.length}/1 foto`;
 
         if (fotosAvanceBase64.length === 0) {
             container.classList.add('hidden');
