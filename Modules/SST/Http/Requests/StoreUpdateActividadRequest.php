@@ -99,4 +99,40 @@ class StoreUpdateActividadRequest extends FormRequest
             'numero_asistentes.min' => 'El número de asistentes no puede ser negativo.',
         ];
     }
+
+    /**
+     * Valida que si la actividad se programa para hoy, la hora de inicio no haya pasado ya.
+     */
+    public function withValidator($validator): void
+    {
+        $routeName = (string) ($this->route()?->getName() ?? '');
+        if (! str_contains($routeName, 'pausas_activas')
+            && ! str_contains($routeName, 'charlas')
+            && ! str_contains($routeName, 'sensibilizacion')) {
+            return;
+        }
+
+        $validator->after(function ($validator) {
+            $fecha = trim((string) $this->input('fecha', ''));
+            $horaInicio = substr(trim((string) $this->input('hora_inicio', '')), 0, 5);
+            if ($fecha === '' || ! preg_match('/^\d{2}:\d{2}$/', $horaInicio)) {
+                return;
+            }
+
+            try {
+                $ahora = \Carbon\Carbon::now('America/Bogota');
+                if ($fecha === $ahora->format('Y-m-d')) {
+                    $inicio = \Carbon\Carbon::parse("{$fecha} {$horaInicio}:00", 'America/Bogota');
+                    if ($inicio->lt($ahora)) {
+                        $validator->errors()->add(
+                            'hora_inicio',
+                            'No puedes registrar o programar una actividad en una hora que ya pasó para el día de hoy.'
+                        );
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Ignorar si la fecha no es parseable; la regla 'date' la captura.
+            }
+        });
+    }
 }
