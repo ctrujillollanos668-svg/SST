@@ -446,7 +446,7 @@
                         <label class="block text-[11px] font-bold text-slate-700">Evidencia Fotográfica</label>
                         <span class="text-[10px] font-bold text-[#39A900] font-mono" id="contadorFotos">0/3 imágenes</span>
                     </div>
-                    <input type="file" name="fotos[]" id="inputFotoFigma" accept="image/*" multiple onchange="manejarFotos(event)" class="hidden">
+                    <input type="file" name="fotos[]" id="inputFotoFigma" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple onchange="manejarFotos(event)" class="hidden">
                     <input type="hidden" name="fotos_base64" id="inputFotosBase64">
                     
                     <label for="inputFotoFigma" class="border border-dashed border-slate-300 hover:border-[#39A900]/60 hover:bg-emerald-50/30 rounded-xl px-3 py-2 flex items-center justify-between cursor-pointer bg-slate-50/40 transition">
@@ -617,7 +617,7 @@
                         <label class="block text-[11px] font-bold text-slate-700">Evidencia Fotográfica</label>
                         <span class="text-[10px] font-bold text-[#39A900] font-mono" id="editContadorFotos">0/3 imágenes</span>
                     </div>
-                    <input type="file" name="fotos[]" id="editInputFotosFiles" accept="image/*" multiple onchange="manejarFotosEdit(event)" class="hidden">
+                    <input type="file" name="fotos[]" id="editInputFotosFiles" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple onchange="manejarFotosEdit(event)" class="hidden">
                     <input type="hidden" name="fotos_base64" id="editInputFotosBase64">
                     
                     <label for="editInputFotosFiles" class="border border-dashed border-slate-300 hover:border-[#39A900]/60 hover:bg-emerald-50/30 rounded-xl px-3 py-2 flex items-center justify-between cursor-pointer bg-slate-50/40 transition">
@@ -1305,19 +1305,43 @@
         document.getElementById('editContadorPalabras').textContent = `${numPalabras}/700 palabras`;
     }
 
-    // Fotos Registro
-    function manejarFotos(event) {
-        const files = Array.from(event.target.files);
-        files.forEach(file => {
-            if (imagenesCargadas.length < 3) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    imagenesCargadas.push(e.target.result);
-                    renderizarPrevisualizaciones();
-                }
-                reader.readAsDataURL(file);
+    function mostrarAvisoLimiteFotosInspeccion(containerId, mostrar) {
+        const container = document.getElementById(containerId);
+        if (!container || !container.parentElement) return;
+        const msgId = containerId + '_limite_msg';
+        let msgEl = document.getElementById(msgId);
+        if (mostrar) {
+            if (!msgEl) {
+                msgEl = document.createElement('p');
+                msgEl.id = msgId;
+                msgEl.className = 'text-[10.5px] font-semibold text-amber-600 flex items-center gap-1 mt-1';
+                msgEl.innerHTML = '<i class="fa-solid fa-circle-info"></i><span>Solo se permiten máximo 3 imágenes en este formulario.</span>';
+                container.insertAdjacentElement('afterend', msgEl);
             }
+            msgEl.classList.remove('hidden');
+        } else if (msgEl) {
+            msgEl.classList.add('hidden');
+        }
+    }
+
+    // Fotos Registro (Máx. 3 estricto)
+    function manejarFotos(event) {
+        const input = event.target;
+        const files = Array.from(input.files || []);
+        const disponibles = Math.max(0, 3 - imagenesCargadas.length);
+        const excedio = files.length > disponibles;
+        mostrarAvisoLimiteFotosInspeccion('fotosPreviewContainer', excedio);
+
+        files.slice(0, disponibles).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (imagenesCargadas.length >= 3) return;
+                imagenesCargadas.push(e.target.result);
+                renderizarPrevisualizaciones();
+            };
+            reader.readAsDataURL(file);
         });
+        input.value = '';
     }
 
     function renderizarPrevisualizaciones() {
@@ -1325,6 +1349,9 @@
         container.innerHTML = '';
         document.getElementById('contadorFotos').textContent = `${imagenesCargadas.length}/3 imágenes`;
         document.getElementById('inputFotosBase64').value = JSON.stringify(imagenesCargadas);
+        if (imagenesCargadas.length < 3) {
+            mostrarAvisoLimiteFotosInspeccion('fotosPreviewContainer', false);
+        }
 
         if (imagenesCargadas.length > 0) {
             container.classList.remove('hidden');
@@ -1349,19 +1376,24 @@
         renderizarPrevisualizaciones();
     }
 
-    // Fotos Edición
+    // Fotos Edición (Máx. 3 estricto)
     function manejarFotosEdit(event) {
-        const files = Array.from(event.target.files);
-        files.forEach(file => {
-            if (editImagenesCargadas.length < 3) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    editImagenesCargadas.push(e.target.result);
-                    renderizarPrevisualizacionesEdit();
-                }
-                reader.readAsDataURL(file);
-            }
+        const input = event.target;
+        const files = Array.from(input.files || []);
+        const disponibles = Math.max(0, 3 - editImagenesCargadas.length);
+        const excedio = files.length > disponibles;
+        mostrarAvisoLimiteFotosInspeccion('editFotosPreviewContainer', excedio);
+
+        files.slice(0, disponibles).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (editImagenesCargadas.length >= 3) return;
+                editImagenesCargadas.push(e.target.result);
+                renderizarPrevisualizacionesEdit();
+            };
+            reader.readAsDataURL(file);
         });
+        input.value = '';
     }
 
     function renderizarPrevisualizacionesEdit() {
@@ -1369,6 +1401,9 @@
         container.innerHTML = '';
         document.getElementById('editContadorFotos').textContent = `${editImagenesCargadas.length}/3 imágenes`;
         document.getElementById('editInputFotosBase64').value = JSON.stringify(editImagenesCargadas);
+        if (editImagenesCargadas.length < 3) {
+            mostrarAvisoLimiteFotosInspeccion('editFotosPreviewContainer', false);
+        }
 
         if (editImagenesCargadas.length > 0) {
             container.classList.remove('hidden');
