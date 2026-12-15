@@ -1,6 +1,6 @@
 @extends('sst::components.layouts.admin')
 
-@section('title', 'Tipos de Eventos • SST')
+@section('title', 'Categoría de Tipos de Eventos • SST')
 
 @section('content')
 @php
@@ -107,7 +107,7 @@
                 <i class="fa-solid fa-list-check text-lg"></i>
             </div>
             <div class="min-w-0">
-                <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">Gestión de <span class="text-[#62E31D]">Tipos de Eventos</span></h1>
+                <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">Categoría de <span class="text-[#62E31D]">Tipos de Eventos</span></h1>
                 <p class="text-xs sm:text-sm text-white/80 font-normal mt-0.5">Administra los 7 catálogos de tipos de eventos desde un solo lugar.</p>
             </div>
         </div>
