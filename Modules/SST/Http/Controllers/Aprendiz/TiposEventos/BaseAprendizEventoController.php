@@ -172,7 +172,17 @@ abstract class BaseAprendizEventoController extends Controller
             ? "{$this->nombrePrefix()}: {$tipo} - {$lugar} ({$persona})"
             : "{$this->nombrePrefix()}: {$tipo} ({$persona})";
 
+        $idTipoEvento = TipoEvento::whereRaw('LOWER(tipo_categoria) = ?', [strtolower($this->categoria())])
+            ->where('nombre', $tipo)
+            ->value('id_tipo_evento');
+        $lugarId = ! empty($lugar)
+            ? LugarFormacion::where('name', $lugar)->value('id')
+            : null;
+
         RespuestaEvento::create([
+            'user_id' => $user?->id,
+            'id_tipo_evento' => $idTipoEvento,
+            'lugar_id' => $lugarId,
             'nombre' => $nombreRegistro,
             'descripcion' => json_encode($reportData, JSON_UNESCAPED_UNICODE),
             'estado' => 'activo',
@@ -234,7 +244,16 @@ abstract class BaseAprendizEventoController extends Controller
             ? "{$this->nombrePrefix()}: {$tipo} - {$lugar} ({$persona})"
             : "{$this->nombrePrefix()}: {$tipo} ({$persona})";
 
+        $idTipoEvento = TipoEvento::whereRaw('LOWER(tipo_categoria) = ?', [strtolower($this->categoria())])
+            ->where('nombre', $tipo)
+            ->value('id_tipo_evento');
+        $lugarId = ! empty($lugar)
+            ? LugarFormacion::where('name', $lugar)->value('id')
+            : null;
+
         $evento->update([
+            'id_tipo_evento' => $idTipoEvento ?? $evento->id_tipo_evento,
+            'lugar_id' => $lugarId ?? $evento->lugar_id,
             'nombre' => $nombreRegistro,
             'descripcion' => json_encode($reportData, JSON_UNESCAPED_UNICODE),
         ]);
